@@ -112,7 +112,7 @@ export const ClassicResumeModal: React.FC<ClassicResumeModalProps> = ({ open, on
             </div>
 
             {/* Key Metrics Strip */}
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 print:mt-2 print:grid-cols-4 print:gap-1.5">
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 print:mt-1.5 print:grid-cols-4 print:gap-1.5">
               {CANDIDATE.metrics.map((m) => (
                 <div
                   key={m.value}
@@ -126,6 +126,11 @@ export const ClassicResumeModal: React.FC<ClassicResumeModalProps> = ({ open, on
                   </div>
                 </div>
               ))}
+            </div>
+
+            {/* AI-Native Workflow Callout */}
+            <div className="mt-2.5 rounded-lg border border-fuchsia-400/25 bg-fuchsia-500/10 px-3 py-1.5 text-[11px] leading-snug text-fuchsia-100 print:mt-1.5 print:rounded print:border-sky-200 print:bg-sky-50/70 print:px-2.5 print:py-1 print:text-[8.8px] print:leading-[1.35] print:text-slate-800">
+              {t(CANDIDATE.aiNativeSummary)}
             </div>
           </header>
 

@@ -42,6 +42,14 @@ export const CANDIDATE = {
     zh: '支持全职远程 · 5+ 年全英文跨美欧中时区协作',
     en: 'Remote-Ready · 5+ yrs Full-English US / EU / CN Collaboration',
   },
+  aiNativeBadge: {
+    zh: 'ChatGPT / Claude Code / Gemini 三家长期订阅 · 近 1 年全部项目 AI + AI Agent 协作交付',
+    en: 'ChatGPT / Claude Code / Gemini Long-Term Subscriber · All Projects in Past Year Built with AI + AI Agents',
+  },
+  aiNativeSummary: {
+    zh: 'AI-Native 研发实践：ChatGPT / Claude Code / Gemini 三家长期付费订阅持有者，最近 1 年全部生产与开源项目（KStyler、Panda Express、ClashForge 等）均通过 AI + AI Agent 协作工程流完成从架构设计到上线交付。',
+    en: 'AI-Native Engineering: Long-term subscriber across ChatGPT, Claude Code & Gemini; every production & open-source project over the past year (KStyler, Panda Express, ClashForge) was delivered end-to-end via AI + AI Agent collaborative workflows.',
+  },
   metrics: [
     {
       value: '15+',
@@ -92,7 +100,9 @@ export const CANDIDATE = {
         'Next.js',
         'PWA',
         'LLM API Integration',
-        'AI Agent-Assisted Engineering',
+        'AI + AI Agent Collaborative Engineering',
+        'ChatGPT / Claude Code / Gemini',
+        'MCP',
       ],
     },
     {

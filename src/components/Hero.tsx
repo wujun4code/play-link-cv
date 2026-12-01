@@ -86,6 +86,10 @@ export const Hero: React.FC<HeroProps> = ({ onCopy }) => {
             </span>
             {t(CANDIDATE.remoteBadge)}
           </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-fuchsia-400/30 bg-fuchsia-500/10 px-3 py-1 text-xs font-medium text-fuchsia-200">
+            <Sparkles className="h-3.5 w-3.5 text-fuchsia-300" />
+            {t(CANDIDATE.aiNativeBadge)}
+          </span>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 font-mono text-xs text-slate-300">
             <Terminal className="h-3.5 w-3.5 text-sky-400" />
             {t(CANDIDATE.fullName)}

@@ -29,6 +29,9 @@ export const Footer: React.FC<FooterProps> = ({ onCopy, onOpenClassicResume }) =
             <h2 className="font-display text-lg font-bold text-white">
               {t({ zh: '全栈与后端核心技术栈', en: 'Core Engineering Tech Stack' })}
             </h2>
+            <p className="mt-2.5 rounded-xl border border-fuchsia-400/25 bg-fuchsia-500/10 px-3.5 py-2 text-xs leading-relaxed text-fuchsia-100">
+              {t(CANDIDATE.aiNativeSummary)}
+            </p>
             <div className="mt-4 space-y-4">
               {CANDIDATE.skillGroups.map((group) => (
                 <div key={group.title.en}>
