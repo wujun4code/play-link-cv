@@ -33,7 +33,6 @@ export const CANDIDATE = {
   },
   contact: {
     email: 'wujun4code@gmail.com',
-    phone: '18612438929',
     wechat: 'wing_wj',
     github: 'https://github.com/wujun4code',
     product: 'https://mykstyler.com',

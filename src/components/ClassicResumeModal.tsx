@@ -77,7 +77,6 @@ export const ClassicResumeModal: React.FC<ClassicResumeModalProps> = ({ open, on
             </p>
             <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-slate-400 print:text-slate-600">
               <span>Email: {CANDIDATE.contact.email}</span>
-              <span>Phone: {CANDIDATE.contact.phone}</span>
               <span>WeChat: {CANDIDATE.contact.wechat}</span>
               <a
                 href={CANDIDATE.contact.github}

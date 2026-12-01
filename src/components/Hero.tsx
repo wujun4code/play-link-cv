@@ -7,7 +7,6 @@ import {
   Github,
   Mail,
   MessageSquare,
-  Phone,
   Sparkles,
   Terminal,
 } from 'lucide-react';
@@ -131,16 +130,6 @@ export const Hero: React.FC<HeroProps> = ({ onCopy }) => {
               WeChat: <span className="font-mono">{CANDIDATE.contact.wechat}</span>
             </span>
             <Copy className="h-3 w-3 text-slate-500 transition group-hover:text-emerald-300" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onCopy(t({ zh: '手机号', en: 'Phone' }), CANDIDATE.contact.phone)}
-            className="group inline-flex items-center gap-2 rounded-xl border border-white/[0.1] bg-[#0F1624] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-amber-400/50 hover:bg-amber-500/10 cursor-pointer"
-          >
-            <Phone className="h-3.5 w-3.5 text-amber-400" />
-            <span className="font-mono">{CANDIDATE.contact.phone}</span>
-            <Copy className="h-3 w-3 text-slate-500 transition group-hover:text-amber-300" />
           </button>
 
           <a

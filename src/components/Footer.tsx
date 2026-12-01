@@ -8,7 +8,6 @@ import {
   Languages,
   Mail,
   MessageSquare,
-  Phone,
 } from 'lucide-react';
 import { CANDIDATE } from '../data/resume';
 import { useI18n } from '../i18n/context';
@@ -105,14 +104,6 @@ export const Footer: React.FC<FooterProps> = ({ onCopy, onOpenClassicResume }) =
                 >
                   <MessageSquare className="h-3.5 w-3.5 text-emerald-400" />
                   {CANDIDATE.contact.wechat}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onCopy(t({ zh: '手机号', en: 'Phone' }), CANDIDATE.contact.phone)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-black/30 px-3 py-1.5 font-mono text-xs text-slate-100 transition hover:border-amber-400/60 cursor-pointer"
-                >
-                  <Phone className="h-3.5 w-3.5 text-amber-400" />
-                  {CANDIDATE.contact.phone}
                 </button>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
