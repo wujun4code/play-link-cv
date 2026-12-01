@@ -1,0 +1,89 @@
+import React, { useRef, useState } from 'react';
+import { LanguageProvider, useI18n } from './i18n/context';
+import { LABS } from './data/resume';
+import { Navbar } from './components/Navbar';
+import { Hero } from './components/Hero';
+import { LabSection } from './components/LabSection';
+import { KStylerDemo } from './components/demos/KStylerDemo';
+import { PandaExpressDemo } from './components/demos/PandaExpressDemo';
+import { MaerskDemo } from './components/demos/MaerskDemo';
+import { IHerbDemo } from './components/demos/IHerbDemo';
+import { LeanCloudDemo } from './components/demos/LeanCloudDemo';
+import { EarlyTimelineDemo } from './components/demos/EarlyTimelineDemo';
+import { ClassicResumeModal } from './components/ClassicResumeModal';
+import { Footer } from './components/Footer';
+import { Toast } from './components/Toast';
+
+const AppShell: React.FC = () => {
+  const { locale } = useI18n();
+  const [classicOpen, setClassicOpen] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const handleCopy = async (label: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      // fallback textarea copy
+      const ta = document.createElement('textarea');
+      ta.value = value;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    setToastMsg(
+      locale === 'zh' ? `已复制${label}：${value}` : `Copied ${label}: ${value}`,
+    );
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 2400);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#070B14] bg-studio-grid text-slate-100">
+      <Navbar onOpenClassicResume={() => setClassicOpen(true)} />
+
+      <main className="no-print">
+        <Hero onCopy={handleCopy} />
+
+        <LabSection lab={LABS[0]}>
+          <KStylerDemo />
+        </LabSection>
+
+        <LabSection lab={LABS[1]}>
+          <PandaExpressDemo />
+        </LabSection>
+
+        <LabSection lab={LABS[2]}>
+          <MaerskDemo />
+        </LabSection>
+
+        <LabSection lab={LABS[3]}>
+          <IHerbDemo />
+        </LabSection>
+
+        <LabSection lab={LABS[4]}>
+          <LeanCloudDemo />
+        </LabSection>
+
+        <EarlyTimelineDemo />
+      </main>
+
+      <Footer
+        onCopy={handleCopy}
+        onOpenClassicResume={() => setClassicOpen(true)}
+      />
+
+      <ClassicResumeModal open={classicOpen} onClose={() => setClassicOpen(false)} />
+      <Toast message={toastMsg} />
+    </div>
+  );
+};
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <AppShell />
+    </LanguageProvider>
+  );
+}

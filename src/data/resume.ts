@@ -1,0 +1,291 @@
+import type { Localized } from '../i18n/types';
+
+export interface LabMeta {
+  id: string;
+  index: string;
+  company: Localized<string>;
+  projectName: Localized<string>;
+  role: Localized<string>;
+  period: Localized<string>;
+  accent: 'fuchsia' | 'emerald' | 'sky' | 'amber' | 'violet';
+  shortTag: Localized<string>;
+  dockSubtitle: Localized<string>;
+  summary: Localized<string>;
+  highlights: Localized<string[]>;
+  stack: string[];
+  liveUrl?: string;
+}
+
+export const CANDIDATE = {
+  name: { zh: '吴骏', en: 'Jun Wu' },
+  fullName: { zh: '吴骏 · Jun Wu', en: 'Jun Wu · 吴骏' },
+  titles: {
+    zh: '资深全栈工程师 · 资深 .NET 后端工程师 · AI 应用工程师',
+    en: 'Senior Full-Stack Engineer · Senior .NET Backend · AI Application Engineer',
+  },
+  heroHeadline: {
+    zh: '别只读我的简历，亲手运行我的架构。',
+    en: "Don't just read my resume. Run it.",
+  },
+  heroSubline: {
+    zh: '15 年软件研发经验，横跨全球电商、国际物流、开发者平台与 AI SaaS。下面 5 个真实项目都已做成可交互的工程沙盒——你可以注入 BLE 断连、门店断网、承运商 503 超时、垃圾评论、LLM 故障与 Unity 跨线程异常，直接验证架构细节。',
+    en: '15 years of software engineering across global e-commerce, international logistics, developer platforms, and AI SaaS. Every flagship project below is a live interactive sandbox—trigger BLE drops, store Wi-Fi outages, carrier 503 timeouts, spam reviews, LLM failovers, and Unity thread violations yourself.',
+  },
+  contact: {
+    email: 'wujun4code@gmail.com',
+    phone: '18612438929',
+    wechat: 'wing_wj',
+    github: 'https://github.com/wujun4code',
+    product: 'https://mykstyler.com',
+  },
+  remoteBadge: {
+    zh: '支持全职远程 · 5+ 年全英文跨美欧中时区协作',
+    en: 'Remote-Ready · 5+ yrs Full-English US / EU / CN Collaboration',
+  },
+  metrics: [
+    {
+      value: '15+',
+      label: { zh: '年软件研发经验', en: 'Years Software R&D' },
+      detail: { zh: 'C#/.NET 底座 + 全栈与 AI 落地', en: 'C#/.NET Core + Full-Stack & AI' },
+    },
+    {
+      value: '5+ yrs',
+      label: { zh: '全英文远程协作', en: 'Full-English Remote' },
+      detail: { zh: '跨美 / 欧 / 中时区独立交付', en: 'US / EU / CN Cross-Timezone' },
+    },
+    {
+      value: '40 Days',
+      label: { zh: 'AI SaaS 0 → 上线', en: '0 → Production AI SaaS' },
+      detail: { zh: '主站 / CRM / 营销页 / 漏斗', en: 'Main App, CRM, Site & Funnel' },
+    },
+    {
+      value: '2w/2p → 1w/1p',
+      label: { zh: '承运商接入提效', en: 'Carrier Onboarding' },
+      detail: { zh: 'DDD 模板化与标准化脚手架', en: 'Standardized DDD Framework' },
+    },
+  ],
+  education: {
+    school: {
+      zh: '辽宁科技大学',
+      en: 'Liaoning University of Science and Technology',
+    },
+    degree: {
+      zh: '软件工程 · 工学学士',
+      en: 'B.Eng. in Software Engineering',
+    },
+    period: '2008 – 2012',
+  },
+  languages: {
+    zh: '中文（母语） · 英语（工作流利：海外技术方案讨论、英文文档撰写、跨时区远程协作）',
+    en: 'Chinese (Native) · English (Working Proficiency: overseas architecture discussions, English technical docs, cross-timezone remote collaboration)',
+  },
+  skillGroups: [
+    {
+      title: { zh: '后端与架构', en: 'Backend & Architecture' },
+      items: ['C#', 'ASP.NET Core', 'Go', 'REST API', 'GraphQL', 'DDD', 'Microservices', 'Temporal'],
+    },
+    {
+      title: { zh: '全栈与 AI 工程', en: 'Full-Stack & AI' },
+      items: [
+        'TypeScript',
+        'React',
+        'Next.js',
+        'PWA',
+        'LLM API Integration',
+        'AI Agent-Assisted Engineering',
+      ],
+    },
+    {
+      title: { zh: '数据与云基础设施', en: 'Data & Infrastructure' },
+      items: [
+        'PostgreSQL',
+        'SQL Server',
+        'MongoDB',
+        'Redis',
+        'Kafka',
+        'RabbitMQ',
+        'Elasticsearch',
+        'Azure',
+        'AKS',
+        'Docker',
+        'Kubernetes',
+        'GitHub Actions',
+        'Azure DevOps',
+      ],
+    },
+  ],
+};
+
+export const LABS: LabMeta[] = [
+  {
+    id: 'lab-kstyler',
+    index: '01',
+    company: { zh: 'KStyler', en: 'KStyler' },
+    projectName: { zh: 'AI 个人形象管理 SaaS', en: 'AI Personal Styling SaaS' },
+    role: { zh: '技术联合创始人（唯一技术负责人）', en: 'Tech Co-founder (Sole Tech Lead)' },
+    period: { zh: '2026.06 – 至今', en: '2026.06 – Present' },
+    accent: 'fuchsia',
+    shortTag: { zh: 'AI SaaS · 40天交付', en: 'AI SaaS · 40d Launch' },
+    dockSubtitle: { zh: 'AI 扫描 + 多模型动态路由', en: 'AI Scan & LLM Router' },
+    summary: {
+      zh: '作为唯一技术负责人，40 天内完成 0 → 生产上线（主应用、CRM 后台、营销官网、Quiz 获客漏斗）。落地 AI 身材扫描、四季色彩诊断、穿搭评分与虚拟试穿，并构建支持动态切换 LLM Provider、多支付网关、RBAC + 2FA 与完整审计日志的企业级底座。',
+      en: 'Sole tech lead taking the product from 0 to production in 40 days across 4 surfaces (Main App, CRM, Marketing Site, Quiz Funnel). Built AI body scan, seasonal color analysis, outfit scoring, virtual try-on, dynamic LLM provider routing, multi-PSP billing, RBAC/2FA, and audit logging.',
+    },
+    highlights: {
+      zh: [
+        '40 天全栈交付 4 大子系统（Main App / CRM / Marketing / Quiz Funnel）',
+        '动态 AI Provider 路由架构，支持 OpenAI / Gemini / Claude 优先级编排与自动降级',
+        '集成 Stripe / PayPal / Airwallex 多支付通道，内建 RBAC、2FA、审计日志与邮件自动化',
+      ],
+      en: [
+        'Delivered 4 production apps in 40 days (Main App, CRM, Marketing Site, Quiz Funnel)',
+        'Dynamic AI Provider routing across OpenAI, Gemini & Claude with zero-downtime failover',
+        'Multi-PSP billing (Stripe, PayPal, Airwallex) with RBAC, 2FA, audit trails & email automation',
+      ],
+    },
+    stack: ['Next.js', 'React', 'PostgreSQL', 'Redis', 'Azure Container Apps', 'Stripe / PayPal / Airwallex'],
+    liveUrl: 'https://mykstyler.com',
+  },
+  {
+    id: 'lab-panda',
+    index: '02',
+    company: { zh: 'Panda Express', en: 'Panda Express' },
+    projectName: { zh: 'Digital Temp Log 门店食安测温平台', en: 'Digital Temp Log Food Safety Platform' },
+    role: { zh: '全栈外包顾问', en: 'Full-Stack Contractor' },
+    period: { zh: '2026.07 – 至今', en: '2026.07 – Present' },
+    accent: 'emerald',
+    shortTag: { zh: 'BLE 探针 · 离线 PWA', en: 'BLE Probes · Offline PWA' },
+    dockSubtitle: { zh: '双探针采样隔离 + IndexedDB 离线同步', en: 'BLE Isolation & Offline Sync' },
+    summary: {
+      zh: '将早期原型演进为企业级食品安全平台（v1.3.0，2026 年 11 月交付），涵盖门店 PWA、总部运维看板与 .NET 10 API。兼容 2 类 BLE 蓝牙测温探针（断连自动重连与采样隔离），基于 IndexedDB + Workbox 实现弱网/断网草稿持久化与恢复，提供组织/门店 RBAC、审计追踪、多语言、异常下钻与报表导出。',
+      en: 'Evolved an early prototype into an enterprise food safety platform (v1.3.0, Nov 2026) spanning Store PWA, HQ Ops Dashboard, and .NET 10 API. Integrated 2 BLE temperature probe models with disconnect/reconnect & sampling isolation, IndexedDB + Workbox offline draft recovery, org/store RBAC, audit trails, i18n, anomaly drill-down, and report exports.',
+    },
+    highlights: {
+      zh: [
+        '双 BLE 蓝牙探针适配，采样中途断连自动隔离脏数据并触发平滑重连',
+        'IndexedDB + Workbox 离线优先架构，门店断网正常记录并在恢复后自动队列同步',
+        '总部食安大盘支持门店筛选、异常测温审计下钻及真实 CSV 报表导出',
+      ],
+      en: [
+        'Dual BLE probe integration with sampling isolation on mid-read drop & animated auto-reconnect',
+        'True IndexedDB + Workbox offline-first queue preserving drafts during store Wi-Fi outages',
+        'HQ compliance dashboard with store filtering, anomaly audit drill-down & live CSV export',
+      ],
+    },
+    stack: ['React', 'PWA', '.NET 10', 'SQL Server', 'Okta', 'Azure', 'BLE', 'IndexedDB', 'Workbox'],
+  },
+  {
+    id: 'lab-maersk',
+    index: '03',
+    company: { zh: 'Maersk 马士基', en: 'Maersk' },
+    projectName: { zh: 'MEC 全球承运商集成平台', en: 'MEC Carrier Integration Platform' },
+    role: { zh: '软件工程师', en: 'Software Engineer' },
+    period: { zh: '2024.05 – 2025.07', en: '2024.05 – 2025.07' },
+    accent: 'sky',
+    shortTag: { zh: 'Temporal · DDD · Kafka', en: 'Temporal · DDD · Kafka' },
+    dockSubtitle: { zh: '长流程重试补偿 + 脚手架提效', en: 'Workflow Retries & Scaffolding' },
+    summary: {
+      zh: '负责全球承运商集成平台（涵盖运单 API、Webhook 回调、状态轮询与事件推送四大类微服务）。主导标准化接入框架与 DDD 模板仓库建设，将新承运商接入周期从 ~2 周/2 人压缩至 ~1 周/1 人；引入 Temporal 管理长周期轮询、指数退避重试与补偿，并建立统一 GitHub Actions 与分级 Teams 告警体系。',
+      en: 'Built core services for the global carrier integration platform across 4 microservice categories (Waybill API, Webhook, Status Polling, Event Push). Created a standardized onboarding framework & DDD template repo cutting carrier onboarding from ~2w/2 devs to ~1w/1 dev; orchestrated long-running polling, backoff retries & compensation via Temporal with unified GitHub Actions and tiered Teams alerts.',
+    },
+    highlights: {
+      zh: [
+        '标准化 DDD 接入框架 + 模板仓，承运商交付成本从 ~2 周/2 人降至 ~1 周/1 人',
+        'Temporal 编排长周期状态轮询、指数退避重试及最终补偿动作',
+        '统一 GitHub Actions CI/CD 流水线与分级 Teams 告警通知机制',
+      ],
+      en: [
+        'Standardized DDD framework & template repo reduced onboarding from ~2w/2 devs to ~1w/1 dev',
+        'Temporal workflows handling long-running polling, exponential backoff retries & compensation',
+        'Unified GitHub Actions pipelines paired with tiered P2/P1 Teams alerting',
+      ],
+    },
+    stack: ['.NET 8', 'DDD', 'Temporal', 'Kafka', 'AKS', 'GitHub Actions'],
+  },
+  {
+    id: 'lab-iherb',
+    index: '04',
+    company: { zh: 'iHerb', en: 'iHerb' },
+    projectName: { zh: '全球电商商品目录与 UGC 评价引擎', en: 'Global E-commerce Catalog & UGC Engine' },
+    role: { zh: '高级后端工程师', en: 'Senior Backend Engineer' },
+    period: { zh: '2019.01 – 2024.01', en: '2019.01 – 2024.01' },
+    accent: 'amber',
+    shortTag: { zh: 'GraphQL · ES · 责任链', en: 'GraphQL · ES · Pipeline' },
+    dockSubtitle: { zh: '风控责任链 + ES 检索 + 异步激励', en: 'Review Chain, ES & Rewards' },
+    summary: {
+      zh: '负责全球商品目录、PDP 详情页、列表与搜索聚合服务（Apollo GraphQL + Redis + Kafka）。设计全球评价与奖励引擎，采用责任链模式编排购买核验、频控限流与合规检查；构建 MongoDB → Elasticsearch 实时同步与动态排序，并通过 RabbitMQ 异步解耦评价提交与奖励发放。',
+      en: 'Engineered Catalog, PDP, Listing & Search aggregation via Apollo GraphQL, Redis & Kafka. Architected the global review & rewards engine using Chain of Responsibility (purchase verification, rate limiting, compliance checks), MongoDB → Elasticsearch sync with dynamic ranking, and RabbitMQ async reward decoupling.',
+    },
+    highlights: {
+      zh: [
+        '责任链模式解耦评价风控：购买核验 → 频控拦截 → 合规内容审计',
+        'MongoDB → Elasticsearch 实时同步检索，支持关键词高亮与多维度动态排序',
+        'RabbitMQ 异步解耦评论提交与 $1.00 激励发放；Apollo GraphQL + Redis 显著降低 P95 延迟',
+      ],
+      en: [
+        'Chain of Responsibility pipeline: Purchase Verification → Frequency Guard → Compliance Check',
+        'MongoDB → Elasticsearch sync powering instant search, keyword highlights & dynamic ranking',
+        'RabbitMQ decoupled reward worker + Apollo GraphQL Redis cache dropping P95 from 142ms to 11ms',
+      ],
+    },
+    stack: ['ASP.NET Core', 'Apollo GraphQL', 'Redis', 'Kafka', 'MongoDB', 'Elasticsearch', 'RabbitMQ'],
+  },
+  {
+    id: 'lab-leancloud',
+    index: '05',
+    company: { zh: 'LeanCloud', en: 'LeanCloud' },
+    projectName: { zh: 'C# SDK 核心架构与开发者布道', en: 'C# SDK Core & DevRel' },
+    role: { zh: 'C# SDK 负责人', en: 'C# SDK Lead & DevRel' },
+    period: { zh: '2014.05 – 2018.12', en: '2014.05 – 2018.12' },
+    accent: 'violet',
+    shortTag: { zh: 'Unity · IL2CPP · WebSocket', en: 'Unity · IL2CPP · WebSocket' },
+    dockSubtitle: { zh: '主线程调度器 + 实时通信 SDK', en: 'Main-Thread Marshal & SDK' },
+    summary: {
+      zh: '从零设计并长期维护面向 Unity 与 Windows 开发者的 C# SDK（覆盖数据存储、用户认证、文件上传、消息推送与 WebSocket 实时通信）。攻克 Unity 主线程回调调度与 IL2CPP AOT 编译兼容性难题，并撰写全套 API 文档、开发指南与示例工程。',
+      en: 'Designed and maintained the C# SDK from scratch for Unity & Windows developers (Storage, Auth, File Upload, Push, Real-Time WebSocket Messaging). Solved Unity main-thread callback marshaling and IL2CPP AOT compatibility, and authored comprehensive API docs, guides, and sample projects.',
+    },
+    highlights: {
+      zh: [
+        '从 0 到 1 打造 .NET Standard / Unity C# SDK，覆盖存储、认证、上传、推送与 IM',
+        '攻克 TAP 异步与 WebSocket 回调切回 Unity 主线程的崩溃难题，保障 60 FPS 稳定帧率',
+        '深度兼容 Mono 与 IL2CPP AOT 裁剪，沉淀完整开发者文档与社区示例',
+      ],
+      en: [
+        'Architected the C# SDK from scratch across Storage, Auth, File Upload, Push & WebSocket IM',
+        'Solved Unity main-thread callback marshaling for async TAP & WebSocket events without frame drops',
+        'Ensured Mono & IL2CPP AOT compatibility alongside full API documentation & developer guides',
+      ],
+    },
+    stack: ['C#', '.NET Standard', 'TAP', 'WebSocket', 'Unity', 'Mono', 'IL2CPP'],
+  },
+];
+
+export const EARLY_CAREER = [
+  {
+    id: 'wicresoft',
+    company: { zh: '微创软件 Wicresoft', en: 'Wicresoft' },
+    project: { zh: 'Cloudbox 混合云 VDI 平台', en: 'Cloudbox Hybrid Cloud VDI' },
+    period: '2013.10 – 2014.04',
+    role: { zh: '软件工程师', en: 'Software Engineer' },
+    summary: {
+      zh: '参与混合云虚拟桌面（VDI）资源编排与运维自动化，基于 PowerShell 脚本实现虚拟机批量供给、Azure 策略下发与闲置实例回收。',
+      en: 'Built hybrid-cloud VDI provisioning and automation workflows using PowerShell for VM deployment, Azure policy enforcement, and idle instance reclamation.',
+    },
+    stack: ['C#', 'PowerShell', 'Azure', 'Hyper-V / VDI'],
+  },
+  {
+    id: 'symbio',
+    company: { zh: '信必优 Symbio', en: 'Symbio' },
+    project: {
+      zh: 'Evernote Windows Phone 客户端 & iOS → WP 迁移',
+      en: 'Evernote Windows Phone & iOS → WP Migrations',
+    },
+    period: '2011.07 – 2013.07',
+    role: { zh: '移动应用工程师', en: 'Mobile Application Engineer' },
+    summary: {
+      zh: '参与 Evernote Windows Phone 客户端开发与多款 iOS 应用向 Windows Phone 平台迁移，实现离线笔记编辑、本地缓存同步与 Metro 动态磁贴体验。',
+      en: 'Developed Evernote for Windows Phone and led iOS-to-WP app migrations featuring offline note editing, background cloud sync, and Metro Live Tiles.',
+    },
+    stack: ['C#', 'Windows Phone', 'Silverlight / XAML', 'SQLite', 'Metro UI'],
+  },
+];

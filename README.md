@@ -1,3 +1,31 @@
 # play.link-cv.com
 
-Interactive playable resume & live project demos for Jun Wu (吴骏).
+> **别只读我的简历，亲手运行我的架构。** / **Don't just read my resume. Run it.**
+
+Interactive Playable CV & live engineering workbenches for **Jun Wu (吴骏)** — Senior Full-Stack / Senior .NET Backend / AI Application Engineer (15+ years experience).
+
+## Playable Labs Included
+
+1. **KStyler — AI Personal Styling SaaS**: AI Style Lab (4 outfit personas, animated scan, seasonal palette, radial harmony gauge) + Dynamic AI Provider Router (OpenAI / Gemini / Claude priority & failover, RBAC/2FA audit trail, Stripe / PayPal / Airwallex PSP switcher).
+2. **Panda Express — Digital Temp Log**: Split Store PWA & HQ Ops Dashboard with 2 BLE probes, live temp stabilization curve, BLE disconnect sampling isolation + auto-reconnect, genuine browser IndexedDB offline draft queue + Workbox sync flush, anomaly drill-down, and real CSV export.
+3. **Maersk — MEC Carrier Integration Platform**: Animated 5-node distributed pipeline (`Waybill API → Temporal → Carrier Gateway → Kafka → Webhook Push`), DDD new carrier scaffolding (`~2w/2 devs → ~1w/1 dev`), Carrier 503 timeout injection with Temporal exponential backoff retries, Saga compensation, and tiered P2/P1 Teams alerts.
+4. **iHerb — Global E-commerce Catalog & UGC Engine**: Chain of Responsibility review pipeline (Purchase Verification → Frequency Guard → Compliance Check), live MongoDB → Elasticsearch search with keyword highlighting & ranking, RabbitMQ async `$1.00` reward worker, and Apollo GraphQL + Redis cache toggle (`142ms` vs `11ms`).
+5. **LeanCloud — C# SDK Core & DevRel**: Interactive C# SDK snippets (`AVObject.SaveAsync`, `AVIMClient WebSocket Chat`, `AVFile.UploadAsync`), simulated 60 FPS Unity Game Loop & Main Thread Queue, and `MainThread Dispatcher ON/OFF` toggle (`IL2CPP AOT Safe` vs live `UnityException`).
+6. **Early Engineering Milestones (2011–2014)**: Wicresoft Cloudbox PowerShell VDI terminal & Symbio Evernote Windows Phone Metro Live Tiles.
+
+## Tech Stack
+
+- **Vite + React 19 + TypeScript**
+- **Tailwind CSS v4**
+- **Framer Motion + Lucide React**
+- Full **中文 / EN** bilingual switcher + printable **Classic Resume Modal**
+
+## Local Development & Build
+
+```bash
+npm install
+npm run dev
+npm run build
+```
+
+Production static assets are emitted to `dist/`, ready for zero-config deployment to Cloudflare Pages at `play.link-cv.com`.
