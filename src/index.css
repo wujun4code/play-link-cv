@@ -78,24 +78,84 @@
   animation: scanSweep 1.6s ease-in-out infinite;
 }
 
-/* Print mode for Classic Resume Modal */
+/* Print / PDF mode for Classic Resume Modal — Publication-grade A4 layout */
+/* margin: 0 on @page automatically suppresses Chrome's default URL/timestamp headers & footers */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
 @media print {
-  body {
-    background: #ffffff !important;
-    color: #0f172a !important;
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    box-sizing: border-box !important;
   }
+
+  html,
+  body,
+  #root,
+  .bg-studio-grid {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
   .no-print {
     display: none !important;
   }
-  .print-only-container {
+
+  .print-modal-backdrop {
     position: static !important;
     inset: auto !important;
+    display: block !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    backdrop-filter: none !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  .print-only-container {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
     background: #ffffff !important;
     color: #0f172a !important;
-    max-height: none !important;
-    overflow: visible !important;
     box-shadow: none !important;
     border: none !important;
+    border-radius: 0 !important;
+    padding: 9mm 12mm !important;
+    margin: 0 !important;
+  }
+
+  .print-scroll-body {
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
     padding: 0 !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-keep-with-next {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
   }
 }
