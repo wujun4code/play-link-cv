@@ -35,6 +35,13 @@ const ACCENT_RING: Record<
     badge: 'text-emerald-300 bg-emerald-500/10 border-emerald-400/25',
     text: 'text-emerald-300',
   },
+  cyan: {
+    border: 'hover:border-cyan-400/50',
+    glow: 'from-cyan-500/15 via-transparent to-transparent',
+    dot: 'bg-cyan-400',
+    badge: 'text-cyan-300 bg-cyan-500/10 border-cyan-400/25',
+    text: 'text-cyan-300',
+  },
   sky: {
     border: 'hover:border-sky-400/50',
     glow: 'from-sky-500/15 via-transparent to-transparent',
@@ -182,11 +189,11 @@ export const Hero: React.FC<HeroProps> = ({ onCopy }) => {
               })}
             </div>
             <span className="hidden font-mono text-[11px] text-slate-500 sm:inline">
-              5 PLAYABLE WORKBENCHES + 2 EARLY MILESTONES
+              6 PLAYABLE WORKBENCHES + 2 EARLY MILESTONES
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {LABS.map((lab) => {
               const style = ACCENT_RING[lab.accent];
               return (

@@ -13,26 +13,37 @@ const ACCENT_MAP = {
     pill: 'border-fuchsia-400/30 bg-fuchsia-500/10 text-fuchsia-300',
     bar: 'from-fuchsia-500 via-pink-500 to-indigo-500',
     bullet: 'bg-fuchsia-400',
+    link: 'border-fuchsia-400/35 bg-fuchsia-500/10 text-fuchsia-200 hover:border-fuchsia-400/70 hover:bg-fuchsia-500/20',
   },
   emerald: {
     pill: 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300',
     bar: 'from-emerald-500 via-teal-400 to-cyan-500',
     bullet: 'bg-emerald-400',
+    link: 'border-emerald-400/35 bg-emerald-500/10 text-emerald-200 hover:border-emerald-400/70 hover:bg-emerald-500/20',
+  },
+  cyan: {
+    pill: 'border-cyan-400/30 bg-cyan-500/10 text-cyan-300',
+    bar: 'from-cyan-400 via-sky-500 to-indigo-500',
+    bullet: 'bg-cyan-400',
+    link: 'border-cyan-400/35 bg-cyan-500/10 text-cyan-200 hover:border-cyan-400/70 hover:bg-cyan-500/20',
   },
   sky: {
     pill: 'border-sky-400/30 bg-sky-500/10 text-sky-300',
     bar: 'from-sky-500 via-blue-500 to-indigo-500',
     bullet: 'bg-sky-400',
+    link: 'border-sky-400/35 bg-sky-500/10 text-sky-200 hover:border-sky-400/70 hover:bg-sky-500/20',
   },
   amber: {
     pill: 'border-amber-400/30 bg-amber-500/10 text-amber-300',
     bar: 'from-amber-400 via-orange-500 to-rose-500',
     bullet: 'bg-amber-400',
+    link: 'border-amber-400/35 bg-amber-500/10 text-amber-200 hover:border-amber-400/70 hover:bg-amber-500/20',
   },
   violet: {
     pill: 'border-violet-400/30 bg-violet-500/10 text-violet-300',
     bar: 'from-violet-500 via-purple-500 to-sky-500',
     bullet: 'bg-violet-400',
+    link: 'border-violet-400/35 bg-violet-500/10 text-violet-200 hover:border-violet-400/70 hover:bg-violet-500/20',
   },
 };
 
@@ -78,9 +89,13 @@ export const LabSection: React.FC<LabSectionProps> = ({ lab, children }) => {
                 href={lab.liveUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-fuchsia-400/35 bg-fuchsia-500/10 px-3 py-1.5 text-xs font-medium text-fuchsia-200 transition hover:border-fuchsia-400/70 hover:bg-fuchsia-500/20"
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${styles.link}`}
               >
-                <span>{t({ zh: '访问线上产品 mykstyler.com', en: 'Visit Live App mykstyler.com' })}</span>
+                <span>
+                  {lab.liveUrlLabel
+                    ? t(lab.liveUrlLabel)
+                    : t({ zh: '访问线上产品 mykstyler.com', en: 'Visit Live App mykstyler.com' })}
+                </span>
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             )}

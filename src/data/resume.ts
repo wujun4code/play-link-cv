@@ -7,13 +7,14 @@ export interface LabMeta {
   projectName: Localized<string>;
   role: Localized<string>;
   period: Localized<string>;
-  accent: 'fuchsia' | 'emerald' | 'sky' | 'amber' | 'violet';
+  accent: 'fuchsia' | 'emerald' | 'cyan' | 'sky' | 'amber' | 'violet';
   shortTag: Localized<string>;
   dockSubtitle: Localized<string>;
   summary: Localized<string>;
   highlights: Localized<string[]>;
   stack: string[];
   liveUrl?: string;
+  liveUrlLabel?: Localized<string>;
 }
 
 export const CANDIDATE = {
@@ -28,8 +29,8 @@ export const CANDIDATE = {
     en: "Don't just read my resume. Run it.",
   },
   heroSubline: {
-    zh: '15 年软件研发经验，横跨全球电商、国际物流、开发者平台与 AI SaaS。下面 5 个真实项目都已做成可交互的工程沙盒——你可以注入 BLE 断连、门店断网、承运商 503 超时、垃圾评论、LLM 故障与 Unity 跨线程异常，直接验证架构细节。',
-    en: '15 years of software engineering across global e-commerce, international logistics, developer platforms, and AI SaaS. Every flagship project below is a live interactive sandbox—trigger BLE drops, store Wi-Fi outages, carrier 503 timeouts, spam reviews, LLM failovers, and Unity thread violations yourself.',
+    zh: '15 年软件研发经验，横跨全球电商、国际物流、开发者平台、开源网络控制面与 AI SaaS。下面 6 个真实项目都已做成可交互的工程沙盒——你可以注入 BLE 断连、门店断网、路由器分流追踪、承运商 503 超时、垃圾评论、LLM 故障与 Unity 跨线程异常，直接验证架构细节。',
+    en: '15 years of software engineering across global e-commerce, international logistics, developer platforms, open-source router control planes, and AI SaaS. Every flagship project below is a live interactive sandbox—trigger BLE drops, store Wi-Fi outages, OpenWrt packet routing traces, carrier 503 timeouts, spam reviews, LLM failovers, and Unity thread violations yourself.',
   },
   contact: {
     email: 'wujun4code@gmail.com',
@@ -174,8 +175,41 @@ export const LABS: LabMeta[] = [
     stack: ['React', 'PWA', '.NET 10', 'SQL Server', 'Okta', 'Azure', 'BLE', 'IndexedDB', 'Workbox'],
   },
   {
-    id: 'lab-maersk',
+    id: 'lab-clashforge',
     index: '03',
+    company: { zh: 'ClashForge', en: 'ClashForge' },
+    projectName: {
+      zh: 'OpenWrt mihomo 路由器控制面 & Android 客户端',
+      en: 'OpenWrt mihomo Control Plane & Android VPN Client',
+    },
+    role: { zh: '开源项目作者（独立架构与全栈开发）', en: 'Open-Source Author (Solo Architect & Builder)' },
+    period: { zh: '2026.04 – 至今', en: '2026.04 – Present' },
+    accent: 'cyan',
+    shortTag: { zh: 'Go · OpenWrt · Flutter', en: 'Go · OpenWrt · Flutter' },
+    dockSubtitle: { zh: '设备分流控制面 + netdiag 诊断', en: 'Device Routing & netdiag' },
+    summary: {
+      zh: '自研开源的 OpenWrt mihomo 控制面与独立 Android VPN 客户端（已迭代至 v0.1.0-beta.65）。基于 Go 1.23 构建守护进程与透明代理/DNS/GeoIP/节点编排引擎，配套 React 19 Web UI（:7777）、Flutter Android 客户端及 clashforgectl 远程运维 CLI，支持 Cloudflare Workers / VPS+CF / 订阅三路径一键 QuickStart 部署与 netdiag 网络诊断。',
+      en: 'Open-source OpenWrt management layer for mihomo plus a standalone Flutter Android VPN client (iterated through v0.1.0-beta.65). Engineered a Go 1.23 control daemon (netfilter/TPROXY, DNS, GeoIP2, QuickStart, diagnostics, self-update), React 19 Web UI (:7777), Flutter mobile client, and clashforgectl CLI supporting 3-path automated egress deployment and end-to-end netdiag.',
+    },
+    highlights: {
+      zh: [
+        'Go 1.23 控制面统一治理订阅、出站节点、按设备分流、nftables 透明代理与 DNS 策略',
+        'QuickStart 向导支持 CF Workers / VPS+Cloudflare / 机场订阅三路径端到端自动化部署',
+        '配套 React 19 管理台、Flutter Android VPN 客户端与 clashforgectl 远端升级/netdiag 诊断',
+      ],
+      en: [
+        'Go 1.23 daemon unifying subscriptions, egress nodes, per-device routing, nftables TPROXY & DNS',
+        'QuickStart wizard automating end-to-end deployment across CF Workers, VPS+CF & subscriptions',
+        'Ships React 19 Web UI (:7777), Flutter Android VPN client & clashforgectl remote upgrade/netdiag',
+      ],
+    },
+    stack: ['Go 1.23', 'OpenWrt', 'mihomo', 'nftables / DNS', 'React 19', 'TypeScript', 'Flutter / Dart'],
+    liveUrl: 'https://github.com/wujun4code/clashforge',
+    liveUrlLabel: { zh: '查看开源仓库 clashforge', en: 'View Repo clashforge' },
+  },
+  {
+    id: 'lab-maersk',
+    index: '04',
     company: { zh: 'Maersk 马士基', en: 'Maersk' },
     projectName: { zh: 'MEC 全球承运商集成平台', en: 'MEC Carrier Integration Platform' },
     role: { zh: '软件工程师', en: 'Software Engineer' },
@@ -203,7 +237,7 @@ export const LABS: LabMeta[] = [
   },
   {
     id: 'lab-iherb',
-    index: '04',
+    index: '05',
     company: { zh: 'iHerb', en: 'iHerb' },
     projectName: { zh: '全球电商商品目录与 UGC 评价引擎', en: 'Global E-commerce Catalog & UGC Engine' },
     role: { zh: '高级后端工程师', en: 'Senior Backend Engineer' },
@@ -231,7 +265,7 @@ export const LABS: LabMeta[] = [
   },
   {
     id: 'lab-leancloud',
-    index: '05',
+    index: '06',
     company: { zh: 'LeanCloud', en: 'LeanCloud' },
     projectName: { zh: 'C# SDK 核心架构与开发者布道', en: 'C# SDK Core & DevRel' },
     role: { zh: 'C# SDK 负责人', en: 'C# SDK Lead & DevRel' },

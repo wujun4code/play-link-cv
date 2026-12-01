@@ -10,6 +10,7 @@ interface NavbarProps {
 const ACCENT_DOT: Record<string, string> = {
   fuchsia: 'bg-fuchsia-400',
   emerald: 'bg-emerald-400',
+  cyan: 'bg-cyan-400',
   sky: 'bg-sky-400',
   amber: 'bg-amber-400',
   violet: 'bg-violet-400',

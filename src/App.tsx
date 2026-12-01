@@ -6,6 +6,7 @@ import { Hero } from './components/Hero';
 import { LabSection } from './components/LabSection';
 import { KStylerDemo } from './components/demos/KStylerDemo';
 import { PandaExpressDemo } from './components/demos/PandaExpressDemo';
+import { ClashForgeDemo } from './components/demos/ClashForgeDemo';
 import { MaerskDemo } from './components/demos/MaerskDemo';
 import { IHerbDemo } from './components/demos/IHerbDemo';
 import { LeanCloudDemo } from './components/demos/LeanCloudDemo';
@@ -55,14 +56,18 @@ const AppShell: React.FC = () => {
         </LabSection>
 
         <LabSection lab={LABS[2]}>
-          <MaerskDemo />
+          <ClashForgeDemo />
         </LabSection>
 
         <LabSection lab={LABS[3]}>
-          <IHerbDemo />
+          <MaerskDemo />
         </LabSection>
 
         <LabSection lab={LABS[4]}>
+          <IHerbDemo />
+        </LabSection>
+
+        <LabSection lab={LABS[5]}>
           <LeanCloudDemo />
         </LabSection>
 
