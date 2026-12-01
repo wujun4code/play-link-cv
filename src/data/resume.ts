@@ -25,8 +25,8 @@ export const CANDIDATE = {
     en: 'AI + Full-Stack Delivery Engineer · Senior AI Agent Practitioner · Senior .NET Architect',
   },
   heroHeadline: {
-    zh: 'AI + 全栈端到端交付，别只读简历，亲手运行我的架构。',
-    en: "AI + Full-Stack Delivery. Don't Just Read My Resume — Run It.",
+    zh: '吴骏 — 15 年架构经验，AI + 全栈端到端交付',
+    en: 'Jun Wu — 15 Years of Architecture, AI + Full-Stack Delivery',
   },
   heroSubline: {
     zh: '15 年企业级研发与架构功底，现已全面转向「AI + AI Agent 协作」驱动的全栈端到端交付模式。作为 ChatGPT / Claude Code / Gemini 三家长期订阅与重度实战者，最近 1 年所有商业与开源项目（KStyler AI SaaS 与 CRM/CMS、Panda Express 食安 PWA、ClashForge 路由控制面与 Android 客户端）均通过多 Agent 工程流从架构设计高效交付至生产上线——以下 6 个真实系统均已做成可交互沙盒，欢迎直接验证。',

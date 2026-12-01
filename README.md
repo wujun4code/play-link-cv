@@ -1,6 +1,6 @@
 # play.link-cv.com
 
-> **别只读我的简历，亲手运行我的架构。** / **Don't just read my resume. Run it.**
+> **吴骏 — 15 年架构经验，AI + 全栈端到端交付** / **Jun Wu — 15 Years of Architecture, AI + Full-Stack Delivery**
 
 Interactive Playable CV & live engineering workbenches for **Jun Wu (吴骏)** — Senior Full-Stack / Senior .NET Backend / AI Application Engineer (15+ years experience).
 
