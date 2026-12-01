@@ -21,10 +21,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   useEffect(() => {
     document.documentElement.lang = locale === 'zh' ? 'zh-CN' : 'en';
-    document.title =
-      locale === 'zh'
-        ? '吴骏 Jun Wu — 可交互工程简历 | play.link-cv.com'
-        : 'Jun Wu (吴骏) — Playable Interactive CV | play.link-cv.com';
+    document.title = locale === 'zh' ? '吴骏 · Jun Wu' : 'Jun Wu';
     try {
       window.localStorage.setItem('play-link-cv-locale', locale);
     } catch {
