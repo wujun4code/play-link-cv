@@ -105,7 +105,7 @@ export const Hero: React.FC<HeroProps> = ({ onCopy }) => {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="mt-3 text-balance bg-gradient-to-b from-white via-slate-100 to-slate-400 bg-clip-text font-display text-3xl font-bold tracking-tight text-transparent sm:text-5xl lg:text-[54px] lg:leading-[1.15]"
+            className="mt-3 text-balance bg-gradient-to-b from-white via-slate-100 to-slate-400 bg-clip-text font-display text-3xl font-bold tracking-tight text-transparent sm:text-4xl lg:text-[46px] lg:leading-[1.18]"
           >
             {t(CANDIDATE.heroHeadline)}
           </motion.h1>

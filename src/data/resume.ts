@@ -21,16 +21,16 @@ export const CANDIDATE = {
   name: { zh: '吴骏', en: 'Jun Wu' },
   fullName: { zh: '吴骏 · Jun Wu', en: 'Jun Wu · 吴骏' },
   titles: {
-    zh: '资深全栈工程师 · 资深 .NET 后端工程师 · AI 应用工程师',
-    en: 'Senior Full-Stack Engineer · Senior .NET Backend · AI Application Engineer',
+    zh: 'AI + 全栈交付工程师 · 资深 AI Agent 实战者 · 资深 .NET / 架构工程师',
+    en: 'AI + Full-Stack Delivery Engineer · Senior AI Agent Practitioner · Senior .NET Architect',
   },
   heroHeadline: {
-    zh: '别只读我的简历，亲手运行我的架构。',
-    en: "Don't just read my resume. Run it.",
+    zh: 'AI + 全栈端到端交付，别只读简历，亲手运行我的架构。',
+    en: "AI + Full-Stack Delivery. Don't Just Read My Resume — Run It.",
   },
   heroSubline: {
-    zh: '15 年软件研发经验，横跨全球电商、国际物流、开发者平台、开源网络控制面与 AI SaaS。下面 6 个真实项目都已做成可交互的工程沙盒——你可以注入 BLE 断连、门店断网、路由器分流追踪、承运商 503 超时、垃圾评论、LLM 故障与 Unity 跨线程异常，直接验证架构细节。',
-    en: '15 years of software engineering across global e-commerce, international logistics, developer platforms, open-source router control planes, and AI SaaS. Every flagship project below is a live interactive sandbox—trigger BLE drops, store Wi-Fi outages, OpenWrt packet routing traces, carrier 503 timeouts, spam reviews, LLM failovers, and Unity thread violations yourself.',
+    zh: '15 年企业级研发与架构功底，现已全面转向「AI + AI Agent 协作」驱动的全栈端到端交付模式。作为 ChatGPT / Claude Code / Gemini 三家长期订阅与重度实战者，最近 1 年所有商业与开源项目（KStyler AI SaaS 与 CRM/CMS、Panda Express 食安 PWA、ClashForge 路由控制面与 Android 客户端）均通过多 Agent 工程流从架构设计高效交付至生产上线——以下 6 个真实系统均已做成可交互沙盒，欢迎直接验证。',
+    en: 'Backed by 15 years of enterprise architecture and backend craft, I have fully transitioned to an AI + AI Agent-driven full-stack delivery workflow. As a long-term subscriber and power user of ChatGPT, Claude Code, and Gemini, every commercial and open-source system I shipped over the past year (KStyler AI SaaS & CRM/CMS, Panda Express Food Safety PWA, ClashForge OpenWrt/Android) was delivered end-to-end with multi-agent collaboration. Run all 6 live engineering sandboxes below.',
   },
   contact: {
     email: 'wujun4code@gmail.com',
@@ -43,12 +43,12 @@ export const CANDIDATE = {
     en: 'Remote-Ready · 5+ yrs Full-English US / EU / CN Collaboration',
   },
   aiNativeBadge: {
-    zh: 'ChatGPT / Claude Code / Gemini 三家长期订阅 · 近 1 年全部项目 AI + AI Agent 协作交付',
-    en: 'ChatGPT / Claude Code / Gemini Long-Term Subscriber · All Projects in Past Year Built with AI + AI Agents',
+    zh: '资深 AI Agent 实战者 · ChatGPT / Claude Code / Gemini 三家长期订阅',
+    en: 'Senior AI Agent Practitioner · ChatGPT / Claude Code / Gemini Subscriber',
   },
   aiNativeSummary: {
-    zh: 'AI-Native 研发实践：ChatGPT / Claude Code / Gemini 三家长期付费订阅持有者，最近 1 年全部生产与开源项目（KStyler、Panda Express、ClashForge 等）均通过 AI + AI Agent 协作工程流完成从架构设计到上线交付。',
-    en: 'AI-Native Engineering: Long-term subscriber across ChatGPT, Claude Code & Gemini; every production & open-source project over the past year (KStyler, Panda Express, ClashForge) was delivered end-to-end via AI + AI Agent collaborative workflows.',
+    zh: 'AI + 全栈端到端交付：资深 AI Agent 实战者，ChatGPT / Claude Code / Gemini 三家长期订阅持有者；已全面转向 AI + AI Agent 协作工程流，近 1 年所有生产与开源项目（KStyler、Panda Express、ClashForge 等）均以高杠杆独立/主导完成从架构到上线全流程交付。',
+    en: 'AI + Full-Stack Delivery: Senior AI Agent practitioner and long-term subscriber across ChatGPT, Claude Code & Gemini; fully transitioned to multi-agent collaborative engineering, delivering every production & open-source system over the past year end-to-end.',
   },
   metrics: [
     {
