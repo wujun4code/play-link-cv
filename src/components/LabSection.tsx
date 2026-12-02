@@ -51,9 +51,12 @@ export const LabSection: React.FC<LabSectionProps> = ({ lab, children }) => {
         {/* Section Header */}
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-[680px]">
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <span className="caption-3 font-mono tabular-nums text-[#5B9BD5]">
                 Bench {lab.index}
+              </span>
+              <span className="caption-5 rounded-md border border-white/[0.10] bg-[#1F1F1F] px-2 py-0.5 text-[#EDEDED]">
+                {t(lab.engagementType)}
               </span>
               <span className="caption-5 font-mono tabular-nums text-[#85858B]">
                 {t(lab.period)}
@@ -72,20 +75,39 @@ export const LabSection: React.FC<LabSectionProps> = ({ lab, children }) => {
           </div>
 
           <div className="flex flex-col items-start gap-3 lg:items-end">
-            {lab.liveUrl && (
-              <a
-                href={lab.liveUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="focus-ring btn-inset-highlight button-sm inline-flex items-center gap-2 rounded-lg border border-white/[0.10] bg-[#1F1F1F] px-3 py-2 text-[#EDEDED] transition-[background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.16] hover:bg-[#272727] active:scale-[0.98]"
-              >
-                <span>
-                  {lab.liveUrlLabel
-                    ? t(lab.liveUrlLabel)
-                    : t({ zh: '访问线上产品 mykstyler.com', en: 'Visit live app mykstyler.com' })}
-                </span>
-                <ArrowUpRight size={16} weight="regular" className="shrink-0 text-[#A1A1A6]" />
-              </a>
+            {(lab.liveUrl || lab.secondaryUrl) && (
+              <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                {lab.liveUrl && (
+                  <a
+                    href={lab.liveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="focus-ring btn-inset-highlight button-sm inline-flex items-center gap-2 rounded-lg border border-white/[0.10] bg-[#1F1F1F] px-3 py-2 text-[#EDEDED] transition-[background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.16] hover:bg-[#272727] active:scale-[0.98]"
+                  >
+                    <span>
+                      {lab.liveUrlLabel
+                        ? t(lab.liveUrlLabel)
+                        : t({ zh: '访问线上产品 mykstyler.com', en: 'Visit live app mykstyler.com' })}
+                    </span>
+                    <ArrowUpRight size={16} weight="regular" className="shrink-0 text-[#A1A1A6]" />
+                  </a>
+                )}
+                {lab.secondaryUrl && (
+                  <a
+                    href={lab.secondaryUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="focus-ring button-sm inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-[#181818] px-3 py-2 text-[#A1A1A6] transition-[background-color,border-color,color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.14] hover:bg-[#272727] hover:text-[#EDEDED] active:scale-[0.98]"
+                  >
+                    <span>
+                      {lab.secondaryUrlLabel
+                        ? t(lab.secondaryUrlLabel)
+                        : lab.secondaryUrl.replace(/^https?:\/\//, '')}
+                    </span>
+                    <ArrowUpRight size={16} weight="regular" className="shrink-0 text-[#85858B]" />
+                  </a>
+                )}
+              </div>
             )}
             <div className="flex flex-wrap gap-2 lg:justify-end">
               {lab.stack.map((tech) => (

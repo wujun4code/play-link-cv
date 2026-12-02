@@ -17,8 +17,10 @@ import {
 import { useI18n } from '../../i18n/context';
 import type { Localized } from '../../i18n/types';
 
+type StoreUiLang = 'en' | 'es' | 'zh-TW';
+
 interface ProbeModel {
-  id: 'blue2' | 'raytemp';
+  id: 'thermapen' | 'thermopro';
   name: string;
   serial: string;
   protocol: string;
@@ -27,26 +29,28 @@ interface ProbeModel {
 
 const PROBES: ProbeModel[] = [
   {
-    id: 'blue2',
-    name: 'Probe A · Blue2-FT',
-    serial: 'B2FT-88412',
-    protocol: 'GATT Notify · Thermocouple',
-    sampleMs: 1200,
+    id: 'thermapen',
+    name: 'Thermapen ONE Blue',
+    serial: 'TP-ONE-88412',
+    protocol: 'Web Bluetooth / GATT Notify',
+    sampleMs: 1100,
   },
   {
-    id: 'raytemp',
-    name: 'Probe B · RayTemp-BLE',
-    serial: 'RTBL-30971',
-    protocol: 'BLE 5.0 · Dual IR/Probe',
-    sampleMs: 1100,
+    id: 'thermopro',
+    name: 'ThermoPro P426',
+    serial: 'TP-P426-30971',
+    protocol: 'Web Bluetooth / GATT Characteristic',
+    sampleMs: 1200,
   },
 ];
 
 interface MenuItem {
   id: string;
   name: Localized<string>;
+  storeLabels: Record<StoreUiLang, string>;
   ruleType: 'min' | 'max';
-  thresholdF: number;
+  hqThresholdF: number;
+  storeOverrideF: number;
   normalRange: [number, number];
   anomalyRange: [number, number];
 }
@@ -55,25 +59,43 @@ const MENU_ITEMS: MenuItem[] = [
   {
     id: 'orange-chicken',
     name: { zh: '陈皮鸡 Orange Chicken', en: 'Orange Chicken' },
+    storeLabels: {
+      en: 'Orange Chicken (Hot Line)',
+      es: 'Pollo a la Naranja (Línea Caliente)',
+      'zh-TW': '陳皮雞（熱菜保溫台）',
+    },
     ruleType: 'min',
-    thresholdF: 165,
+    hqThresholdF: 165,
+    storeOverrideF: 170,
     normalRange: [171, 184],
     anomalyRange: [148, 159],
   },
   {
     id: 'kung-pao',
     name: { zh: '宫保鸡丁 Kung Pao Chicken', en: 'Kung Pao Chicken' },
+    storeLabels: {
+      en: 'Kung Pao Chicken (Wok)',
+      es: 'Pollo Kung Pao (Wok)',
+      'zh-TW': '宮保雞丁（炒鍋出餐）',
+    },
     ruleType: 'min',
-    thresholdF: 165,
+    hqThresholdF: 165,
+    storeOverrideF: 168,
     normalRange: [169, 182],
     anomalyRange: [151, 161],
   },
   {
     id: 'cold-sauce',
     name: { zh: '冷制酱汁 Cold Prep Sauce', en: 'Cold Prep Sauce' },
+    storeLabels: {
+      en: 'Cold Prep Sauce (Walk-In)',
+      es: 'Salsa Fría (Refrigerador)',
+      'zh-TW': '冷製醬汁（冷藏備料）',
+    },
     ruleType: 'max',
-    thresholdF: 41,
-    normalRange: [35, 39],
+    hqThresholdF: 41,
+    storeOverrideF: 39,
+    normalRange: [35, 38],
     anomalyRange: [44, 50],
   },
 ];
@@ -111,8 +133,8 @@ const INITIAL_READINGS: TempReading[] = [
     tempF: 176.4,
     thresholdLabel: '≥ 165°F',
     status: 'safe',
-    probeName: 'Probe A · Blue2-FT',
-    probeSerial: 'B2FT-88412',
+    probeName: 'Thermapen ONE Blue',
+    probeSerial: 'TP-ONE-88412',
     operator: 'M. Chen (Shift Lead)',
     timestamp: '10:42:18',
     syncState: 'synced',
@@ -126,8 +148,8 @@ const INITIAL_READINGS: TempReading[] = [
     tempF: 46.8,
     thresholdLabel: '≤ 41°F',
     status: 'alert',
-    probeName: 'Probe B · RayTemp-BLE',
-    probeSerial: 'RTBL-30971',
+    probeName: 'ThermoPro P426',
+    probeSerial: 'TP-P426-30971',
     operator: 'D. Patel (Line Cook)',
     timestamp: '10:36:05',
     syncState: 'synced',
@@ -145,8 +167,8 @@ const INITIAL_READINGS: TempReading[] = [
     tempF: 154.2,
     thresholdLabel: '≥ 165°F',
     status: 'alert',
-    probeName: 'Probe A · Blue2-FT',
-    probeSerial: 'B2FT-88412',
+    probeName: 'Thermapen ONE Blue',
+    probeSerial: 'TP-ONE-88412',
     operator: 'L. Garcia (Kitchen Mgr)',
     timestamp: '10:21:49',
     syncState: 'synced',
@@ -227,8 +249,10 @@ async function idbClearDrafts(): Promise<void> {
 
 export const PandaExpressDemo: React.FC = () => {
   const { t, locale } = useI18n();
-  const [selectedProbeId, setSelectedProbeId] = useState<'blue2' | 'raytemp'>('blue2');
+  const [selectedProbeId, setSelectedProbeId] = useState<'thermapen' | 'thermopro'>('thermapen');
   const [selectedItemId, setSelectedItemId] = useState<string>(MENU_ITEMS[0].id);
+  const [storeUiLang, setStoreUiLang] = useState<StoreUiLang>('en');
+  const [storeOverrideOn, setStoreOverrideOn] = useState<boolean>(false);
   const [injectAnomaly, setInjectAnomaly] = useState(false);
 
   const [isOffline, setIsOffline] = useState(false);
@@ -300,10 +324,14 @@ export const PandaExpressDemo: React.FC = () => {
         if (samplingTimerRef.current) window.clearInterval(samplingTimerRef.current);
         setIsSampling(false);
 
+        const activeThresholdF = storeOverrideOn
+          ? selectedItem.storeOverrideF
+          : selectedItem.hqThresholdF;
+
         const isSafe =
           selectedItem.ruleType === 'min'
-            ? val >= selectedItem.thresholdF
-            : val <= selectedItem.thresholdF;
+            ? val >= activeThresholdF
+            : val <= activeThresholdF;
 
         const newReading: TempReading = {
           id: `r-${Date.now().toString().slice(-5)}`,
@@ -314,8 +342,8 @@ export const PandaExpressDemo: React.FC = () => {
           tempF: val,
           thresholdLabel:
             selectedItem.ruleType === 'min'
-              ? `≥ ${selectedItem.thresholdF}°F`
-              : `≤ ${selectedItem.thresholdF}°F`,
+              ? `≥ ${activeThresholdF}°F`
+              : `≤ ${activeThresholdF}°F`,
           status: isSafe ? 'safe' : 'alert',
           probeName: selectedProbe.name,
           probeSerial: selectedProbe.serial,
@@ -555,10 +583,53 @@ export const PandaExpressDemo: React.FC = () => {
 
           <div className="h-px bg-white/[0.08]" />
 
+          {/* Store Data-Driven 3-Language & HQ+Store Override Config */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#181818] px-3 py-2">
+            <div className="flex items-center gap-1.5">
+              <span className="caption-5 text-[#85858B]">
+                {t({ zh: '门店三语 UI:', en: 'Store UI:' })}
+              </span>
+              {(
+                [
+                  { id: 'en', label: 'EN' },
+                  { id: 'es', label: 'ES' },
+                  { id: 'zh-TW', label: '繁中' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setStoreUiLang(opt.id)}
+                  className={`focus-ring caption-5 cursor-pointer rounded px-2 py-0.5 font-mono transition-colors ${
+                    storeUiLang === opt.id
+                      ? 'bg-[#272727] text-[#EDEDED]'
+                      : 'text-[#85858B] hover:text-[#EDEDED]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setStoreOverrideOn((v) => !v)}
+              className={`focus-ring caption-5 cursor-pointer rounded-md border px-2 py-0.5 font-mono transition-colors ${
+                storeOverrideOn
+                  ? 'border-[#5B9BD5]/50 bg-[#272727] text-[#5B9BD5]'
+                  : 'border-white/[0.08] bg-[#141415] text-[#A1A1A6] hover:text-[#EDEDED]'
+              }`}
+            >
+              {storeOverrideOn
+                ? t({ zh: '配置：门店覆盖 (Store #1042)', en: 'Config: Store override' })
+                : t({ zh: '配置：总部模板 (HQ Default)', en: 'Config: HQ template' })}
+            </button>
+          </div>
+
           {/* Probe Selector */}
           <div>
             <div className="caption-4 mb-2 text-[#A1A1A6]">
-              {t({ zh: '选择蓝牙测温探针', en: 'Select BLE temperature probe' })}
+              {t({ zh: '选择蓝牙测温探针 (Web Bluetooth / GATT)', en: 'Select BLE probe (Web Bluetooth / GATT)' })}
             </div>
             <div className="grid grid-cols-2 gap-2">
               {PROBES.map((probe) => (
@@ -582,7 +653,7 @@ export const PandaExpressDemo: React.FC = () => {
           {/* Menu Item Selector */}
           <div>
             <div className="caption-4 mb-2 flex items-center justify-between gap-2 text-[#A1A1A6]">
-              <span>{t({ zh: '选择测温菜品', en: 'Select menu item' })}</span>
+              <span>{t({ zh: '选择测温检查项', en: 'Select menu check item' })}</span>
               <label className="caption-5 inline-flex cursor-pointer items-center gap-1.5 text-[#D9A043]">
                 <input
                   type="checkbox"
@@ -594,23 +665,27 @@ export const PandaExpressDemo: React.FC = () => {
               </label>
             </div>
             <div className="space-y-2">
-              {MENU_ITEMS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setSelectedItemId(item.id)}
-                  className={`focus-ring caption-4 flex w-full cursor-pointer items-center justify-between rounded-lg border px-3 py-2 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    selectedItemId === item.id
-                      ? 'border-[#5B9BD5]/60 bg-[#272727] text-[#EDEDED]'
-                      : 'border-white/[0.08] bg-[#181818] text-[#A1A1A6] hover:border-white/[0.14]'
-                  }`}
-                >
-                  <span>{t(item.name)}</span>
-                  <span className="font-mono tabular-nums text-[#4CC38A]">
-                    {item.ruleType === 'min' ? `≥ ${item.thresholdF}°F` : `≤ ${item.thresholdF}°F`}
-                  </span>
-                </button>
-              ))}
+              {MENU_ITEMS.map((item) => {
+                const threshold = storeOverrideOn ? item.storeOverrideF : item.hqThresholdF;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setSelectedItemId(item.id)}
+                    className={`focus-ring caption-4 flex w-full cursor-pointer items-center justify-between rounded-lg border px-3 py-2 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      selectedItemId === item.id
+                        ? 'border-[#5B9BD5]/60 bg-[#272727] text-[#EDEDED]'
+                        : 'border-white/[0.08] bg-[#181818] text-[#A1A1A6] hover:border-white/[0.14]'
+                    }`}
+                  >
+                    <span className="truncate pr-2">{item.storeLabels[storeUiLang]}</span>
+                    <span className="shrink-0 font-mono tabular-nums text-[#4CC38A]">
+                      {item.ruleType === 'min' ? `≥ ${threshold}°F` : `≤ ${threshold}°F`}
+                      {storeOverrideOn ? ' *' : ''}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -710,7 +785,7 @@ export const PandaExpressDemo: React.FC = () => {
                   {t({ zh: '总部食安运维大盘', en: 'HQ food safety ops dashboard' })}
                 </div>
                 <div className="caption-5 mt-0.5 font-mono text-[#85858B]">
-                  .NET 10 API · SQL Server · Okta Org/Store RBAC
+                  .NET 10 API · SQL Server · Okta OIDC · Azure DevOps Slots + Manual Swap
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">

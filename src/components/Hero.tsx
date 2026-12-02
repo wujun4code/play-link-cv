@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowDownRight,
   ArrowUpRight,
+  BookOpenText,
   ChatCircle,
   Copy,
   EnvelopeSimple,
@@ -25,8 +26,8 @@ export const Hero: React.FC<HeroProps> = ({ onCopy, onOpenClassicResume }) => {
   const shouldReduceMotion = useReducedMotion();
 
   const headlineLines = t(CANDIDATE.heroHeadlineLines);
-  const flagshipLabs = LABS.slice(0, 2);
-  const indexLabs = LABS.slice(2);
+  const flagshipLabs = LABS.slice(0, 3);
+  const indexLabs = LABS.slice(3);
 
   return (
     <section id="top" className="relative pt-28 pb-16 sm:pt-32 sm:pb-20">
@@ -80,7 +81,7 @@ export const Hero: React.FC<HeroProps> = ({ onCopy, onOpenClassicResume }) => {
                 href="#lab-kstyler"
                 className="focus-ring button-md inline-flex items-center gap-2 rounded-lg bg-[#EDEDED] px-3 py-2 text-[#141415] transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white active:scale-[0.98]"
               >
-                <span>{t({ zh: '运行六个交互沙盒', en: 'Inspect live workbenches' })}</span>
+                <span>{t({ zh: '运行七个交互沙盒', en: 'Inspect seven workbenches' })}</span>
                 <ArrowDownRight size={16} weight="regular" className="shrink-0" />
               </a>
 
@@ -135,61 +136,81 @@ export const Hero: React.FC<HeroProps> = ({ onCopy, onOpenClassicResume }) => {
             <div className="my-4 h-px bg-white/[0.08]" />
 
             {/* Quiet Organized Contact Controls */}
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => onCopy(t({ zh: '邮箱', en: 'Email' }), CANDIDATE.contact.email)}
-                className="focus-ring caption-4 group flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#1F1F1F] px-3 py-2 text-left text-[#A1A1A6] transition-[background-color,color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.14] hover:bg-[#272727] hover:text-[#EDEDED] active:scale-[0.98]"
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  <EnvelopeSimple size={16} weight="regular" className="shrink-0 text-[#85858B]" />
-                  <span className="truncate font-mono">{CANDIDATE.contact.email}</span>
-                </span>
-                <Copy size={16} weight="regular" className="shrink-0 text-[#85858B] group-hover:text-[#EDEDED]" />
-              </button>
+            <div className="space-y-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => onCopy(t({ zh: '邮箱', en: 'Email' }), CANDIDATE.contact.email)}
+                  className="focus-ring caption-4 group flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#1F1F1F] px-3 py-2 text-left text-[#A1A1A6] transition-[background-color,color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.14] hover:bg-[#272727] hover:text-[#EDEDED] active:scale-[0.98]"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <EnvelopeSimple size={16} weight="regular" className="shrink-0 text-[#85858B]" />
+                    <span className="truncate font-mono">{CANDIDATE.contact.email}</span>
+                  </span>
+                  <Copy size={16} weight="regular" className="shrink-0 text-[#85858B] group-hover:text-[#EDEDED]" />
+                </button>
 
-              <button
-                type="button"
-                onClick={() => onCopy(t({ zh: '微信号', en: 'WeChat' }), CANDIDATE.contact.wechat)}
-                className="focus-ring caption-4 group flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#1F1F1F] px-3 py-2 text-left text-[#A1A1A6] transition-[background-color,color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.14] hover:bg-[#272727] hover:text-[#EDEDED] active:scale-[0.98]"
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  <ChatCircle size={16} weight="regular" className="shrink-0 text-[#85858B]" />
-                  <span className="truncate font-mono">WeChat: {CANDIDATE.contact.wechat}</span>
-                </span>
-                <Copy size={16} weight="regular" className="shrink-0 text-[#85858B] group-hover:text-[#EDEDED]" />
-              </button>
+                <button
+                  type="button"
+                  onClick={() => onCopy(t({ zh: '微信号', en: 'WeChat' }), CANDIDATE.contact.wechat)}
+                  className="focus-ring caption-4 group flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#1F1F1F] px-3 py-2 text-left text-[#A1A1A6] transition-[background-color,color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.14] hover:bg-[#272727] hover:text-[#EDEDED] active:scale-[0.98]"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <ChatCircle size={16} weight="regular" className="shrink-0 text-[#85858B]" />
+                    <span className="truncate font-mono">WeChat: {CANDIDATE.contact.wechat}</span>
+                  </span>
+                  <Copy size={16} weight="regular" className="shrink-0 text-[#85858B] group-hover:text-[#EDEDED]" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <a
+                  href={CANDIDATE.contact.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="focus-ring caption-4 group flex items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#1F1F1F] px-3 py-2 text-[#A1A1A6] transition-[background-color,color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.14] hover:bg-[#272727] hover:text-[#EDEDED] active:scale-[0.98]"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <GithubLogo size={16} weight="regular" className="shrink-0 text-[#85858B]" />
+                    <span className="truncate">GitHub · wujun4code</span>
+                  </span>
+                  <ArrowUpRight size={15} weight="regular" className="shrink-0 text-[#85858B] group-hover:text-[#EDEDED]" />
+                </a>
+
+                <a
+                  href={CANDIDATE.contact.product}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="focus-ring caption-4 group flex items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#1F1F1F] px-3 py-2 text-[#A1A1A6] transition-[background-color,color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.14] hover:bg-[#272727] hover:text-[#EDEDED] active:scale-[0.98]"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <GlobeSimple size={16} weight="regular" className="shrink-0 text-[#85858B]" />
+                    <span className="truncate font-mono">mykstyler.com</span>
+                  </span>
+                  <ArrowUpRight size={15} weight="regular" className="shrink-0 text-[#85858B] group-hover:text-[#EDEDED]" />
+                </a>
+              </div>
 
               <a
-                href={CANDIDATE.contact.github}
+                href={CANDIDATE.contact.docs}
                 target="_blank"
                 rel="noreferrer"
                 className="focus-ring caption-4 group flex items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#1F1F1F] px-3 py-2 text-[#A1A1A6] transition-[background-color,color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.14] hover:bg-[#272727] hover:text-[#EDEDED] active:scale-[0.98]"
               >
-                <span className="flex items-center gap-2">
-                  <GithubLogo size={16} weight="regular" className="shrink-0 text-[#85858B]" />
-                  <span>GitHub</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  <BookOpenText size={16} weight="regular" className="shrink-0 text-[#85858B]" />
+                  <span className="truncate font-mono">docs.kuberguide.org</span>
                 </span>
-                <ArrowUpRight size={16} weight="regular" className="shrink-0 text-[#85858B] group-hover:text-[#EDEDED]" />
-              </a>
-
-              <a
-                href={CANDIDATE.contact.product}
-                target="_blank"
-                rel="noreferrer"
-                className="focus-ring caption-4 group flex items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#1F1F1F] px-3 py-2 text-[#A1A1A6] transition-[background-color,color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.14] hover:bg-[#272727] hover:text-[#EDEDED] active:scale-[0.98]"
-              >
-                <span className="flex items-center gap-2">
-                  <GlobeSimple size={16} weight="regular" className="shrink-0 text-[#85858B]" />
-                  <span className="font-mono">mykstyler.com</span>
+                <span className="flex shrink-0 items-center gap-1.5 text-[#85858B] group-hover:text-[#EDEDED]">
+                  <span className="caption-5">{t({ zh: '技术内容', en: 'Technical Docs' })}</span>
+                  <ArrowUpRight size={15} weight="regular" />
                 </span>
-                <ArrowUpRight size={16} weight="regular" className="shrink-0 text-[#85858B] group-hover:text-[#EDEDED]" />
               </a>
             </div>
           </motion.aside>
         </div>
 
-        {/* Interactive Lab Dock: Asymmetric Architectural Grid (2 Flagship + 4 Structured Index) */}
+        {/* Interactive Lab Dock: Balanced Architectural Grid (3 Recent Products + 4 Systems) */}
         <div className="mt-16">
           <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="title-4 text-[#EDEDED]">
@@ -200,23 +221,23 @@ export const Hero: React.FC<HeroProps> = ({ onCopy, onOpenClassicResume }) => {
             </h2>
             <span className="caption-5 font-mono tabular-nums text-[#85858B]">
               {t({
-                zh: '06 个可运行沙盒 · 02 个早期里程碑',
-                en: '06 runnable sandboxes · 02 early milestones',
+                zh: '07 个可运行沙盒 · 03 个独立产品 · 02 个早期里程碑',
+                en: '07 runnable sandboxes · 03 indie products · 02 early milestones',
               })}
             </span>
           </div>
 
-          {/* Row 1: Two Flagship Systems */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {/* Row 1: Three Recent Full-Stack & AI Systems */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             {flagshipLabs.map((lab) => (
               <a
                 key={lab.id}
                 href={`#${lab.id}`}
-                className="focus-ring surface-card group flex flex-col justify-between rounded-2xl p-6 transition-[background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.16] hover:bg-[#1F1F1F] active:scale-[0.99]"
+                className="focus-ring surface-card group flex flex-col justify-between rounded-2xl p-5 transition-[background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.16] hover:bg-[#1F1F1F] active:scale-[0.99]"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5">
                       <span className="caption-3 font-mono tabular-nums text-[#5B9BD5]">
                         {lab.index}
                       </span>
@@ -233,23 +254,23 @@ export const Hero: React.FC<HeroProps> = ({ onCopy, onOpenClassicResume }) => {
 
                   <div className="mt-3 flex flex-wrap items-baseline gap-2">
                     <h3 className="heading-6 text-[#EDEDED]">{t(lab.company)}</h3>
-                    <span className="body-5 text-[#A1A1A6]">{t(lab.projectName)}</span>
+                    <span className="caption-4 text-[#A1A1A6]">{t(lab.projectName)}</span>
                   </div>
 
                   <p className="body-6 mt-2 text-[#85858B]">{t(lab.dockSubtitle)}</p>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between gap-2 pt-3">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-3">
                   <span className="caption-5 rounded-md border border-white/[0.08] bg-[#141415] px-2 py-1 font-mono text-[#A1A1A6]">
                     {t(lab.shortTag)}
                   </span>
-                  <span className="caption-5 text-[#85858B]">{t(lab.role)}</span>
+                  <span className="caption-5 text-[#A1A1A6]">{t(lab.engagementType)}</span>
                 </div>
               </a>
             ))}
           </div>
 
-          {/* Row 2: Four Production Systems */}
+          {/* Row 2: Four Production & Open-Source Systems */}
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {indexLabs.map((lab) => (
               <a
@@ -259,9 +280,12 @@ export const Hero: React.FC<HeroProps> = ({ onCopy, onOpenClassicResume }) => {
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="caption-3 font-mono tabular-nums text-[#5B9BD5]">
-                      {lab.index}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="caption-3 font-mono tabular-nums text-[#5B9BD5]">
+                        {lab.index}
+                      </span>
+                      <span className="caption-5 text-[#85858B]">{t(lab.engagementType)}</span>
+                    </div>
                     <ArrowDownRight
                       size={16}
                       weight="regular"

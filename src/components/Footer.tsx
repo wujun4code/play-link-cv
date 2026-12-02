@@ -2,6 +2,7 @@ import React from 'react';
 import {
   ArrowUp,
   ArrowUpRight,
+  BookOpenText,
   ChatCircle,
   Copy,
   EnvelopeSimple,
@@ -133,6 +134,17 @@ export const Footer: React.FC<FooterProps> = ({ onCopy, onOpenClassicResume }) =
                 >
                   <GithubLogo size={16} weight="regular" className="shrink-0 text-[#A1A1A6]" />
                   <span>GitHub</span>
+                  <ArrowUpRight size={16} weight="regular" className="shrink-0 text-[#85858B]" />
+                </a>
+
+                <a
+                  href={CANDIDATE.contact.docs}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="focus-ring btn-inset-highlight button-sm inline-flex items-center gap-2 rounded-lg border border-white/[0.10] bg-[#1F1F1F] px-3 py-2 text-[#EDEDED] transition-[background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.16] hover:bg-[#272727] active:scale-[0.98]"
+                >
+                  <BookOpenText size={16} weight="regular" className="shrink-0 text-[#A1A1A6]" />
+                  <span className="font-mono">docs.kuberguide.org</span>
                   <ArrowUpRight size={16} weight="regular" className="shrink-0 text-[#85858B]" />
                 </a>
               </div>

@@ -27,27 +27,28 @@ const SNIPPETS: SdkSnippet[] = [
   {
     id: 'storage',
     title: 'AVObject.SaveAsync',
-    badge: 'TAP Async',
+    badge: 'SynchronizationContext',
     description: {
-      zh: '在后台线程池完成 REST 持久化后，将回调安全切回 Unity 主线程更新游戏 UI。',
-      en: 'Persists object on background thread pool, then marshals callback onto Unity Main Thread to update UI.',
+      zh: '在后台线程池完成 REST 持久化后，通过 SynchronizationContext 将 TAP 异步回调安全调度回 Unity UI 主线程。',
+      en: 'Persists object on background thread pool, then marshals the TAP async callback onto Unity UI Main Thread via SynchronizationContext.',
     },
-    code: `var score = new AVObject("GameScore") {
-  ["player"] = "JunWu",
-  ["points"] = 9850
+    code: `var uiContext = SynchronizationContext.Current;
+var score = new AVObject("GameScore") {
+  ["player"] = "JunWu", ["points"] = 9850
 };
-await score.SaveAsync().OnMainThread(t => {
-  // Unity API must run on Main Thread
+await score.SaveAsync();
+uiContext.Post(_ => {
+  // Marshaled safely onto Unity UI Main Thread
   scoreLabel.text = $"Saved #{score.ObjectId}";
   playerBadge.SetActive(true);
-});`,
+}, null);`,
     bgThreadAction: {
       zh: 'Worker Thread #14: POST /1.1/classes/GameScore → 201 Created (objectId: 66e1a9f2)',
       en: 'Worker Thread #14: POST /1.1/classes/GameScore → 201 Created (objectId: 66e1a9f2)',
     },
     unityMainThreadAction: {
-      zh: 'Unity Main Thread: scoreLabel.text 与 playerBadge.SetActive(true) 更新完成',
-      en: 'Unity Main Thread: scoreLabel.text and playerBadge.SetActive(true) updated cleanly',
+      zh: 'SynchronizationContext → Unity UI Main Thread: scoreLabel.text 与 playerBadge 更新完成',
+      en: 'SynchronizationContext → Unity UI Main Thread: scoreLabel.text & playerBadge updated cleanly',
     },
   },
   {
@@ -55,23 +56,23 @@ await score.SaveAsync().OnMainThread(t => {
     title: 'AVIMClient WebSocket Chat',
     badge: 'WebSocket',
     description: {
-      zh: '长连接 WebSocket 实时消息推送在独立 IO 线程解包，经 Dispatcher 队列进入 Unity Update() 帧循环。',
-      en: 'Decodes incoming WebSocket frames on IO thread and dispatches callbacks into Unity Update() loop.',
+      zh: '长连接 WebSocket 实时消息推送在独立 IO 线程解包，经 SynchronizationContext.Post() 调度回 Unity UI 主线程。',
+      en: 'Decodes incoming WebSocket frames on IO thread and dispatches callbacks to Unity UI thread via SynchronizationContext.Post().',
     },
     code: `client.OnMessageReceived += (sender, e) => {
-  // Marshaled from WebSocket IO thread -> Unity Update()
-  Dispatcher.Enqueue(() => {
+  // Marshal from WebSocket IO thread via SynchronizationContext
+  unitySyncContext.Post(_ => {
     chatFeed.Append($"[{e.From}]: {e.Text}");
     notificationAudio.Play();
-  });
+  }, null);
 };`,
     bgThreadAction: {
       zh: 'WebSocket IO Thread: 收到二进制帧 cmd=direct, convId=5b3f88a1',
       en: 'WebSocket IO Thread: Received frame cmd=direct, convId=5b3f88a1',
     },
     unityMainThreadAction: {
-      zh: 'Unity Main Thread: chatFeed.Append() 与 notificationAudio.Play() 零卡顿执行',
-      en: 'Unity Main Thread: chatFeed.Append() and notificationAudio.Play() executed cleanly',
+      zh: 'SynchronizationContext → Unity UI Main Thread: chatFeed.Append() 执行完成',
+      en: 'SynchronizationContext → Unity UI Main Thread: chatFeed.Append() executed cleanly',
     },
   },
   {
@@ -79,21 +80,23 @@ await score.SaveAsync().OnMainThread(t => {
     title: 'AVFile.UploadAsync',
     badge: 'IL2CPP AOT',
     description: {
-      zh: '分片上传进度回调与泛型反射规避 IL2CPP AOT 裁剪，同时在主线程平滑更新进度条。',
-      en: 'Chunked upload progress marshaled safely to UI slider while avoiding IL2CPP AOT stripping issues.',
+      zh: '解决 IL2CPP AOT 环境下序列化与动态反射兼容问题，同时经 SynchronizationContext 安全更新进度条 UI。',
+      en: 'Resolves IL2CPP AOT serialization & dynamic reflection compatibility while marshaling upload progress safely to UI.',
     },
-    code: `var avatar = new AVFile("hero.png", bytes);
+    code: `// AOT-safe serializer avoids dynamic reflection stripping on IL2CPP
+[Preserve]
+var avatar = new AVFile("hero.png", bytes);
 var progress = new Progress<AVUploadProgressEventArgs>(p => {
-  uploadSlider.value = p.Progress; // MainThread safe
+  uploadSlider.value = p.Progress; // Captured SynchronizationContext
 });
 await avatar.SaveAsync(progress, CancellationToken.None);`,
     bgThreadAction: {
-      zh: 'Worker Thread #08: 分片上传 100% (248 KB) · Qiniu/S3 CDN URL 已签发',
-      en: 'Worker Thread #08: Chunked upload 100% (248 KB) · CDN URL signed',
+      zh: 'Worker Thread #08: 文件上传 100% (248 KB) · AOT 序列化校验通过',
+      en: 'Worker Thread #08: File upload 100% (248 KB) · AOT serialization verified',
     },
     unityMainThreadAction: {
-      zh: 'Unity Main Thread: uploadSlider.value = 1.0f，IL2CPP AOT 泛型保留校验通过',
-      en: 'Unity Main Thread: uploadSlider.value = 1.0f, IL2CPP AOT preservation verified',
+      zh: 'SynchronizationContext → Unity UI Main Thread: uploadSlider.value = 1.0f（IL2CPP AOT 兼容）',
+      en: 'SynchronizationContext → Unity UI Main Thread: uploadSlider.value = 1.0f (IL2CPP AOT safe)',
     },
   },
 ];
@@ -202,24 +205,24 @@ export const LeanCloudDemo: React.FC = () => {
             }`}
           >
             <Cpu size={16} weight="regular" />
-            <span>MainThread dispatcher: {dispatcherOn ? 'On' : 'Off'}</span>
+            <span>SynchronizationContext: {dispatcherOn ? 'On' : 'Off'}</span>
           </button>
 
           <span className="caption-5 inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#181818] px-2.5 py-1.5 font-mono text-[#A1A1A6]">
             <ShieldCheck size={14} weight="regular" className="text-[#5B9BD5]" />
-            <span>IL2CPP AOT safe</span>
+            <span>IL2CPP AOT serialization & reflection safe</span>
           </span>
         </div>
 
         <div className="caption-5 text-[#85858B]">
           {dispatcherOn
             ? t({
-                zh: '已启用主线程调度队列：异步回调安全切回 Unity Update()',
-                en: 'Marshaling active: async callbacks resume inside Unity Update()',
+                zh: '已启用 SynchronizationContext：异步回调安全调度回 Unity UI 主线程',
+                en: 'SynchronizationContext active: async callbacks marshal onto Unity UI main thread',
               })
             : t({
-                zh: '已关闭调度器：运行代码片段即可复现 UnityException 跨线程报错',
-                en: 'Dispatcher off: run a snippet to reproduce a UnityException thread error',
+                zh: '已关闭 SynchronizationContext：运行片段即可复现 UnityException 跨线程报错',
+                en: 'SynchronizationContext off: run a snippet to reproduce a UnityException thread error',
               })}
         </div>
       </div>
@@ -325,7 +328,7 @@ export const LeanCloudDemo: React.FC = () => {
           {/* Main Thread Queue Visualizer */}
           <div className="surface-well rounded-xl p-3">
             <div className="caption-5 flex items-center justify-between font-mono text-[#85858B]">
-              <span>UnityMainThreadDispatcher.Queue</span>
+              <span>UnitySynchronizationContext.Post() Queue</span>
               <span className={dispatcherOn ? 'text-[#4CC38A]' : 'text-[#E5484D]'}>
                 {dispatcherOn ? 'Marshaling on' : 'Bypassed'}
               </span>

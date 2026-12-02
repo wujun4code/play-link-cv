@@ -53,8 +53,8 @@ const INITIAL_DEVICES: LanDevice[] = [
     policy: 'rule',
   },
   {
-    id: 'android',
-    name: 'Android · ClashForge Mobile',
+    id: 'mobile-vpn',
+    name: 'Android / iOS · ClashForge Mobile',
     ip: '192.168.20.142',
     mac: '7C:2A:DB:45:E1:09',
     kind: 'mobile',
@@ -204,29 +204,30 @@ const QUICKSTART_SPECS: Record<
   },
 };
 
-type CliAction = 'netdiag' | 'upgrade' | 'mobile-sync';
+type CliAction = 'netdiag' | 'upgrade' | 'mobile-ci';
 
 const CLI_OUTPUTS: Record<CliAction, string[]> = {
   netdiag: [
     '$ clashforgectl -Router 192.168.20.1 netdiag',
-    '[PASS] Daemon: clashforge v0.1.0-beta.65 (Go 1.23) + mihomo active on :7777',
-    '[PASS] Netfilter: nftables inet clashforge_tproxy hooks healthy (0 dropped)',
+    '[PASS] Daemon: clashforge Router Edition (Go 1.23) + mihomo active on :7777',
+    '[PASS] Netfilter: nftables transparent proxy rules healthy (0 dropped)',
     '[PASS] DNS: Fake-IP 198.18.0.0/16 active · Zero DNS leak detected',
     '[PASS] GeoIP2: Country.mmdb verified · CN direct / Global proxy split OK',
     '[PASS] Egress RTT: VPS-CF-TOKYO 42ms | CF-WORKERS-EDGE 86ms | SUB-POOL-SG02 58ms',
   ],
   upgrade: [
     '$ clashforgectl -Router 192.168.20.1 upgrade',
-    '[1/4] Fetching release manifest: v0.1.0-beta.65 (linux_arm64.ipk)',
-    '[2/4] Verifying SHA256 checksum locally before SSH upload...',
-    '[3/4] Uploading IPK to OpenWrt /tmp & executing opkg upgrade',
-    '[4/4] Service restarted · Web UI ready at http://192.168.20.1:7777',
+    '[1/4] Fetching Router Edition release package (IPK / APK)',
+    '[2/4] Verifying SHA256 checksum & OpenWrt VM compatibility check...',
+    '[3/4] Uploading IPK/APK to OpenWrt /tmp & executing remote upgrade',
+    '[4/4] Service restarted · Connectivity & DNS leak self-check passed',
   ],
-  'mobile-sync': [
-    '$ clashforgectl export-mobile --encrypt aes-256-gcm',
-    '[OK] Bundled active egress nodes + GeoIP split rules for ClashForge Mobile',
-    '[OK] Encrypted profile payload generated for Flutter Android VPN Client',
-    '[OK] Android client ready for away from router roaming (TUN mode active)',
+  'mobile-ci': [
+    '$ gh workflow run mobile-ci.yml --ref main',
+    '[PASS] gomobile bind: MihomoBridge Go native bridge tests passed',
+    '[PASS] Android E2E: VpnService TUN integration + profile sync verified',
+    '[PASS] iOS CI: unsigned build succeeded · PacketTunnel.appex verified',
+    '[OK] Bilingual docs published → wujun4code.github.io/clashforge',
   ],
 };
 
@@ -406,7 +407,7 @@ export const ClashForgeDemo: React.FC = () => {
 
         <span className="caption-5 inline-flex items-center gap-2 rounded-md border border-white/[0.08] bg-[#141415] px-2 py-1 font-mono text-[#A1A1A6]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#4CC38A]" />
-          <span>v0.1.0-beta.65 · OpenWrt + Android</span>
+          <span>OpenWrt · Android VpnService · iOS PacketTunnel</span>
         </span>
       </div>
 
@@ -667,8 +668,8 @@ export const ClashForgeDemo: React.FC = () => {
                 <DeviceMobile size={16} weight="regular" className="shrink-0 text-[#4CC38A]" />
                 <span>
                   {t({
-                    zh: '外出脱离路由器时，自动切换至 Flutter Android VPN 客户端',
-                    en: 'Away from the router, switch over to ClashForge Mobile (Flutter Android VPN)',
+                    zh: '独立项目：Android 基于 VpnService、iOS 基于 PacketTunnel Network Extension，均通过 gomobile 桥接 mihomo',
+                    en: 'Independent project: Android VpnService & iOS PacketTunnel Network Extension both bridged to mihomo via gomobile',
                   })}
                 </span>
               </div>
@@ -806,8 +807,8 @@ export const ClashForgeDemo: React.FC = () => {
                   {(
                     [
                       { id: 'netdiag', label: 'clashforgectl netdiag' },
-                      { id: 'upgrade', label: 'clashforgectl upgrade' },
-                      { id: 'mobile-sync', label: 'Sync Android APK profile' },
+                      { id: 'upgrade', label: 'Router IPK/APK upgrade' },
+                      { id: 'mobile-ci', label: 'Android E2E & iOS PacketTunnel CI' },
                     ] as const
                   ).map((cmd) => (
                     <button
@@ -857,19 +858,19 @@ export const ClashForgeDemo: React.FC = () => {
                 <div>
                   <div className="caption-3 font-mono text-[#EDEDED]">Go 1.23</div>
                   <div className="caption-5 mt-0.5 text-[#85858B]">
-                    {t({ zh: '路由器控制面守护', en: 'Router daemon' })}
+                    {t({ zh: 'OpenWrt 路由控制面', en: 'OpenWrt control plane' })}
                   </div>
                 </div>
                 <div>
-                  <div className="caption-3 font-mono text-[#EDEDED]">React 19</div>
+                  <div className="caption-3 font-mono text-[#EDEDED]">VpnService</div>
                   <div className="caption-5 mt-0.5 text-[#85858B]">
-                    {t({ zh: 'Web 管理台 (:7777)', en: 'Web UI (:7777)' })}
+                    {t({ zh: 'Android 原生代理 + E2E', en: 'Android VPN + E2E' })}
                   </div>
                 </div>
                 <div>
-                  <div className="caption-3 font-mono text-[#EDEDED]">Flutter</div>
+                  <div className="caption-3 font-mono text-[#EDEDED]">PacketTunnel</div>
                   <div className="caption-5 mt-0.5 text-[#85858B]">
-                    {t({ zh: '独立 Android 客户端', en: 'Android VPN client' })}
+                    {t({ zh: 'iOS 扩展 + gomobile', en: 'iOS ext + gomobile' })}
                   </div>
                 </div>
               </div>

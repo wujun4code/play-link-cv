@@ -353,3 +353,45 @@ test("no visitor-facing messages disclose Orca or internal orchestration tooling
     assert.doesNotMatch(m.content, /orca/i);
   }
 });
+
+test("dossier 2026-12-02 knowledge base: LinkCV, Thermapen/ThermoPro, iHerb CMS/DGraph/Oplog, ClashForge iOS/Android, indie works & docs.kuberguide.org", async () => {
+  const env = createEnv();
+  const session = await createSession(env, "zh");
+  // Trigger initial reply first so subsequent explicit @mentions test targeted fallback matching
+  await sendVisitorMessage(env, session, "你好", "zh");
+
+  const linkcv = await sendVisitorMessage(env, session, "@骏的助理 介绍一下 LinkCV 和 pgvector 脱敏", "zh");
+  assert.equal(linkcv.data.messages.length, 2);
+  assert.match(linkcv.data.messages[1].content, /LinkCV/);
+  assert.match(linkcv.data.messages[1].content, /pgvector/);
+  assert.match(linkcv.data.messages[1].content, /PII/);
+
+  const panda = await sendVisitorMessage(env, session, "@骏的助理 Panda Express 适配了哪两款探针？", "zh");
+  assert.equal(panda.data.messages.length, 2);
+  assert.match(panda.data.messages[1].content, /Thermapen ONE Blue/);
+  assert.match(panda.data.messages[1].content, /ThermoPro P426/);
+  assert.match(panda.data.messages[1].content, /合同项目|Contractor/);
+
+  const iherb = await sendVisitorMessage(env, session, "@骏的助理 iHerb 做了哪些后端系统？", "zh");
+  assert.equal(iherb.data.messages.length, 2);
+  assert.match(iherb.data.messages[1].content, /DGraph/);
+  assert.match(iherb.data.messages[1].content, /Oplog/);
+  assert.match(iherb.data.messages[1].content, /Google Translation API/);
+  assert.doesNotMatch(iherb.data.messages[1].content, /\$1\.00/);
+
+  const clash = await sendVisitorMessage(env, session, "@骏的助理 ClashForge 支持 iOS 吗？", "zh");
+  assert.equal(clash.data.messages.length, 2);
+  assert.match(clash.data.messages[1].content, /PacketTunnel/);
+  assert.match(clash.data.messages[1].content, /gomobile/);
+  assert.match(clash.data.messages[1].content, /独立项目/);
+
+  const indie = await sendVisitorMessage(env, session, "@骏的助理 还有哪些独立产品，比如 OpenX 或游助助？", "zh");
+  assert.equal(indie.data.messages.length, 2);
+  assert.match(indie.data.messages[1].content, /OpenX/);
+  assert.match(indie.data.messages[1].content, /Table Tennis/);
+  assert.match(indie.data.messages[1].content, /游助助/);
+
+  const docs = await sendVisitorMessage(env, session, "@骏的助理 技术文档站在哪看？", "zh");
+  assert.equal(docs.data.messages.length, 2);
+  assert.match(docs.data.messages[1].content, /docs\.kuberguide\.org/);
+});

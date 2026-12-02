@@ -1,17 +1,19 @@
 import React, { useState } from 'react';
 import {
+  ArrowRight,
   ChatText,
   CheckCircle,
   CircleNotch,
-  Coins,
   Database,
   Funnel,
-  Gauge,
+  Globe,
   Lightning,
   MagnifyingGlass,
   PaperPlaneTilt,
+  Queue,
   ShieldCheck,
   Star,
+  Translate,
   XCircle,
 } from '@phosphor-icons/react';
 import { useI18n } from '../../i18n/context';
@@ -48,8 +50,8 @@ const PRESETS: ReviewPreset[] = [
     author: 'Guest_9921',
     rating: 5,
     text: {
-      zh: '听说这款维生素 D3 很不错，先给五星好评领个奖励。',
-      en: 'Heard this Vitamin D3 is great, dropping 5 stars to collect the reward credit.',
+      zh: '听说这款维生素 D3 很不错，先给五星好评参与评论激励。',
+      en: 'Heard this Vitamin D3 is great, dropping 5 stars to qualify for review rewards.',
     },
     verifiedPurchase: false,
     recentSubmissionsLastMin: 0,
@@ -91,7 +93,7 @@ interface IndexedReview {
   helpful: number;
   createdAt: number;
   timestamp: string;
-  rewarded: boolean;
+  rewardDispatched: boolean;
 }
 
 const INITIAL_ES_REVIEWS: IndexedReview[] = [
@@ -103,7 +105,7 @@ const INITIAL_ES_REVIEWS: IndexedReview[] = [
     helpful: 42,
     createdAt: Date.now() - 86400_000 * 3,
     timestamp: '3d ago',
-    rewarded: true,
+    rewardDispatched: true,
   },
   {
     id: 'rev-2',
@@ -113,7 +115,7 @@ const INITIAL_ES_REVIEWS: IndexedReview[] = [
     helpful: 19,
     createdAt: Date.now() - 86400_000,
     timestamp: '1d ago',
-    rewarded: true,
+    rewardDispatched: true,
   },
   {
     id: 'rev-3',
@@ -123,9 +125,34 @@ const INITIAL_ES_REVIEWS: IndexedReview[] = [
     helpful: 31,
     createdAt: Date.now() - 3600_000 * 5,
     timestamp: '5h ago',
-    rewarded: true,
+    rewardDispatched: true,
   },
 ];
+
+type CmsLocale = 'en-US' | 'ja-JP' | 'ko-KR' | 'zh-CN';
+
+const CMS_SAMPLES: Record<CmsLocale, { title: string; status: string; queueKey: string }> = {
+  'en-US': {
+    title: 'California Gold Nutrition, Omega-3 Premium Fish Oil',
+    status: 'Published · Redis Warm',
+    queueKey: 'cms.localize.en_us',
+  },
+  'ja-JP': {
+    title: 'California Gold Nutrition, オメガ3 プレミアムフィッシュオイル',
+    status: 'Translated (Google API) → Reviewed → Published',
+    queueKey: 'cms.localize.ja_jp',
+  },
+  'ko-KR': {
+    title: 'California Gold Nutrition, 오메가-3 프리미엄 피쉬 오일',
+    status: 'Translated (Google API) → Reviewed → Published',
+    queueKey: 'cms.localize.ko_kr',
+  },
+  'zh-CN': {
+    title: 'California Gold Nutrition 优质欧米伽-3 鱼油软胶囊',
+    status: 'Translated (Google API) → Reviewed → Published',
+    queueKey: 'cms.localize.zh_cn',
+  },
+};
 
 type RuleStatus = 'idle' | 'checking' | 'pass' | 'fail';
 
@@ -168,19 +195,20 @@ export const IHerbDemo: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortBy, setSortBy] = useState<'relevance' | 'newest' | 'helpful'>('newest');
 
-  const [rewardCredits, setRewardCredits] = useState<number>(3.0);
+  const [dispatchedCount, setDispatchedCount] = useState<number>(3);
   const [rmqEvents, setRmqEvents] = useState<{ id: string; msg: Localized<string>; done: boolean }[]>([
     {
       id: 'q-0',
       msg: {
-        zh: 'Worker 已消费 review.approved → 发放 $1.00 Rewards 至账户',
-        en: 'Worker consumed review.approved → Credited $1.00 Rewards',
+        zh: 'Oplog CDC → RabbitMQ 已消费 review.approved → 异步奖励规则触发并同步 ES',
+        en: 'Oplog CDC → RabbitMQ consumed review.approved → Reward rule triggered & ES synced',
       },
       done: true,
     },
   ]);
 
-  const [redisCacheOn, setRedisCacheOn] = useState<boolean>(true);
+  const [catalogMode, setCatalogMode] = useState<'cached' | 'invalidation'>('cached');
+  const [cmsLocale, setCmsLocale] = useState<CmsLocale>('ja-JP');
 
   const selectedPreset = PRESETS.find((p) => p.id === selectedPresetId) ?? PRESETS[0];
 
@@ -219,8 +247,8 @@ export const IHerbDemo: React.FC = () => {
           setPipelineResult({
             status: 'rejected',
             reason: {
-              zh: '规则 2 拦截 [FrequencyGuardHandler]：Redis 滑动窗口检测到 1 分钟内提交 14 次，判定刷评限流。',
-              en: 'Blocked at Rule 2 [FrequencyGuardHandler]: Redis sliding window detected 14 req/min spam burst.',
+              zh: '规则 2 拦截 [FrequencyGuardHandler]：频次限制规则检测到短时间高频提交，判定刷评限流。',
+              en: 'Blocked at Rule 2 [FrequencyGuardHandler]: Frequency rule detected burst submission rate.',
             },
           });
           return;
@@ -233,8 +261,8 @@ export const IHerbDemo: React.FC = () => {
             setPipelineResult({
               status: 'rejected',
               reason: {
-                zh: '规则 3 拦截 [ComplianceCheckHandler]：触发 FDA 保健品医疗宣称敏感词库（如“治愈/癌症”），禁止发布。',
-                en: 'Blocked at Rule 3 [ComplianceCheckHandler]: Triggered FDA medical claim compliance filter.',
+                zh: '规则 3 拦截 [ComplianceCheckHandler]：触发保健品合规敏感词规则（如“治愈/癌症”），禁止发布。',
+                en: 'Blocked at Rule 3 [ComplianceCheckHandler]: Triggered medical claim compliance filter.',
               },
             });
             return;
@@ -244,8 +272,8 @@ export const IHerbDemo: React.FC = () => {
           setPipelineResult({
             status: 'approved',
             reason: {
-              zh: '责任链 3/3 全部通过。已写入 MongoDB 并同步至 Elasticsearch 检索，同时投递 RabbitMQ 异步发奖。',
-              en: 'All 3 chain handlers passed. Synced MongoDB to Elasticsearch and queued RabbitMQ reward.',
+              zh: '责任链 3/3 全部通过。写入 MongoDB 后经 Oplog 变更捕获与 RabbitMQ 异步同步 Elasticsearch 并解耦执行奖励规则。',
+              en: 'All 3 chain handlers passed. Persisted to MongoDB; Oplog CDC + RabbitMQ syncing Elasticsearch and reward worker.',
             },
           });
 
@@ -257,7 +285,7 @@ export const IHerbDemo: React.FC = () => {
             helpful: 1,
             createdAt: Date.now(),
             timestamp: locale === 'zh' ? '刚刚' : 'just now',
-            rewarded: false,
+            rewardDispatched: false,
           };
 
           setReviews((prev) => [newRev, ...prev]);
@@ -267,8 +295,8 @@ export const IHerbDemo: React.FC = () => {
             {
               id: jobId,
               msg: {
-                zh: `Queued: exchange[ugc.rewards] ← ${newRev.author} ($1.00 待异步消费…)`,
-                en: `Queued: exchange[ugc.rewards] ← ${newRev.author} ($1.00 pending worker…)`,
+                zh: `Oplog → RabbitMQ[ugc.reviews]: ${newRev.author} 待 ES 索引与奖励规则消费…`,
+                en: `Oplog → RabbitMQ[ugc.reviews]: ${newRev.author} queued for ES sync & reward rule…`,
               },
               done: false,
             },
@@ -276,9 +304,9 @@ export const IHerbDemo: React.FC = () => {
           ]);
 
           window.setTimeout(() => {
-            setRewardCredits((c) => Number((c + 1.0).toFixed(2)));
+            setDispatchedCount((c) => c + 1);
             setReviews((prev) =>
-              prev.map((r) => (r.id === newRev.id ? { ...r, rewarded: true } : r)),
+              prev.map((r) => (r.id === newRev.id ? { ...r, rewardDispatched: true } : r)),
             );
             setRmqEvents((prev) =>
               prev.map((e) =>
@@ -287,8 +315,8 @@ export const IHerbDemo: React.FC = () => {
                       ...e,
                       done: true,
                       msg: {
-                        zh: `ACK: RewardWorker 异步发放 $1.00 至 ${newRev.author}（主流程零阻塞）`,
-                        en: `ACK: RewardWorker credited $1.00 to ${newRev.author} (zero main thread blocking)`,
+                        zh: `ACK: ES 多语言索引已更新，${newRev.author} 奖励资格已异步结算（主流程零阻塞）`,
+                        en: `ACK: ES multilingual index updated & reward eligibility settled async for ${newRev.author}`,
                       },
                     }
                   : e,
@@ -320,69 +348,140 @@ export const IHerbDemo: React.FC = () => {
   const chainSteps = [
     {
       idx: 0,
-      title: { zh: '1. 购买核验', en: '1. Purchase check' },
-      sub: 'OrderService gRPC',
+      title: { zh: '1. 购买验证', en: '1. Purchase check' },
+      sub: 'Order Verification',
     },
     {
       idx: 1,
-      title: { zh: '2. 频控限流', en: '2. Frequency guard' },
-      sub: 'Redis Sliding Window',
+      title: { zh: '2. 频次限制', en: '2. Frequency guard' },
+      sub: 'Rate Limit Handler',
     },
     {
       idx: 2,
-      title: { zh: '3. 合规审计', en: '3. Compliance check' },
-      sub: 'FDA / Policy Rules',
+      title: { zh: '3. 合规检查', en: '3. Compliance check' },
+      sub: 'Policy Rules Engine',
     },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Apollo GraphQL + Redis Cache Strip */}
-      <div className="surface-raised flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
-            <Gauge size={16} weight="regular" className="text-[#85858B]" />
-            <span>Apollo GraphQL + Redis cache</span>
+      {/* Project 1 & 2 Strip: Catalog/PDP (GraphQL + DGraph + Redis/Kafka) + Global Multi-Language CMS */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Project 1: Catalog & PDP API (2022.11–2024.01) */}
+        <div className="surface-raised flex flex-col justify-between space-y-3 rounded-2xl p-4 lg:col-span-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
+                <Globe size={16} weight="regular" className="text-[#5B9BD5]" />
+                <span>{t({ zh: 'Catalog & PDP API (2022.11–2024.01)', en: 'Catalog & PDP API (2022.11–2024.01)' })}</span>
+              </div>
+              <div className="caption-5 mt-0.5 font-mono text-[#85858B]">
+                Razor SSR · Apollo GraphQL · DGraph · Redis + Kafka · SQL Server
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCatalogMode((m) => (m === 'cached' ? 'invalidation' : 'cached'))}
+              className={`focus-ring button-xsm inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono transition-colors duration-300 ${
+                catalogMode === 'cached'
+                  ? 'border-[#4CC38A]/45 bg-[#272727] text-[#4CC38A]'
+                  : 'border-[#D9A043]/45 bg-[#272727] text-[#D9A043]'
+              }`}
+            >
+              <Lightning size={14} weight="regular" />
+              <span>
+                {catalogMode === 'cached'
+                  ? t({ zh: '黑五峰值多级缓存', en: 'Peak multi-level cache' })
+                  : t({ zh: 'Kafka 变更失效刷新', en: 'Kafka cache invalidation' })}
+              </span>
+            </button>
           </div>
-          <span
-            className={`caption-4 rounded-md border border-white/[0.08] bg-[#141415] px-2 py-1 font-mono tabular-nums ${
-              redisCacheOn ? 'text-[#4CC38A]' : 'text-[#E5484D]'
-            }`}
-          >
-            P95: {redisCacheOn ? '11 ms (Redis hit)' : '142 ms (Cold DB aggregation)'}
-          </span>
-          <span className="caption-5 hidden font-mono text-[#85858B] md:inline">
-            {redisCacheOn ? 'Hit ratio 96.4% · Catalog + PDP federated' : 'Origin SQL + Mongo fan out'}
-          </span>
+
+          <div className="surface-well caption-5 rounded-xl p-3 font-mono text-[#A1A1A6]">
+            {catalogMode === 'cached' ? (
+              <div className="space-y-1">
+                <div className="text-[#4CC38A]">
+                  [Black Friday Peak Mode] ASP.NET Razor SSR + Apollo GraphQL → Redis Multi-Level Cache Hit
+                </div>
+                <div className="text-[#85858B]">
+                  DGraph product relations & SQL Server origin shielded from read spikes
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-1">
+                <div className="text-[#D9A043]">
+                  [Event-Driven Consistency] SQL Server / DGraph Update → Kafka Event → Selective Redis Invalidation
+                </div>
+                <div className="text-[#85858B]">
+                  Guarantees fresh pricing, inventory & related SKU graphs across global storefronts
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setRedisCacheOn((v) => !v)}
-          className={`focus-ring button-xsm inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 font-mono transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            redisCacheOn
-              ? 'border-[#4CC38A]/45 bg-[#272727] text-[#4CC38A]'
-              : 'border-white/[0.10] bg-[#181818] text-[#A1A1A6]'
-          }`}
-        >
-          <Lightning size={16} weight="regular" />
-          <span>Redis cache: {redisCacheOn ? 'On' : 'Off'}</span>
-        </button>
+        {/* Project 2: Global Multi-Language CMS / Localization */}
+        <div className="surface-raised flex flex-col justify-between space-y-3 rounded-2xl p-4 lg:col-span-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
+                <Translate size={16} weight="regular" className="text-[#5B9BD5]" />
+                <span>{t({ zh: '全球多语言 CMS / 本地化流水线', en: 'Global Multi-Language CMS Pipeline' })}</span>
+              </div>
+              <div className="caption-5 mt-0.5 font-mono text-[#85858B]">
+                ASP.NET Core · RabbitMQ · Google Translation API · Redis
+              </div>
+            </div>
+            <div className="flex items-center gap-1">
+              {(['en-US', 'ja-JP', 'ko-KR', 'zh-CN'] as CmsLocale[]).map((loc) => (
+                <button
+                  key={loc}
+                  type="button"
+                  onClick={() => setCmsLocale(loc)}
+                  className={`focus-ring caption-5 cursor-pointer rounded border px-2 py-0.5 font-mono transition-colors ${
+                    cmsLocale === loc
+                      ? 'border-[#5B9BD5]/60 bg-[#272727] text-[#EDEDED]'
+                      : 'border-white/[0.08] bg-[#181818] text-[#85858B] hover:text-[#EDEDED]'
+                  }`}
+                >
+                  {loc}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="surface-well caption-5 space-y-1.5 rounded-xl p-3">
+            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[#85858B]">
+              <span className="text-[#EDEDED]">Translate (Google API)</span>
+              <ArrowRight size={12} weight="regular" />
+              <span className="text-[#EDEDED]">RabbitMQ ({CMS_SAMPLES[cmsLocale].queueKey})</span>
+              <ArrowRight size={12} weight="regular" />
+              <span className="text-[#4CC38A]">Review & Redis Publish</span>
+            </div>
+            <div className="text-[#EDEDED]">{CMS_SAMPLES[cmsLocale].title}</div>
+            <div className="font-mono text-[#85858B]">{CMS_SAMPLES[cmsLocale].status}</div>
+          </div>
+        </div>
       </div>
 
-      {/* Main Split */}
+      {/* Project 3: Reviews & Rewards Rules Engine (2020.02–2022.05) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* LEFT: Review Submission + Chain of Responsibility */}
         <div className="surface-raised space-y-4 rounded-2xl p-4 lg:col-span-6">
           <div className="flex items-center justify-between gap-2 pb-3">
-            <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
-              <ChatText size={16} weight="regular" className="text-[#85858B]" />
-              <span>{t({ zh: 'UGC 评论提交流水线', en: 'UGC review submission pipeline' })}</span>
+            <div>
+              <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
+                <ChatText size={16} weight="regular" className="text-[#85858B]" />
+                <span>{t({ zh: '用户评论与奖励规则引擎 (2020.02–2022.05)', en: 'Reviews & rewards rules engine (2020.02–2022.05)' })}</span>
+              </div>
+              <div className="caption-5 mt-0.5 font-mono text-[#85858B]">
+                C# / ASP.NET MVC · Chain of Responsibility · Docker / Kubernetes
+              </div>
             </div>
             <button
               type="button"
               onClick={() => setIsCustomMode((v) => !v)}
-              className="focus-ring caption-4 cursor-pointer rounded-lg border border-white/[0.10] bg-[#181818] px-2.5 py-1 text-[#A1A1A6] transition-colors duration-300 hover:bg-[#272727] hover:text-[#EDEDED]"
+              className="focus-ring caption-4 shrink-0 cursor-pointer rounded-lg border border-white/[0.10] bg-[#181818] px-2.5 py-1 text-[#A1A1A6] transition-colors duration-300 hover:bg-[#272727] hover:text-[#EDEDED]"
             >
               {isCustomMode
                 ? t({ zh: '切回 4 个测试预设', en: 'Use 4 presets' })
@@ -465,9 +564,9 @@ export const IHerbDemo: React.FC = () => {
             <div className="caption-4 flex items-center justify-between text-[#A1A1A6]">
               <span className="flex items-center gap-2 text-[#EDEDED]">
                 <ShieldCheck size={16} weight="regular" className="text-[#85858B]" />
-                <span>{t({ zh: '责任链风控引擎', en: 'Chain of Responsibility evaluators' })}</span>
+                <span>{t({ zh: '责任链动态规则引擎', en: 'Chain of Responsibility evaluators' })}</span>
               </span>
-              <span className="caption-5 font-mono text-[#85858B]">ASP.NET Core</span>
+              <span className="caption-5 font-mono text-[#85858B]">Configurable Rules</span>
             </div>
 
             <div className="grid grid-cols-3 gap-2">
@@ -512,15 +611,15 @@ export const IHerbDemo: React.FC = () => {
             )}
           </div>
 
-          {/* RabbitMQ Async Reward Queue */}
+          {/* MongoDB Oplog CDC + RabbitMQ Async Worker */}
           <div className="rounded-xl border border-white/[0.08] bg-[#181818] p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="title-5 flex items-center gap-2 text-[#EDEDED]">
-                <Coins size={16} weight="regular" className="text-[#D9A043]" />
-                <span>{t({ zh: 'RabbitMQ 异步激励发奖队列', en: 'RabbitMQ async reward worker' })}</span>
+                <Queue size={16} weight="regular" className="text-[#5B9BD5]" />
+                <span>{t({ zh: 'MongoDB Oplog CDC + RabbitMQ 异步队列', en: 'MongoDB Oplog CDC + RabbitMQ async queue' })}</span>
               </span>
               <span className="caption-4 rounded bg-[#141415] px-2 py-0.5 font-mono tabular-nums text-[#4CC38A]">
-                Rewards: ${rewardCredits.toFixed(2)}
+                {dispatchedCount} {t({ zh: '条已异步结算', en: 'settled' })}
               </span>
             </div>
             <div className="mt-3 space-y-2">
@@ -541,12 +640,17 @@ export const IHerbDemo: React.FC = () => {
           </div>
         </div>
 
-        {/* RIGHT: MongoDB -> Elasticsearch Live Search & Ranking */}
+        {/* RIGHT: MongoDB Oplog -> Elasticsearch Multilingual Search & Ranking */}
         <div className="surface-raised flex flex-col space-y-4 rounded-2xl p-4 lg:col-span-6">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-            <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
-              <Database size={16} weight="regular" className="text-[#85858B]" />
-              <span>{t({ zh: 'MongoDB → Elasticsearch 实时检索', en: 'MongoDB → Elasticsearch live search' })}</span>
+            <div>
+              <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
+                <Database size={16} weight="regular" className="text-[#85858B]" />
+                <span>{t({ zh: 'MongoDB Oplog → Elasticsearch 多语言检索', en: 'MongoDB Oplog → Elasticsearch search' })}</span>
+              </div>
+              <div className="caption-5 mt-0.5 font-mono text-[#85858B]">
+                Multilingual Search · Dynamic Ranking · Async Sync
+              </div>
             </div>
             <span className="caption-5 font-mono tabular-nums text-[#4CC38A]">
               {filteredReviews.length} {t({ zh: '条已索引', en: 'indexed docs' })}
@@ -613,9 +717,9 @@ export const IHerbDemo: React.FC = () => {
                     </span>
                   </div>
                   <div className="caption-5 flex items-center gap-2 font-mono tabular-nums">
-                    {rev.rewarded && (
+                    {rev.rewardDispatched && (
                       <span className="rounded bg-[#181818] px-1.5 py-0.5 text-[#4CC38A]">
-                        +$1.00
+                        {t({ zh: '奖励已触发', en: 'Reward eligible' })}
                       </span>
                     )}
                     <span className="text-[#85858B]">{rev.timestamp}</span>
@@ -625,7 +729,7 @@ export const IHerbDemo: React.FC = () => {
                   {highlightMatch(rev.text, searchQuery)}
                 </p>
                 <div className="caption-5 mt-3 flex items-center justify-between font-mono tabular-nums text-[#85858B]">
-                  <span>ES index: ugc_reviews_global</span>
+                  <span>ES index: ugc_reviews_multilang</span>
                   <span>
                     {rev.helpful} {t({ zh: '人觉得有帮助', en: 'helpful votes' })}
                   </span>

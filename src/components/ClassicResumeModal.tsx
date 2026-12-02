@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { ArrowUpRight, Printer, X } from '@phosphor-icons/react';
-import { CANDIDATE, EARLY_CAREER, LABS } from '../data/resume';
+import { CANDIDATE, EARLY_CAREER, INDEPENDENT_PRODUCTS, LABS } from '../data/resume';
 import { useI18n } from '../i18n/context';
 
 interface ClassicResumeModalProps {
@@ -95,6 +95,15 @@ export const ClassicResumeModal: React.FC<ClassicResumeModalProps> = ({ open, on
                     <ArrowUpRight size={12} weight="regular" className="no-print" />
                   </a>
                   <a
+                    href={CANDIDATE.contact.docs}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-[#A1A1A6] hover:text-[#EDEDED]"
+                  >
+                    <span>docs.kuberguide.org</span>
+                    <ArrowUpRight size={12} weight="regular" className="no-print" />
+                  </a>
+                  <a
                     href={CANDIDATE.contact.product}
                     target="_blank"
                     rel="noreferrer"
@@ -127,7 +136,7 @@ export const ClassicResumeModal: React.FC<ClassicResumeModalProps> = ({ open, on
               ))}
             </div>
 
-            {/* AI Workflow Summary */}
+            {/* AI Coding & Boundary Summary */}
             <div className="caption-5 resume-summary mt-3 rounded-lg border border-white/[0.08] bg-[#141415] p-3 text-[#A1A1A6]">
               {t(CANDIDATE.aiNativeSummary)}
             </div>
@@ -138,7 +147,10 @@ export const ClassicResumeModal: React.FC<ClassicResumeModalProps> = ({ open, on
           {/* Core Experience */}
           <section className="resume-section space-y-3">
             <h3 className="print-keep-with-next resume-section-title title-4 text-[#EDEDED]">
-              {t({ zh: '核心工作与项目经历', en: 'Work experience & flagship projects' })}
+              {t({
+                zh: '核心工作与项目经历（兼职合伙 / 合同项目 / 独立项目 / 企业全职）',
+                en: 'Work experience & flagship projects (Part-time / Contractor / Independent / Full-time)',
+              })}
             </h3>
 
             <div className="resume-project-list space-y-3">
@@ -162,16 +174,31 @@ export const ClassicResumeModal: React.FC<ClassicResumeModalProps> = ({ open, on
                     <span className="caption-4 resume-project-role min-w-0 text-[#A1A1A6]">
                       {t(lab.role)}
                     </span>
-                    {lab.liveUrl && (
-                      <a
-                        href={lab.liveUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="caption-5 resume-project-link inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-mono text-[#85858B] hover:text-[#EDEDED]"
-                      >
-                        <span>{lab.liveUrl.replace(/^https?:\/\//, '')}</span>
-                        <ArrowUpRight size={11} weight="regular" className="no-print" />
-                      </a>
+                    {(lab.liveUrl || lab.secondaryUrl) && (
+                      <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+                        {lab.liveUrl && (
+                          <a
+                            href={lab.liveUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="caption-5 resume-project-link inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-mono text-[#85858B] hover:text-[#EDEDED]"
+                          >
+                            <span>{lab.liveUrl.replace(/^https?:\/\//, '')}</span>
+                            <ArrowUpRight size={11} weight="regular" className="no-print" />
+                          </a>
+                        )}
+                        {lab.secondaryUrl && (
+                          <a
+                            href={lab.secondaryUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="caption-5 resume-project-link inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-mono text-[#85858B] hover:text-[#EDEDED]"
+                          >
+                            <span>{lab.secondaryUrl.replace(/^https?:\/\//, '')}</span>
+                            <ArrowUpRight size={11} weight="regular" className="no-print" />
+                          </a>
+                        )}
+                      </div>
                     )}
                   </div>
 
@@ -196,10 +223,45 @@ export const ClassicResumeModal: React.FC<ClassicResumeModalProps> = ({ open, on
             </div>
           </section>
 
+          {/* Additional Independent Products (2025.07 – Present) */}
+          <section className="print-avoid-break resume-section space-y-3">
+            <h3 className="print-keep-with-next resume-section-title title-4 text-[#EDEDED]">
+              {t({
+                zh: '其他独立产品（自由职业 / 独立开发者 · 2025.07 – 至今）',
+                en: 'Additional independent products (2025.07 – Present)',
+              })}
+            </h3>
+            <div className="resume-indie-grid grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {INDEPENDENT_PRODUCTS.map((item) => (
+                <div
+                  key={item.id}
+                  className="print-avoid-break resume-indie-card rounded-xl border border-white/[0.08] bg-[#1F1F1F] p-3"
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div className="caption-3 resume-early-company min-w-0 text-[#EDEDED]">
+                      {t(item.name)}
+                    </div>
+                    {item.urlLabel && (
+                      <span className="caption-5 resume-early-period shrink-0 whitespace-nowrap font-mono text-[#85858B]">
+                        {item.urlLabel}
+                      </span>
+                    )}
+                  </div>
+                  <div className="caption-5 resume-early-project mt-0.5 text-[#A1A1A6]">
+                    {t(item.subtitle)}
+                  </div>
+                  <p className="caption-5 resume-early-summary mt-1 text-[#A1A1A6]">
+                    {t(item.summary)}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
           {/* Early Engineering Milestones */}
           <section className="print-avoid-break resume-section space-y-3">
             <h3 className="print-keep-with-next resume-section-title title-4 text-[#EDEDED]">
-              {t({ zh: '早期工程经历 (2011–2014)', en: 'Early career (2011–2014)' })}
+              {t({ zh: '早期全职工程经历 (2011–2014)', en: 'Early full-time career (2011–2014)' })}
             </h3>
             <div className="resume-early-grid grid grid-cols-1 gap-3 sm:grid-cols-2">
               {EARLY_CAREER.map((early) => (
@@ -216,7 +278,7 @@ export const ClassicResumeModal: React.FC<ClassicResumeModalProps> = ({ open, on
                     </span>
                   </div>
                   <div className="caption-4 resume-early-project mt-0.5 text-[#A1A1A6]">
-                    {t(early.project)}
+                    {t(early.project)} · {t(early.role)}
                   </div>
                   <p className="caption-5 resume-early-summary mt-1.5 text-[#A1A1A6]">
                     {t(early.summary)}

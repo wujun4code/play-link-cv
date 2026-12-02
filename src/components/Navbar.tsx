@@ -10,7 +10,7 @@ interface NavbarProps {
 
 const EASE_WEIGHTED = [0.22, 1, 0.36, 1] as const;
 
-const SECTION_IDS = ['top', ...LABS.map((l) => l.id), 'early-timeline'];
+const SECTION_IDS = ['top', ...LABS.map((l) => l.id), 'independent-works', 'early-timeline'];
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenClassicResume }) => {
   const { locale, toggleLocale, t } = useI18n();
@@ -59,11 +59,17 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenClassicResume }) => {
       id: lab.id,
       index: lab.index,
       label: t(lab.company),
-      sub: t(lab.shortTag),
+      sub: t(lab.engagementType),
     })),
     {
+      id: 'independent-works',
+      index: '08',
+      label: t({ zh: '更多独立产品', en: 'Independent works' }),
+      sub: 'OpenX · KB · 游助助',
+    },
+    {
       id: 'early-timeline',
-      index: '07',
+      index: '09',
       label: t({ zh: '早期里程碑', en: 'Early milestones' }),
       sub: '2011 – 2014',
     },
@@ -95,7 +101,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenClassicResume }) => {
           </a>
 
           {/* Desktop Section Navigation */}
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-0.5 lg:flex xl:gap-1" aria-label="Primary">
             {LABS.map((lab) => {
               const isActive = activeId === lab.id;
               return (
@@ -103,25 +109,25 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenClassicResume }) => {
                   key={lab.id}
                   href={`#${lab.id}`}
                   aria-current={isActive ? 'location' : undefined}
-                  className={`focus-ring title-5 flex items-center gap-2 rounded-lg px-3 py-2 whitespace-nowrap transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`focus-ring title-5 flex items-center gap-1.5 rounded-lg px-2 py-2 whitespace-nowrap transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] xl:px-2.5 ${
                     isActive
                       ? 'bg-[#272727] text-[#EDEDED]'
                       : 'text-[#A1A1A6] hover:bg-[#1F1F1F] hover:text-[#EDEDED]'
                   }`}
                 >
                   <span
-                    className={`h-1.5 w-1.5 rounded-full transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isActive ? 'bg-[#5B9BD5] opacity-100' : 'bg-[#85858B] opacity-40'
                     }`}
                   />
-                  <span>{t(lab.company)}</span>
+                  <span>{t(lab.navLabel)}</span>
                 </a>
               );
             })}
             <a
               href="#early-timeline"
               aria-current={activeId === 'early-timeline' ? 'location' : undefined}
-              className={`focus-ring title-5 rounded-lg px-3 py-2 whitespace-nowrap transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`focus-ring title-5 rounded-lg px-2 py-2 whitespace-nowrap transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] xl:px-2.5 ${
                 activeId === 'early-timeline'
                   ? 'bg-[#272727] text-[#EDEDED]'
                   : 'text-[#85858B] hover:bg-[#1F1F1F] hover:text-[#EDEDED]'

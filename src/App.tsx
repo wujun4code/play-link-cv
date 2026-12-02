@@ -7,10 +7,12 @@ import { TaglineReveal } from './components/TaglineReveal';
 import { LabSection } from './components/LabSection';
 import { KStylerDemo } from './components/demos/KStylerDemo';
 import { PandaExpressDemo } from './components/demos/PandaExpressDemo';
+import { LinkCVDemo } from './components/demos/LinkCVDemo';
 import { ClashForgeDemo } from './components/demos/ClashForgeDemo';
 import { MaerskDemo } from './components/demos/MaerskDemo';
 import { IHerbDemo } from './components/demos/IHerbDemo';
 import { LeanCloudDemo } from './components/demos/LeanCloudDemo';
+import { IndependentWorksSection } from './components/IndependentWorksSection';
 import { EarlyTimelineDemo } from './components/demos/EarlyTimelineDemo';
 import { ClassicResumeModal } from './components/ClassicResumeModal';
 import { Footer } from './components/Footer';
@@ -62,20 +64,26 @@ const AppShell: React.FC = () => {
         </LabSection>
 
         <LabSection lab={LABS[2]}>
-          <ClashForgeDemo />
+          <LinkCVDemo />
         </LabSection>
 
         <LabSection lab={LABS[3]}>
-          <MaerskDemo />
+          <ClashForgeDemo />
         </LabSection>
 
         <LabSection lab={LABS[4]}>
-          <IHerbDemo />
+          <MaerskDemo />
         </LabSection>
 
         <LabSection lab={LABS[5]}>
+          <IHerbDemo />
+        </LabSection>
+
+        <LabSection lab={LABS[6]}>
           <LeanCloudDemo />
         </LabSection>
+
+        <IndependentWorksSection />
 
         <EarlyTimelineDemo />
       </main>
