@@ -19,16 +19,6 @@ export interface LabMeta {
   secondaryUrlLabel?: Localized<string>;
 }
 
-export interface IndependentWork {
-  id: string;
-  name: Localized<string>;
-  url?: string;
-  urlDisplay?: string;
-  tag: Localized<string>;
-  summary: Localized<string>;
-  stack: string[];
-}
-
 export const TAGLINE_REVEAL = {
   eyebrow: {
     zh: '工程理念',
@@ -365,43 +355,6 @@ export const LABS: LabMeta[] = [
       ],
     },
     stack: ['C#', '.NET Standard', 'TAP async/await', 'SynchronizationContext', 'WebSocket', 'Unity', 'Mono', 'IL2CPP'],
-  },
-];
-
-export const INDEPENDENT_WORKS: IndependentWork[] = [
-  {
-    id: 'openx',
-    name: { zh: 'OpenX', en: 'OpenX' },
-    url: 'https://aiechohub.com',
-    urlDisplay: 'aiechohub.com',
-    tag: { zh: '社交平台 · AI-Agent 单人交付验证', en: 'Social platform · AI-Agent solo delivery' },
-    summary: {
-      zh: 'Twitter 复刻社交平台，覆盖 Feed 流、发帖互动与消息通知，验证 AI-Agent 辅助下的单人端到端全栈交付流程。',
-      en: 'Twitter-clone social platform featuring feeds, posts, interactions, and notifications—validating AI-Agent assisted solo full-stack delivery.',
-    },
-    stack: ['TypeScript', 'Full-Stack', 'Feed / Notifications', 'AI-Agent Workflow'],
-  },
-  {
-    id: 'table-tennis-kb',
-    name: { zh: 'Data-Driven Table Tennis 知识库', en: 'Data-Driven Table Tennis Knowledge Base' },
-    tag: { zh: '数据工程 · 150+ 球拍结构化型号', en: 'Data pipeline · 150+ blade models' },
-    summary: {
-      zh: '基于 Python 3.10 与 Scrapy 构建结构化数据采集与清洗管道，整理沉淀 150+ 款乒乓球拍参数型号知识库。',
-      en: 'Python 3.10 and Scrapy structured scraping and cleaning pipeline indexing 150+ table-tennis blade models and specifications.',
-    },
-    stack: ['Python 3.10', 'Scrapy', 'Data Cleaning', '150+ Models'],
-  },
-  {
-    id: 'youzhuzhu',
-    name: { zh: '游助助', en: 'YouZhuZhu (游助助)' },
-    url: 'https://youzhuzhu.com',
-    urlDisplay: 'youzhuzhu.com',
-    tag: { zh: '垂直工具站 · 独立商业闭环', en: 'Gaming utility · Solo launch & monetization' },
-    summary: {
-      zh: '面向《梦幻西游》玩家的垂直辅助工具网站，独立完成产品设计、前后端开发、生产上线与商业变现闭环。',
-      en: 'Vertical utility site built for Fantasy Westward Journey players, independently executing product design, development, launch, and monetization.',
-    },
-    stack: ['Product Design', 'Full-Stack', 'Operations', 'Monetization'],
   },
 ];
 

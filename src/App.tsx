@@ -6,7 +6,6 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { WorkbenchStage } from './components/WorkbenchStage';
 import { TaglineReveal } from './components/TaglineReveal';
-import { IndependentWorksSection } from './components/IndependentWorksSection';
 import { EarlyTimelineDemo } from './components/demos/EarlyTimelineDemo';
 import { ClassicResumeModal } from './components/ClassicResumeModal';
 import { Footer } from './components/Footer';
@@ -69,8 +68,6 @@ const AppShell: React.FC = () => {
         />
 
         <TaglineReveal />
-
-        <IndependentWorksSection />
 
         <EarlyTimelineDemo />
       </main>

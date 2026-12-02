@@ -36,7 +36,7 @@ export const Hero: React.FC<HeroProps> = ({ onCopy, onOpenClassicResume }) => {
     },
     {
       role: { zh: '自由职业 / 独立产品', en: 'Independent' },
-      items: 'LinkCV · ClashForge · OpenX',
+      items: 'LinkCV · ClashForge',
     },
     {
       role: { zh: '企业全职经历', en: 'Full-time Enterprise' },

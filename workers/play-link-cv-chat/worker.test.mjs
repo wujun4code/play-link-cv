@@ -354,7 +354,7 @@ test("no visitor-facing messages disclose Orca or internal orchestration tooling
   }
 });
 
-test("dossier 2026-12-02 knowledge base: LinkCV, Thermapen/ThermoPro, iHerb CMS/DGraph/Oplog, ClashForge iOS/Android, indie works & docs.kuberguide.org", async () => {
+test("dossier 2026-12-02 knowledge base: LinkCV, Thermapen/ThermoPro, iHerb CMS/DGraph/Oplog, ClashForge iOS/Android & docs.kuberguide.org", async () => {
   const env = createEnv();
   const session = await createSession(env, "zh");
   // Trigger initial reply first so subsequent explicit @mentions test targeted fallback matching
@@ -384,12 +384,6 @@ test("dossier 2026-12-02 knowledge base: LinkCV, Thermapen/ThermoPro, iHerb CMS/
   assert.match(clash.data.messages[1].content, /PacketTunnel/);
   assert.match(clash.data.messages[1].content, /gomobile/);
   assert.match(clash.data.messages[1].content, /独立项目/);
-
-  const indie = await sendVisitorMessage(env, session, "@骏的助理 还有哪些独立产品，比如 OpenX 或游助助？", "zh");
-  assert.equal(indie.data.messages.length, 2);
-  assert.match(indie.data.messages[1].content, /OpenX/);
-  assert.match(indie.data.messages[1].content, /Table Tennis/);
-  assert.match(indie.data.messages[1].content, /游助助/);
 
   const docs = await sendVisitorMessage(env, session, "@骏的助理 技术文档站在哪看？", "zh");
   assert.equal(docs.data.messages.length, 2);

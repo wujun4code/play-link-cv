@@ -66,12 +66,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenClassicResume, onSelectLab
               {t({ zh: '交互沙盒', en: 'Workbenches' })}
             </a>
             <a
-              href="#independent-works"
-              className="focus-ring caption-1 rounded-full px-3.5 py-1.5 whitespace-nowrap text-[var(--text-secondary)] transition-colors duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
-            >
-              {t({ zh: '独立作品', en: 'Independent' })}
-            </a>
-            <a
               href="#early-timeline"
               className="focus-ring caption-1 rounded-full px-3.5 py-1.5 whitespace-nowrap text-[var(--text-secondary)] transition-colors duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
             >
@@ -197,18 +191,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenClassicResume, onSelectLab
 
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <a
-                  href="#independent-works"
-                  onClick={() => setMobileOpen(false)}
-                  className="focus-ring surface-card title-5 rounded-2xl px-4 py-3 text-center text-[var(--text-primary)]"
-                >
-                  {t({ zh: '独立作品', en: 'Independent' })}
-                </a>
-                <a
                   href="#early-timeline"
                   onClick={() => setMobileOpen(false)}
                   className="focus-ring surface-card title-5 rounded-2xl px-4 py-3 text-center text-[var(--text-primary)]"
                 >
                   {t({ zh: '早期里程碑', en: '2011–2014' })}
+                </a>
+                <a
+                  href={CANDIDATE.contact.docs}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => setMobileOpen(false)}
+                  className="focus-ring surface-card title-5 rounded-2xl px-4 py-3 text-center text-[var(--text-primary)]"
+                >
+                  {t({ zh: '技术文档 ↗', en: 'Docs ↗' })}
                 </a>
               </div>
             </nav>

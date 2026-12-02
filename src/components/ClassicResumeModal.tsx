@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { ArrowUpRight, Printer, X } from '@phosphor-icons/react';
-import { CANDIDATE, EARLY_CAREER, INDEPENDENT_WORKS, LABS } from '../data/resume';
+import { CANDIDATE, EARLY_CAREER, LABS } from '../data/resume';
 import { useI18n } from '../i18n/context';
 
 interface ClassicResumeModalProps {
@@ -200,28 +200,6 @@ export const ClassicResumeModal: React.FC<ClassicResumeModalProps> = ({ open, on
                     ))}
                   </div>
                 </article>
-              ))}
-            </div>
-          </section>
-
-          {/* Compact Independent Works Strip */}
-          <section className="print-avoid-break resume-section space-y-2">
-            <h3 className="print-keep-with-next resume-section-title title-4 text-[var(--text-primary)]">
-              {t({ zh: '其他独立作品（2025.07 – 至今）', en: 'Additional independent products (2025.07 – Present)' })}
-            </h3>
-            <div className="resume-indie-line surface-well caption-5 rounded-2xl p-3 text-[var(--text-secondary)]">
-              {INDEPENDENT_WORKS.map((w, idx) => (
-                <React.Fragment key={w.id}>
-                  {idx > 0 && <span className="mx-2 text-[var(--text-muted)]">·</span>}
-                  <strong className="font-semibold text-[var(--text-primary)]">
-                    {t(w.name)}
-                    {w.urlDisplay ? ` (${w.urlDisplay})` : ''}
-                  </strong>
-                  <span>
-                    {': '}
-                    {t(w.tag)}
-                  </span>
-                </React.Fragment>
               ))}
             </div>
           </section>

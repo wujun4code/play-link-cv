@@ -894,17 +894,6 @@ html.theme-light .divide-white\/\[0\.06\] > :not(:last-child) {
     border-radius: 2pt !important;
   }
 
-  /* Independent Works Compact Row in Print */
-  .resume-indie-line {
-    font-size: 7.9pt !important;
-    line-height: 1.38 !important;
-    color: #334155 !important;
-    border: 1px solid #e2e8f0 !important;
-    background: #f8fafc !important;
-    border-radius: 3.5pt !important;
-    padding: 4.5pt 7.5pt !important;
-  }
-
   /* Early Career */
   .resume-early-grid {
     display: grid !important;
