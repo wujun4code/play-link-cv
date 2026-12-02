@@ -402,9 +402,9 @@ export const LiveChatWidget: React.FC = () => {
           if (genuinelyNew.length > 0) {
             setMessages((prev) => mergeMessagesById(prev, genuinelyNew));
             if (!isOpenRef.current) {
-              const incomingFromOrca = genuinelyNew.filter((m) => m.sender_type !== 'visitor');
-              if (incomingFromOrca.length > 0) {
-                setUnreadCount((count) => count + incomingFromOrca.length);
+              const incomingReplies = genuinelyNew.filter((m) => m.sender_type !== 'visitor');
+              if (incomingReplies.length > 0) {
+                setUnreadCount((count) => count + incomingReplies.length);
               }
             }
           }
@@ -640,7 +640,7 @@ export const LiveChatWidget: React.FC = () => {
 
   const launcherTitle = locale === 'zh' ? '和骏聊聊' : 'Chat with Jun';
   const launcherSubtitle =
-    locale === 'zh' ? 'AI 助理秒回 · 同步 Orca' : 'AI Assistant · Synced to Orca';
+    locale === 'zh' ? 'AI 助理秒回 · 本人随时在线' : 'AI Assistant · Direct to Jun';
 
   return (
     <div className="no-print print:hidden">
@@ -730,8 +730,8 @@ export const LiveChatWidget: React.FC = () => {
                     </span>
                     <span className="truncate">
                       {locale === 'zh'
-                        ? '骏的助理秒回 · 吴骏 Orca 同步中'
-                        : "Jun's Assistant Live · Synced to Orca"}
+                        ? '骏的助理秒回 · 吴骏实时在线'
+                        : "Jun's Assistant Live · Direct to Jun"}
                     </span>
                   </div>
                 </div>
@@ -880,8 +880,8 @@ export const LiveChatWidget: React.FC = () => {
                 <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-300/80" />
                 <span>
                   {locale === 'zh'
-                    ? '仅限交流吴骏的简历、项目、工作与 JD 岗位；默认仅可 @骏的助理，其他 Orca Bot 需吴骏授权后方可加入。'
-                    : "Chat scope: Jun Wu's resume, projects, roles & JDs only. Only @Jun's Assistant is enabled by default; other Orca bots require Jun's approval."}
+                    ? '仅限交流吴骏的简历、项目、工作与 JD 岗位；默认仅可 @骏的助理，其他专属助理需吴骏授权后方可加入。'
+                    : "Chat scope: Jun Wu's resume, projects, roles & JDs only. Only @Jun's Assistant is enabled by default; other assistants require Jun's approval."}
                 </span>
               </p>
             </div>
@@ -935,8 +935,8 @@ export const LiveChatWidget: React.FC = () => {
                   <Loader2 className="h-5 w-5 animate-spin text-indigo-400" />
                   <span className="text-xs">
                     {locale === 'zh'
-                      ? '正在连接吴骏的 Orca 在线群聊…'
-                      : "Connecting to Jun's Orca live chat…"}
+                      ? '正在连接在线群聊…'
+                      : 'Connecting to live chat…'}
                   </span>
                 </div>
               ) : (
@@ -991,15 +991,15 @@ export const LiveChatWidget: React.FC = () => {
 
                     const badgeLabel = isOwner
                       ? locale === 'zh'
-                        ? '本人 · Orca'
+                        ? '本人 · 已认证'
                         : 'Jun · Verified'
                       : isAssistant
                         ? locale === 'zh'
                           ? 'AI 助理'
                           : 'AI Assistant'
                         : locale === 'zh'
-                          ? 'Orca Bot · 只读授权'
-                          : 'Orca Bot · Read-Only';
+                          ? '专属助理 · 只读授权'
+                          : 'Assistant · Read-Only';
 
                     const displaySender =
                       senderName ||
@@ -1011,7 +1011,9 @@ export const LiveChatWidget: React.FC = () => {
                           ? locale === 'zh'
                             ? '骏的助理'
                             : "Jun's Assistant"
-                          : 'Orca Bot');
+                          : locale === 'zh'
+                            ? '专属助理'
+                            : 'Assistant');
 
                     return (
                       <div key={msg.id} className="flex flex-col items-start">
@@ -1176,7 +1178,9 @@ export const LiveChatWidget: React.FC = () => {
                                         ? locale === 'zh'
                                           ? 'AI 助理'
                                           : 'AI Assistant'
-                                        : 'Orca Bot'}
+                                        : locale === 'zh'
+                                          ? '专属助理'
+                                          : 'Assistant'}
                                     </span>
                                   </span>
                                   {desc && (

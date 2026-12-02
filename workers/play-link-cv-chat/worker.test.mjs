@@ -326,5 +326,30 @@ test("unapproved and approved external bot @mentions retain existing routing rul
   assert.equal(approvedMsg.status, 201);
   assert.equal(approvedMsg.data.messages.length, 2);
   assert.equal(approvedMsg.data.messages[1].sender_type, "system");
-  assert.match(approvedMsg.data.messages[1].content, /已通过 Orca/);
+  assert.match(approvedMsg.data.messages[1].content, /已将你关于简历\/岗位的问题转达给已授权助理/);
+  assert.doesNotMatch(approvedMsg.data.messages[1].content, /orca/i);
+});
+
+test("no visitor-facing messages disclose Orca or internal orchestration tooling (zh & en)", async () => {
+  const env = createEnv({
+    aiImpl: async () => ({
+      response: "收到！你的消息已同步到吴骏的 Orca，他随时可以回复。"
+    })
+  });
+
+  const zhSession = await createSession(env, "zh");
+  assert.doesNotMatch(zhSession.messages[0].content, /orca/i);
+
+  const zhReply = await sendVisitorMessage(env, zhSession, "你好", "zh");
+  for (const m of zhReply.data.messages) {
+    assert.doesNotMatch(m.content, /orca/i);
+  }
+
+  const enSession = await createSession(env, "en");
+  assert.doesNotMatch(enSession.messages[0].content, /orca/i);
+
+  const enBlocked = await sendVisitorMessage(env, enSession, "@UnknownBot hello", "en");
+  for (const m of enBlocked.data.messages) {
+    assert.doesNotMatch(m.content, /orca/i);
+  }
 });
