@@ -42,7 +42,7 @@ const AppShell: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#141415] text-[#EDEDED]">
+    <div className="app-shell min-h-screen bg-[#141415] text-[#EDEDED]">
       <Navbar onOpenClassicResume={() => setClassicOpen(true)} />
 
       <main id="main-content" className="no-print">

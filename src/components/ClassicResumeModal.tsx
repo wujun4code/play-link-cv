@@ -38,8 +38,8 @@ export const ClassicResumeModal: React.FC<ClassicResumeModalProps> = ({ open, on
             </h2>
             <p className="caption-5 mt-1 text-[#85858B]">
               {t({
-                zh: '单页 A4 出版级排版，已自动去除浏览器默认页眉页脚，支持一键另存 PDF',
-                en: 'Single page A4 print layout with browser headers suppressed, ready to save as PDF',
+                zh: 'A4 双页出版级排版，已自动去除浏览器默认页眉页脚，支持一键另存 PDF',
+                en: 'Publication-grade 2-page A4 print layout with browser headers suppressed, ready to save as PDF',
               })}
             </p>
           </div>
@@ -65,28 +65,23 @@ export const ClassicResumeModal: React.FC<ClassicResumeModalProps> = ({ open, on
         <div className="no-print h-px bg-white/[0.08]" />
 
         {/* Printable A4 Resume Document */}
-        <div className="print-scroll-body space-y-6 overflow-y-auto p-6 text-[#EDEDED] print:space-y-2.5 print:text-slate-900">
+        <div className="print-scroll-body resume-doc space-y-6 overflow-y-auto p-6 text-[#EDEDED]">
           {/* Executive Resume Header */}
-          <header className="print-avoid-break pb-4 print:border-b-2 print:border-slate-900 print:pb-2">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h1 className="heading-5 text-[#EDEDED] print:text-[21px] print:leading-tight print:text-slate-950">
-                  {t(CANDIDATE.fullName)}
-                </h1>
-                <p className="body-5 mt-1 text-[#A1A1A6] print:text-[11px] print:text-slate-700">
-                  {t(CANDIDATE.titles)}
-                </p>
-              </div>
-              <div className="caption-5 text-left font-mono text-[#A1A1A6] sm:text-right print:text-[9.5px] print:text-slate-600">
+          <header className="print-avoid-break resume-header pb-4">
+            <div className="resume-header-top flex flex-wrap items-start justify-between gap-3">
+              <h1 className="heading-5 resume-name text-[#EDEDED]">
+                {t(CANDIDATE.fullName)}
+              </h1>
+              <div className="caption-5 resume-contact shrink-0 text-left font-mono text-[#A1A1A6] sm:text-right">
                 <div>
                   {CANDIDATE.contact.email} · WeChat: {CANDIDATE.contact.wechat}
                 </div>
-                <div className="mt-1 flex flex-wrap gap-x-3 sm:justify-end">
+                <div className="resume-contact-links mt-1 flex flex-wrap gap-x-3 sm:justify-end">
                   <a
                     href="https://play.link-cv.com"
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[#EDEDED] hover:underline print:text-slate-800 print:no-underline"
+                    className="text-[#EDEDED] hover:underline"
                   >
                     play.link-cv.com
                   </a>
@@ -94,7 +89,7 @@ export const ClassicResumeModal: React.FC<ClassicResumeModalProps> = ({ open, on
                     href={CANDIDATE.contact.github}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[#A1A1A6] hover:text-[#EDEDED] print:text-slate-800 print:no-underline"
+                    className="inline-flex items-center gap-1 text-[#A1A1A6] hover:text-[#EDEDED]"
                   >
                     <span>github.com/wujun4code</span>
                     <ArrowUpRight size={12} weight="regular" className="no-print" />
@@ -103,7 +98,7 @@ export const ClassicResumeModal: React.FC<ClassicResumeModalProps> = ({ open, on
                     href={CANDIDATE.contact.product}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[#A1A1A6] hover:text-[#EDEDED] print:text-slate-800 print:no-underline"
+                    className="inline-flex items-center gap-1 text-[#A1A1A6] hover:text-[#EDEDED]"
                   >
                     <span>mykstyler.com</span>
                     <ArrowUpRight size={12} weight="regular" className="no-print" />
@@ -111,18 +106,21 @@ export const ClassicResumeModal: React.FC<ClassicResumeModalProps> = ({ open, on
                 </div>
               </div>
             </div>
+            <p className="body-5 resume-subtitle mt-2 text-[#A1A1A6]">
+              {t(CANDIDATE.titles)}
+            </p>
 
             {/* Key Metrics Strip */}
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 print:mt-1.5 print:grid-cols-4 print:gap-1.5">
+            <div className="resume-metrics mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {CANDIDATE.metrics.map((m) => (
                 <div
                   key={m.value}
-                  className="rounded-lg border border-white/[0.08] bg-[#1F1F1F] p-3 print:rounded print:border-slate-200 print:bg-slate-50 print:px-2 print:py-1"
+                  className="resume-metric-card rounded-lg border border-white/[0.08] bg-[#1F1F1F] p-3"
                 >
-                  <div className="body-4 font-mono tabular-nums text-[#EDEDED] print:text-[11px] print:leading-tight print:text-slate-950">
+                  <div className="body-4 resume-metric-value font-mono tabular-nums text-[#EDEDED]">
                     {m.value}
                   </div>
-                  <div className="caption-5 mt-0.5 text-[#85858B] print:text-[8.5px] print:text-slate-600">
+                  <div className="caption-5 resume-metric-label mt-0.5 text-[#85858B]">
                     {t(m.label)}
                   </div>
                 </div>
@@ -130,7 +128,7 @@ export const ClassicResumeModal: React.FC<ClassicResumeModalProps> = ({ open, on
             </div>
 
             {/* AI Workflow Summary */}
-            <div className="caption-5 mt-3 rounded-lg border border-white/[0.08] bg-[#141415] p-3 text-[#A1A1A6] print:mt-1.5 print:rounded print:border-slate-200 print:bg-slate-50 print:px-2.5 print:py-1 print:text-[8.8px] print:leading-[1.35] print:text-slate-800">
+            <div className="caption-5 resume-summary mt-3 rounded-lg border border-white/[0.08] bg-[#141415] p-3 text-[#A1A1A6]">
               {t(CANDIDATE.aiNativeSummary)}
             </div>
           </header>
@@ -138,51 +136,60 @@ export const ClassicResumeModal: React.FC<ClassicResumeModalProps> = ({ open, on
           <div className="no-print h-px bg-white/[0.08]" />
 
           {/* Core Experience */}
-          <section className="space-y-3 print:space-y-1.5">
-            <h3 className="print-keep-with-next title-4 text-[#EDEDED] print:border-b print:border-slate-300 print:pb-0.5 print:text-[10px] print:text-slate-900">
+          <section className="resume-section space-y-3">
+            <h3 className="print-keep-with-next resume-section-title title-4 text-[#EDEDED]">
               {t({ zh: '核心工作与项目经历', en: 'Work experience & flagship projects' })}
             </h3>
 
-            <div className="space-y-3 print:space-y-2">
+            <div className="resume-project-list space-y-3">
               {LABS.map((lab) => (
                 <article
                   key={lab.id}
-                  className="print-avoid-break rounded-xl border border-white/[0.08] bg-[#1F1F1F] p-4 print:rounded-none print:border-0 print:border-l-2 print:border-slate-300 print:bg-transparent print:py-0 print:pr-0 print:pl-2.5"
+                  className="print-avoid-break resume-project rounded-xl border border-white/[0.08] bg-[#1F1F1F] p-4"
                 >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <div className="body-4 text-[#EDEDED] print:text-[11px] print:leading-snug print:text-slate-950">
-                      {t(lab.company)}{' '}
-                      <span className="font-normal text-[#85858B]">|</span>{' '}
+                  <div className="resume-project-header flex items-baseline justify-between gap-4">
+                    <div className="body-4 resume-project-title min-w-0 flex-1 text-[#EDEDED]">
+                      <span>{t(lab.company)}</span>
+                      <span className="resume-sep mx-1.5 font-normal text-[#85858B]">|</span>
                       <span>{t(lab.projectName)}</span>
-                      <span className="caption-4 ml-2 text-[#A1A1A6] print:text-[9.5px] print:text-slate-700">
-                        · {t(lab.role)}
-                      </span>
                     </div>
-                    <span className="caption-5 shrink-0 font-mono tabular-nums text-[#85858B] print:text-[9px] print:text-slate-600">
+                    <span className="caption-5 resume-project-period shrink-0 whitespace-nowrap font-mono tabular-nums text-[#85858B]">
                       {t(lab.period)}
                     </span>
                   </div>
 
-                  <ul className="body-6 mt-2 list-disc space-y-1 pl-4 text-[#A1A1A6] print:mt-0.5 print:space-y-0.5 print:pl-3.5 print:text-[9.3px] print:leading-[1.35] print:text-slate-700">
+                  <div className="resume-project-meta mt-0.5 flex items-baseline justify-between gap-3">
+                    <span className="caption-4 resume-project-role min-w-0 text-[#A1A1A6]">
+                      {t(lab.role)}
+                    </span>
+                    {lab.liveUrl && (
+                      <a
+                        href={lab.liveUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="caption-5 resume-project-link inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-mono text-[#85858B] hover:text-[#EDEDED]"
+                      >
+                        <span>{lab.liveUrl.replace(/^https?:\/\//, '')}</span>
+                        <ArrowUpRight size={11} weight="regular" className="no-print" />
+                      </a>
+                    )}
+                  </div>
+
+                  <ul className="body-6 resume-bullets mt-2 list-disc space-y-1 pl-4 text-[#A1A1A6]">
                     {t(lab.highlights).map((h, i) => (
                       <li key={i}>{h}</li>
                     ))}
                   </ul>
 
-                  <div className="mt-3 flex flex-wrap items-center gap-2 print:mt-1 print:gap-1">
+                  <div className="resume-tech-row mt-3 flex flex-wrap items-center gap-1.5">
                     {lab.stack.map((tech) => (
                       <span
                         key={tech}
-                        className="caption-5 rounded border border-white/[0.08] bg-[#141415] px-2 py-0.5 font-mono text-[#A1A1A6] print:rounded-sm print:border-slate-200 print:bg-slate-100 print:px-1 print:py-0 print:text-[8px] print:text-slate-700"
+                        className="caption-5 resume-tech-tag rounded border border-white/[0.08] bg-[#141415] px-2 py-0.5 font-mono text-[#A1A1A6]"
                       >
                         {tech}
                       </span>
                     ))}
-                    {lab.liveUrl && (
-                      <span className="caption-5 ml-auto font-mono text-[#85858B] print:text-[8px] print:text-slate-700">
-                        {lab.liveUrl.replace(/^https?:\/\//, '')}
-                      </span>
-                    )}
                   </div>
                 </article>
               ))}
@@ -190,28 +197,28 @@ export const ClassicResumeModal: React.FC<ClassicResumeModalProps> = ({ open, on
           </section>
 
           {/* Early Engineering Milestones */}
-          <section className="print-avoid-break space-y-3 print:space-y-1">
-            <h3 className="print-keep-with-next title-4 text-[#EDEDED] print:border-b print:border-slate-300 print:pb-0.5 print:text-[10px] print:text-slate-900">
+          <section className="print-avoid-break resume-section space-y-3">
+            <h3 className="print-keep-with-next resume-section-title title-4 text-[#EDEDED]">
               {t({ zh: '早期工程经历 (2011–2014)', en: 'Early career (2011–2014)' })}
             </h3>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 print:grid-cols-2 print:gap-2">
+            <div className="resume-early-grid grid grid-cols-1 gap-3 sm:grid-cols-2">
               {EARLY_CAREER.map((early) => (
                 <div
                   key={early.id}
-                  className="rounded-xl border border-white/[0.08] bg-[#1F1F1F] p-3 print:rounded print:border-slate-200 print:bg-slate-50/70 print:px-2.5 print:py-1.5"
+                  className="print-avoid-break resume-early-card rounded-xl border border-white/[0.08] bg-[#1F1F1F] p-3.5"
                 >
                   <div className="flex items-baseline justify-between gap-2">
-                    <div className="caption-3 text-[#EDEDED] print:text-[9.5px] print:text-slate-950">
-                      {t(early.company)} ·{' '}
-                      <span className="font-normal text-[#A1A1A6] print:text-slate-700">
-                        {t(early.project)}
-                      </span>
+                    <div className="caption-3 resume-early-company min-w-0 text-[#EDEDED]">
+                      {t(early.company)}
                     </div>
-                    <span className="caption-5 shrink-0 font-mono tabular-nums text-[#85858B] print:text-[8.5px] print:text-slate-600">
+                    <span className="caption-5 resume-early-period shrink-0 whitespace-nowrap font-mono tabular-nums text-[#85858B]">
                       {early.period}
                     </span>
                   </div>
-                  <p className="caption-5 mt-1 text-[#A1A1A6] print:mt-0.5 print:text-[8.8px] print:leading-[1.32] print:text-slate-700">
+                  <div className="caption-4 resume-early-project mt-0.5 text-[#A1A1A6]">
+                    {t(early.project)}
+                  </div>
+                  <p className="caption-5 resume-early-summary mt-1.5 text-[#A1A1A6]">
                     {t(early.summary)}
                   </p>
                 </div>
@@ -220,35 +227,35 @@ export const ClassicResumeModal: React.FC<ClassicResumeModalProps> = ({ open, on
           </section>
 
           {/* Technical Skills + Education & Languages */}
-          <section className="print-avoid-break space-y-3 print:space-y-1">
-            <h3 className="print-keep-with-next title-4 text-[#EDEDED] print:border-b print:border-slate-300 print:pb-0.5 print:text-[10px] print:text-slate-900">
+          <section className="print-avoid-break resume-section space-y-3">
+            <h3 className="print-keep-with-next resume-section-title title-4 text-[#EDEDED]">
               {t({ zh: '技术栈、教育背景与语言', en: 'Technical skills, education & languages' })}
             </h3>
 
-            <div className="caption-2 space-y-1 print:space-y-0.5 print:text-[9px] print:leading-[1.35]">
+            <div className="caption-2 resume-skills space-y-1.5">
               {CANDIDATE.skillGroups.map((group) => (
-                <div key={group.title.en}>
-                  <span className="font-medium text-[#EDEDED] print:text-slate-950">
+                <div key={group.title.en} className="resume-skill-row">
+                  <span className="resume-skill-label font-medium text-[#EDEDED]">
                     {t(group.title)}:{' '}
                   </span>
-                  <span className="text-[#A1A1A6] print:text-slate-700">
+                  <span className="text-[#A1A1A6]">
                     {group.items.join(' · ')}
                   </span>
                 </div>
               ))}
             </div>
 
-            <div className="h-px bg-white/[0.08] print:bg-slate-200" />
+            <div className="resume-divider h-px bg-white/[0.08]" />
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 print:grid-cols-2 print:pt-1">
-              <div className="caption-2 text-[#A1A1A6] print:text-[9px] print:text-slate-800">
-                <span className="font-medium text-[#EDEDED] print:text-slate-950">
+            <div className="print-avoid-break resume-edu-grid grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="caption-2 resume-edu-item text-[#A1A1A6]">
+                <span className="resume-edu-label font-medium text-[#EDEDED]">
                   {t({ zh: '教育背景：', en: 'Education: ' })}
                 </span>
                 {t(CANDIDATE.education.school)} · {t(CANDIDATE.education.degree)} ({CANDIDATE.education.period})
               </div>
-              <div className="caption-2 text-[#A1A1A6] print:text-[9px] print:text-slate-700">
-                <span className="font-medium text-[#EDEDED] print:text-slate-950">
+              <div className="caption-2 resume-edu-item text-[#A1A1A6]">
+                <span className="resume-edu-label font-medium text-[#EDEDED]">
                   {t({ zh: '语言能力：', en: 'Languages: ' })}
                 </span>
                 {t(CANDIDATE.languages)}
