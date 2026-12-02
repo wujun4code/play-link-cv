@@ -67,6 +67,41 @@ function isDefaultAssistantBot(bot: AllowedBot): boolean {
   return Boolean(bot.isDefault || bot.botId === '找工作助理');
 }
 
+function hasPriorAssistantOrOwnerReply(messages: ChatMessage[]): boolean {
+  const persisted = messages.filter((m) => m.id > 0);
+  if (persisted.some((m) => m.sender_type === 'owner')) return true;
+
+  let firstVisitorId: number | null = null;
+  let assistantCount = 0;
+  for (const m of persisted) {
+    if (m.sender_type === 'visitor' && firstVisitorId === null) {
+      firstVisitorId = m.id;
+    }
+    if (m.sender_type === 'assistant') {
+      assistantCount += 1;
+      if (firstVisitorId !== null && m.id > firstVisitorId) {
+        return true;
+      }
+    }
+  }
+  return assistantCount >= 2;
+}
+
+function mentionsDefaultAssistant(text: string, allowedBots: AllowedBot[]): boolean {
+  const lower = text.toLowerCase();
+  const tokens = new Set<string>(['骏的助理', "jun's assistant", 'juns assistant', '找工作助理']);
+  for (const bot of allowedBots) {
+    if (!isDefaultAssistantBot(bot)) continue;
+    if (bot.botId) tokens.add(bot.botId.toLowerCase());
+    if (bot.displayNameZh) tokens.add(bot.displayNameZh.toLowerCase());
+    if (bot.displayNameEn) tokens.add(bot.displayNameEn.toLowerCase());
+  }
+  for (const token of tokens) {
+    if (lower.includes(`@${token}`)) return true;
+  }
+  return false;
+}
+
 function renderHighlightedContent(
   content: string,
   allowedBots: AllowedBot[],
@@ -149,6 +184,7 @@ export const LiveChatWidget: React.FC = () => {
   // Composer & @ mention popover
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
+  const [sendingExpectsAssistantReply, setSendingExpectsAssistantReply] = useState(true);
   const [mentionOpen, setMentionOpen] = useState(false);
   const [mentionMode, setMentionMode] = useState<'typing' | 'button'>('button');
   const [mentionRange, setMentionRange] = useState<MentionMatch | null>(null);
@@ -398,13 +434,17 @@ export const LiveChatWidget: React.FC = () => {
     };
   }, [session, isOpen]);
 
+  const hasPriorReply = useMemo(() => hasPriorAssistantOrOwnerReply(messages), [messages]);
+
   const handleSendText = useCallback(
     async (rawText: string) => {
       const content = rawText.trim();
       if (!content || sending || !session) return;
 
+      const expectsReply = !hasPriorReply || mentionsDefaultAssistant(content, allowedBots);
       setErrorMsg(null);
       setMentionOpen(false);
+      setSendingExpectsAssistantReply(expectsReply);
       setSending(true);
       setInput('');
 
@@ -452,7 +492,7 @@ export const LiveChatWidget: React.FC = () => {
         });
       }
     },
-    [sending, session, visitorName, locale],
+    [sending, session, visitorName, locale, hasPriorReply, allowedBots],
   );
 
   const handleSaveIdentity = async (e: React.FormEvent) => {
@@ -1033,9 +1073,13 @@ export const LiveChatWidget: React.FC = () => {
                           <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-violet-300" />
                         </span>
                         <span className="text-[11px] text-violet-200/90">
-                          {locale === 'zh'
-                            ? '骏的助理正在回复…'
-                            : "Jun's Assistant is replying…"}
+                          {sendingExpectsAssistantReply
+                            ? locale === 'zh'
+                              ? '骏的助理正在回复…'
+                              : "Jun's Assistant is replying…"
+                            : locale === 'zh'
+                              ? '正在发送并同步给吴骏…'
+                              : 'Sending & syncing to Jun…'}
                         </span>
                       </div>
                     </div>
@@ -1177,9 +1221,13 @@ export const LiveChatWidget: React.FC = () => {
                   disabled={!sessionReady || sending}
                   data-testid="live-chat-input"
                   placeholder={
-                    locale === 'zh'
-                      ? '问简历、发 JD，或输入 @ 呼叫助理…'
-                      : 'Ask about resume, share a JD, or type @…'
+                    hasPriorReply
+                      ? locale === 'zh'
+                        ? '直接给吴骏留言，或输入 @骏的助理 提问…'
+                        : "Message Jun directly, or @Jun's Assistant for resume Q&A…"
+                      : locale === 'zh'
+                        ? '问简历、发 JD，或输入 @ 呼叫助理…'
+                        : 'Ask about resume, share a JD, or type @…'
                   }
                   className="max-h-[108px] min-h-[32px] flex-1 resize-none bg-transparent py-1.5 text-[13px] leading-snug text-slate-100 placeholder:text-slate-500 focus:outline-none disabled:opacity-50"
                 />

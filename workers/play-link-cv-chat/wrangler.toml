@@ -1,0 +1,13 @@
+name = "play-link-cv-chat"
+main = "worker.js"
+compatibility_date = "2025-05-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "play-link-cv-chat"
+database_id = "516f4348-82f9-4502-b39e-7dba901698e5"
+
+[ai]
+binding = "AI"
+
+# ADMIN_TOKEN is configured as a Cloudflare Worker secret (never commit its value).
