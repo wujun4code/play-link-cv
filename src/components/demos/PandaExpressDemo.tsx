@@ -18,7 +18,7 @@ import { useI18n } from '../../i18n/context';
 import type { Localized } from '../../i18n/types';
 
 interface ProbeModel {
-  id: 'blue2' | 'raytemp';
+  id: 'thermapen' | 'thermopro';
   name: string;
   serial: string;
   protocol: string;
@@ -27,20 +27,46 @@ interface ProbeModel {
 
 const PROBES: ProbeModel[] = [
   {
-    id: 'blue2',
-    name: 'Probe A · Blue2-FT',
-    serial: 'B2FT-88412',
-    protocol: 'GATT Notify · Thermocouple',
+    id: 'thermapen',
+    name: 'Thermapen ONE Blue',
+    serial: 'TP1B-88412',
+    protocol: 'Web Bluetooth · GATT Notify',
     sampleMs: 1200,
   },
   {
-    id: 'raytemp',
-    name: 'Probe B · RayTemp-BLE',
-    serial: 'RTBL-30971',
-    protocol: 'BLE 5.0 · Dual IR/Probe',
+    id: 'thermopro',
+    name: 'ThermoPro P426',
+    serial: 'P426-30971',
+    protocol: 'Web Bluetooth · GATT Notify',
     sampleMs: 1100,
   },
 ];
+
+type StoreLang = 'en' | 'es' | 'zh-TW';
+
+const STORE_I18N: Record<StoreLang, { probeLabel: string; configLabel: string; hqTemplate: string; storeOverride: string; slotBadge: string }> = {
+  en: {
+    probeLabel: 'Web Bluetooth / GATT Probe',
+    configLabel: 'Config model',
+    hqTemplate: 'HQ Template (≥165°F / ≤41°F)',
+    storeOverride: 'Store #1042 Override (+168°F Hot Hold)',
+    slotBadge: 'Azure DevOps Slots · Manual Swap',
+  },
+  es: {
+    probeLabel: 'Sonda BLE / GATT',
+    configLabel: 'Modelo de config',
+    hqTemplate: 'Plantilla HQ (≥165°F / ≤41°F)',
+    storeOverride: 'Ajuste Tienda #1042 (+168°F)',
+    slotBadge: 'Azure DevOps · Swap manual',
+  },
+  'zh-TW': {
+    probeLabel: 'Web Bluetooth / GATT 探針',
+    configLabel: '配置模型',
+    hqTemplate: '總部模板（≥165°F / ≤41°F）',
+    storeOverride: '門店 #1042 覆蓋（熱食 ≥168°F）',
+    slotBadge: 'Azure DevOps 部署槽位 · Manual Swap',
+  },
+};
 
 interface MenuItem {
   id: string;
@@ -111,8 +137,8 @@ const INITIAL_READINGS: TempReading[] = [
     tempF: 176.4,
     thresholdLabel: '≥ 165°F',
     status: 'safe',
-    probeName: 'Probe A · Blue2-FT',
-    probeSerial: 'B2FT-88412',
+    probeName: 'Thermapen ONE Blue',
+    probeSerial: 'TP1B-88412',
     operator: 'M. Chen (Shift Lead)',
     timestamp: '10:42:18',
     syncState: 'synced',
@@ -126,8 +152,8 @@ const INITIAL_READINGS: TempReading[] = [
     tempF: 46.8,
     thresholdLabel: '≤ 41°F',
     status: 'alert',
-    probeName: 'Probe B · RayTemp-BLE',
-    probeSerial: 'RTBL-30971',
+    probeName: 'ThermoPro P426',
+    probeSerial: 'P426-30971',
     operator: 'D. Patel (Line Cook)',
     timestamp: '10:36:05',
     syncState: 'synced',
@@ -145,8 +171,8 @@ const INITIAL_READINGS: TempReading[] = [
     tempF: 154.2,
     thresholdLabel: '≥ 165°F',
     status: 'alert',
-    probeName: 'Probe A · Blue2-FT',
-    probeSerial: 'B2FT-88412',
+    probeName: 'Thermapen ONE Blue',
+    probeSerial: 'TP1B-88412',
     operator: 'L. Garcia (Kitchen Mgr)',
     timestamp: '10:21:49',
     syncState: 'synced',
@@ -227,7 +253,9 @@ async function idbClearDrafts(): Promise<void> {
 
 export const PandaExpressDemo: React.FC = () => {
   const { t, locale } = useI18n();
-  const [selectedProbeId, setSelectedProbeId] = useState<'blue2' | 'raytemp'>('blue2');
+  const [selectedProbeId, setSelectedProbeId] = useState<'thermapen' | 'thermopro'>('thermapen');
+  const [storeLang, setStoreLang] = useState<StoreLang>('en');
+  const [useStoreOverride, setUseStoreOverride] = useState<boolean>(false);
   const [selectedItemId, setSelectedItemId] = useState<string>(MENU_ITEMS[0].id);
   const [injectAnomaly, setInjectAnomaly] = useState(false);
 
@@ -555,10 +583,55 @@ export const PandaExpressDemo: React.FC = () => {
 
           <div className="h-px bg-white/[0.08]" />
 
+          {/* 3-Language Data-Driven UI & HQ Template + Store Override */}
+          <div className="surface-well space-y-2.5 rounded-xl p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="caption-5 font-mono text-[#85858B]">
+                {STORE_I18N[storeLang].configLabel}
+              </span>
+              <div className="inline-flex rounded-lg border border-white/[0.08] bg-[#141415] p-0.5">
+                {(['en', 'es', 'zh-TW'] as StoreLang[]).map((lng) => (
+                  <button
+                    key={lng}
+                    type="button"
+                    onClick={() => setStoreLang(lng)}
+                    className={`focus-ring caption-5 cursor-pointer rounded px-2 py-0.5 font-mono transition-colors ${
+                      storeLang === lng
+                        ? 'bg-[#272727] text-[#EDEDED]'
+                        : 'text-[#85858B] hover:text-[#EDEDED]'
+                    }`}
+                  >
+                    {lng === 'zh-TW' ? '繁中' : lng.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="caption-5 text-[#A1A1A6]">
+                {useStoreOverride
+                  ? STORE_I18N[storeLang].storeOverride
+                  : STORE_I18N[storeLang].hqTemplate}
+              </span>
+              <button
+                type="button"
+                onClick={() => setUseStoreOverride((v) => !v)}
+                className={`focus-ring caption-5 cursor-pointer rounded border px-2 py-0.5 font-mono transition-colors ${
+                  useStoreOverride
+                    ? 'border-[#5B9BD5]/60 bg-[#272727] text-[#EDEDED]'
+                    : 'border-white/[0.10] bg-[#181818] text-[#A1A1A6] hover:text-[#EDEDED]'
+                }`}
+              >
+                {useStoreOverride
+                  ? t({ zh: '门店覆盖：开', en: 'Store override: On' })
+                  : t({ zh: '总部模板', en: 'HQ template' })}
+              </button>
+            </div>
+          </div>
+
           {/* Probe Selector */}
           <div>
             <div className="caption-4 mb-2 text-[#A1A1A6]">
-              {t({ zh: '选择蓝牙测温探针', en: 'Select BLE temperature probe' })}
+              {STORE_I18N[storeLang].probeLabel}
             </div>
             <div className="grid grid-cols-2 gap-2">
               {PROBES.map((probe) => (
@@ -710,7 +783,7 @@ export const PandaExpressDemo: React.FC = () => {
                   {t({ zh: '总部食安运维大盘', en: 'HQ food safety ops dashboard' })}
                 </div>
                 <div className="caption-5 mt-0.5 font-mono text-[#85858B]">
-                  .NET 10 API · SQL Server · Okta Org/Store RBAC
+                  .NET 10 · SQL Server · Okta OIDC Org/Store Scope · {STORE_I18N[storeLang].slotBadge}
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">

@@ -29,17 +29,18 @@ const SNIPPETS: SdkSnippet[] = [
     title: 'AVObject.SaveAsync',
     badge: 'TAP Async',
     description: {
-      zh: '在后台线程池完成 REST 持久化后，将回调安全切回 Unity 主线程更新游戏 UI。',
-      en: 'Persists object on background thread pool, then marshals callback onto Unity Main Thread to update UI.',
+      zh: '在后台线程池完成 REST 持久化后，通过 SynchronizationContext 将回调安全调度回 Unity UI 主线程。',
+      en: 'Persists object on background thread pool, then marshals callback via SynchronizationContext onto Unity UI main thread.',
     },
     code: `var score = new AVObject("GameScore") {
   ["player"] = "JunWu",
   ["points"] = 9850
 };
-await score.SaveAsync().OnMainThread(t => {
-  // Unity API must run on Main Thread
-  scoreLabel.text = $"Saved #{score.ObjectId}";
-  playerBadge.SetActive(true);
+await score.SaveAsync().ContinueWith(t => {
+  unitySyncContext.Post(_ => {
+    scoreLabel.text = $"Saved #{score.ObjectId}";
+    playerBadge.SetActive(true);
+  }, null);
 });`,
     bgThreadAction: {
       zh: 'Worker Thread #14: POST /1.1/classes/GameScore → 201 Created (objectId: 66e1a9f2)',
@@ -79,8 +80,8 @@ await score.SaveAsync().OnMainThread(t => {
     title: 'AVFile.UploadAsync',
     badge: 'IL2CPP AOT',
     description: {
-      zh: '分片上传进度回调与泛型反射规避 IL2CPP AOT 裁剪，同时在主线程平滑更新进度条。',
-      en: 'Chunked upload progress marshaled safely to UI slider while avoiding IL2CPP AOT stripping issues.',
+      zh: '规避 IL2CPP AOT 序列化与动态反射裁剪问题，并通过 SynchronizationContext 在 UI 主线程更新进度。',
+      en: 'Avoids IL2CPP AOT serialization & dynamic reflection stripping while marshaling progress via SynchronizationContext.',
     },
     code: `var avatar = new AVFile("hero.png", bytes);
 var progress = new Progress<AVUploadProgressEventArgs>(p => {
@@ -202,12 +203,12 @@ export const LeanCloudDemo: React.FC = () => {
             }`}
           >
             <Cpu size={16} weight="regular" />
-            <span>MainThread dispatcher: {dispatcherOn ? 'On' : 'Off'}</span>
+            <span>SynchronizationContext: {dispatcherOn ? 'On' : 'Off'}</span>
           </button>
 
           <span className="caption-5 inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#181818] px-2.5 py-1.5 font-mono text-[#A1A1A6]">
             <ShieldCheck size={14} weight="regular" className="text-[#5B9BD5]" />
-            <span>IL2CPP AOT safe</span>
+            <span>IL2CPP AOT · Reflection safe</span>
           </span>
         </div>
 
@@ -325,7 +326,7 @@ export const LeanCloudDemo: React.FC = () => {
           {/* Main Thread Queue Visualizer */}
           <div className="surface-well rounded-xl p-3">
             <div className="caption-5 flex items-center justify-between font-mono text-[#85858B]">
-              <span>UnityMainThreadDispatcher.Queue</span>
+              <span>UnitySynchronizationContext.PostQueue</span>
               <span className={dispatcherOn ? 'text-[#4CC38A]' : 'text-[#E5484D]'}>
                 {dispatcherOn ? 'Marshaling on' : 'Bypassed'}
               </span>

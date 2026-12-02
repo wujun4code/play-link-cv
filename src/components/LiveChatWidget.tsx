@@ -653,18 +653,18 @@ export const LiveChatWidget: React.FC = () => {
             title={launcherSubtitle}
             aria-label={`${launcherTitle} — ${launcherSubtitle}`}
             data-testid="live-chat-launcher"
-            className="focus-ring btn-inset-highlight group fixed right-4 bottom-4 z-40 flex max-w-[calc(100vw-2rem)] cursor-pointer items-center gap-3 rounded-2xl border border-white/[0.12] bg-[#181818]/95 p-2 pr-4 text-left backdrop-blur-xl transition-[background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.20] hover:bg-[#1F1F1F] active:scale-[0.98] sm:right-6 sm:bottom-6"
+            className="focus-ring apple-nav-pill group fixed right-4 bottom-4 z-40 flex max-w-[calc(100vw-2rem)] cursor-pointer items-center gap-3 rounded-full p-2 pr-4 text-left transition-[background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[var(--surface-card)] active:scale-[0.98] sm:right-6 sm:bottom-6"
           >
-            {/* Flat Icon Container */}
-            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.10] bg-[#1F1F1F] text-[#EDEDED]">
-              <ChatCircle size={16} weight="regular" />
-              <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-[#4CC38A] ring-2 ring-[#181818]" />
+            {/* Icon Container */}
+            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white">
+              <ChatCircle size={17} weight="fill" />
+              <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-[var(--semantic-positive)] ring-2 ring-[var(--surface-card)]" />
             </span>
 
             {/* Bilingual Copy */}
             <span className="min-w-0">
-              <span className="title-4 block truncate text-[#EDEDED]">{launcherTitle}</span>
-              <span className="caption-5 block truncate text-[#85858B] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-[#A1A1A6]">
+              <span className="title-4 block truncate text-[var(--text-primary)]">{launcherTitle}</span>
+              <span className="caption-5 block truncate text-[var(--text-muted)] transition-colors duration-200 group-hover:text-[var(--text-secondary)]">
                 {launcherSubtitle}
               </span>
             </span>

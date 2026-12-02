@@ -1,31 +1,44 @@
 <!doctype html>
-<html lang="zh-CN" class="dark scroll-smooth">
+<html lang="zh-CN" class="light theme-light scroll-smooth" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>吴骏 · Jun Wu</title>
     <meta
       name="description"
-      content="吴骏 Jun Wu：15 年企业级架构与全栈交付工程师，ChatGPT / Claude Code / Gemini 三家长期订阅与 AI Agent 实战者，内含 6 个真实生产项目可交互沙盒。"
+      content="吴骏 Jun Wu：15 年企业级架构与全栈交付工程师，Claude Code / Codex 生产级全流程落地，内含 7 个真实生产与独立项目可交互沙盒。"
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://play.link-cv.com/" />
     <meta property="og:title" content="吴骏 · Jun Wu" />
     <meta
       property="og:description"
-      content="吴骏 Jun Wu：15 年企业级架构功底，AI 与全栈端到端交付。内含 KStyler、Panda Express、ClashForge、Maersk、iHerb、LeanCloud 六个真实项目可交互沙盒。"
+      content="吴骏 Jun Wu：15 年企业级架构沉淀，可直接在浏览器运行的交互式简历。内含 KStyler、Panda Express、LinkCV、ClashForge、Maersk、iHerb、LeanCloud 七个真实项目可交互沙盒。"
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#141415" />
+    <meta name="theme-color" content="#F5F5F7" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('play-link-cv-theme');
+          var theme = saved === 'dark' || saved === 'light' ? saved : 'light';
+          var root = document.documentElement;
+          root.classList.remove('light', 'dark', 'theme-light', 'theme-dark');
+          root.classList.add(theme, 'theme-' + theme);
+          root.dataset.theme = theme;
+          root.style.colorScheme = theme;
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#141415] text-[#EDEDED] antialiased selection:bg-[#5B9BD5]/30 selection:text-[#EDEDED]">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

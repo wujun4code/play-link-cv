@@ -11,26 +11,26 @@ import {
 import { EARLY_CAREER } from '../../data/resume';
 import { useI18n } from '../../i18n/context';
 
-type PsCommand = 'New-CloudboxVM' | 'Apply-AzurePolicy' | 'Reclaim-IdleVMs';
+type PsCommand = 'Provision-SCVMM' | 'Configure-GuestOS' | 'Compensate-Task';
 
 const PS_OUTPUTS: Record<PsCommand, string[]> = {
-  'New-CloudboxVM': [
-    'PS C:\\Cloudbox> New-CloudboxVM -Pool "APAC-Dev-VDI" -Template "Win81-Gold" -Count 4',
-    '[OK] Allocated Hyper-V nodes: VDI-NODE-11..14 (4 vCPU / 16GB RAM)',
-    '[OK] Domain-joined & mounted roaming user profile VHDX in 18.4s',
-    'Status: 4 VMs Running · Hybrid Cloud Bridge Active',
+  'Provision-SCVMM': [
+    'PS C:\\Cloudbox> Invoke-SCVMMProvision -Cloud "Azure-SM-Hybrid" -Template "Win81-Gold"',
+    '[OK] Azure Service Management API + System Center SCVMM node allocated',
+    '[OK] StateMachine transition: QUEUED -> ALLOCATED -> BOOTING',
+    'Status: VDI VM Ready · Hybrid Cloud Orchestration Active',
   ],
-  'Apply-AzurePolicy': [
-    'PS C:\\Cloudbox> Apply-AzurePolicy -Tenant "Wicresoft-Hybrid" -Baseline "ISO27001-Strict"',
-    '[OK] Enforced BitLocker disk encryption across 128 VDI endpoints',
-    '[OK] Applied NSG inbound rules & Azure AD Conditional Access',
-    'Compliance Drift: 0 violations detected',
+  'Configure-GuestOS': [
+    'PS C:\\Cloudbox> Invoke-GuestOSBootstrap -Domain "corp.local" -PreInstall "Office,VDA"',
+    '[OK] C# PowerShell Host configured Guest OS hostname & NIC policies',
+    '[OK] Joined Active Directory domain & completed software pre-install',
+    'StateMachine: CONFIGURED -> HEALTH_VERIFIED',
   ],
-  'Reclaim-IdleVMs': [
-    'PS C:\\Cloudbox> Reclaim-IdleVMs -IdleThresholdHours 4 -Action SnapshotAndDeallocate',
-    '[SCAN] Found 9 idle VDI sessions (> 4h no RDP heartbeat)',
-    '[OK] Snapshotted dirty state & deallocated 9 instances',
-    'Estimated Monthly Compute Savings: ~31.4%',
+  'Compensate-Task': [
+    'PS C:\\Cloudbox> Invoke-TaskCompensation -WorkflowId "vdi-job-4091" -Fault "DomainJoinTimeout"',
+    '[WARN] Async task faulted at step 3/4 (DomainJoinTimeout)',
+    '[OK] State-machine compensation triggered: detached NIC & released SCVMM lease',
+    'StateMachine: COMPENSATED -> CLEAN_ROLLBACK (zero orphaned VMs)',
   ],
 };
 
@@ -43,9 +43,10 @@ export const EarlyTimelineDemo: React.FC = () => {
   const [lastCmd, setLastCmd] = useState<PsCommand | null>(null);
 
   const [wpCloudSync, setWpCloudSync] = useState<boolean>(true);
-  const [noteTitle, setNoteTitle] = useState<string>('WP8 Offline Sync Architecture');
+  const [tombstoned, setTombstoned] = useState<boolean>(false);
+  const [noteTitle, setNoteTitle] = useState<string>('WP8 Tombstoning & Sync');
   const [noteBody, setNoteBody] = useState<string>(
-    'SQLite local cache + delta sync queue for Evernote Windows Phone.',
+    'C# / XAML / MVVM rich-text cache + Tombstoning state recovery for Evernote WP.',
   );
   const [dirtyPendingSync, setDirtyPendingSync] = useState<boolean>(false);
   const [syncedCount, setSyncedCount] = useState<number>(48);
@@ -107,14 +108,14 @@ export const EarlyTimelineDemo: React.FC = () => {
                   </h3>
                 </div>
                 <span className="caption-5 rounded-md border border-white/[0.08] bg-[#1F1F1F] px-2 py-1 font-mono text-[#A1A1A6]">
-                  PowerShell · Azure
+                  Azure SM API · SCVMM · PowerShell
                 </span>
               </div>
               <p className="body-6 mt-3 text-[#A1A1A6]">{t(wicresoft.summary)}</p>
 
               {/* Interactive Cmdlet Buttons */}
               <div className="mt-4 flex flex-wrap gap-2">
-                {(['New-CloudboxVM', 'Apply-AzurePolicy', 'Reclaim-IdleVMs'] as PsCommand[]).map(
+                {(['Provision-SCVMM', 'Configure-GuestOS', 'Compensate-Task'] as PsCommand[]).map(
                   (cmd) => (
                     <button
                       key={cmd}
@@ -173,7 +174,7 @@ export const EarlyTimelineDemo: React.FC = () => {
                   </h3>
                 </div>
                 <span className="caption-5 rounded-md border border-white/[0.08] bg-[#1F1F1F] px-2 py-1 font-mono text-[#A1A1A6]">
-                  Windows Phone · Metro UI
+                  C# / XAML / MVVM · Tombstoning
                 </span>
               </div>
               <p className="body-6 mt-3 text-[#A1A1A6]">{t(symbio.summary)}</p>
@@ -236,13 +237,25 @@ export const EarlyTimelineDemo: React.FC = () => {
                   </div>
                 </button>
 
-                <div className="caption-5 flex items-center justify-between rounded-md border border-white/[0.10] bg-[#1F1F1F] px-3 py-2 text-[#EDEDED]">
-                  <span className="font-medium">iOS → WP8 Port</span>
-                  <span className="flex items-center gap-1 font-mono text-[#A1A1A6]">
-                    <CheckCircle size={14} weight="regular" className="text-[#4CC38A]" />
-                    <span>XAML / C#</span>
+                <button
+                  type="button"
+                  onClick={() => setTombstoned((v) => !v)}
+                  className="focus-ring caption-5 flex cursor-pointer items-center justify-between rounded-md border border-white/[0.10] bg-[#1F1F1F] px-3 py-2 text-[#EDEDED] transition-colors hover:bg-[#272727]"
+                >
+                  <span className="font-medium">
+                    {tombstoned
+                      ? t({ zh: 'Tombstoning 已挂起 · 点击恢复', en: 'Tombstoned · Click to restore' })
+                      : t({ zh: '4 款 iOS→WP · Tombstoning 测试', en: '4 iOS→WP Ports · Tombstoning' })}
                   </span>
-                </div>
+                  <span className="flex items-center gap-1 font-mono text-[#A1A1A6]">
+                    <CheckCircle
+                      size={14}
+                      weight="regular"
+                      className={tombstoned ? 'text-[#D9A043]' : 'text-[#4CC38A]'}
+                    />
+                    <span>{tombstoned ? 'State Saved' : 'MVVM'}</span>
+                  </span>
+                </button>
               </div>
             </div>
           </div>

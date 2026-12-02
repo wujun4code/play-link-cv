@@ -168,13 +168,14 @@ export const IHerbDemo: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortBy, setSortBy] = useState<'relevance' | 'newest' | 'helpful'>('newest');
 
-  const [rewardCredits, setRewardCredits] = useState<number>(3.0);
+  const [rewardEventsCount, setRewardEventsCount] = useState<number>(3);
+  const [activeArchView, setActiveArchView] = useState<'catalog' | 'cms'>('catalog');
   const [rmqEvents, setRmqEvents] = useState<{ id: string; msg: Localized<string>; done: boolean }[]>([
     {
       id: 'q-0',
       msg: {
-        zh: 'Worker 已消费 review.approved → 发放 $1.00 Rewards 至账户',
-        en: 'Worker consumed review.approved → Credited $1.00 Rewards',
+        zh: 'Oplog CDC + RabbitMQ → 同步 Elasticsearch 多语言索引并触发奖励规则分发',
+        en: 'Oplog CDC + RabbitMQ → Synced Elasticsearch multilingual index & dispatched reward rule',
       },
       done: true,
     },
@@ -244,8 +245,8 @@ export const IHerbDemo: React.FC = () => {
           setPipelineResult({
             status: 'approved',
             reason: {
-              zh: '责任链 3/3 全部通过。已写入 MongoDB 并同步至 Elasticsearch 检索，同时投递 RabbitMQ 异步发奖。',
-              en: 'All 3 chain handlers passed. Synced MongoDB to Elasticsearch and queued RabbitMQ reward.',
+              zh: '责任链 3/3 全部通过。已写入 MongoDB（经 Oplog CDC + RabbitMQ 同步 Elasticsearch 多语言检索，异步分发奖励规则）。',
+              en: 'All 3 chain handlers passed. Persisted to MongoDB (Oplog CDC + RabbitMQ → Elasticsearch multilingual search & async reward rule).',
             },
           });
 
@@ -267,8 +268,8 @@ export const IHerbDemo: React.FC = () => {
             {
               id: jobId,
               msg: {
-                zh: `Queued: exchange[ugc.rewards] ← ${newRev.author} ($1.00 待异步消费…)`,
-                en: `Queued: exchange[ugc.rewards] ← ${newRev.author} ($1.00 pending worker…)`,
+                zh: `Oplog → RabbitMQ [ugc.rewards]: ${newRev.author} 待异步消费与 ES 索引更新…`,
+                en: `Oplog → RabbitMQ [ugc.rewards]: ${newRev.author} queued for async reward & ES index…`,
               },
               done: false,
             },
@@ -276,7 +277,7 @@ export const IHerbDemo: React.FC = () => {
           ]);
 
           window.setTimeout(() => {
-            setRewardCredits((c) => Number((c + 1.0).toFixed(2)));
+            setRewardEventsCount((c) => c + 1);
             setReviews((prev) =>
               prev.map((r) => (r.id === newRev.id ? { ...r, rewarded: true } : r)),
             );
@@ -287,8 +288,8 @@ export const IHerbDemo: React.FC = () => {
                       ...e,
                       done: true,
                       msg: {
-                        zh: `ACK: RewardWorker 异步发放 $1.00 至 ${newRev.author}（主流程零阻塞）`,
-                        en: `ACK: RewardWorker credited $1.00 to ${newRev.author} (zero main thread blocking)`,
+                        zh: `ACK: RewardWorker 已完成 ${newRev.author} 奖励规则结算 & ES 多语言索引就绪`,
+                        en: `ACK: RewardWorker settled reward rule for ${newRev.author} & ES multilingual index updated`,
                       },
                     }
                   : e,
@@ -337,37 +338,76 @@ export const IHerbDemo: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Apollo GraphQL + Redis Cache Strip */}
-      <div className="surface-raised flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
-            <Gauge size={16} weight="regular" className="text-[#85858B]" />
-            <span>Apollo GraphQL + Redis cache</span>
+      {/* Catalog & PDP API (2022.11-2024.01) + Global Multi-Language CMS Strip */}
+      <div className="surface-raised space-y-3 rounded-2xl p-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveArchView('catalog')}
+              className={`focus-ring caption-4 inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 transition-colors ${
+                activeArchView === 'catalog'
+                  ? 'border-[#5B9BD5]/60 bg-[#272727] text-[#EDEDED]'
+                  : 'border-white/[0.08] bg-[#181818] text-[#A1A1A6] hover:text-[#EDEDED]'
+              }`}
+            >
+              <Gauge size={15} weight="regular" />
+              <span>{t({ zh: 'Catalog & PDP API (2022.11–2024.01)', en: 'Catalog & PDP API (2022.11–2024.01)' })}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveArchView('cms')}
+              className={`focus-ring caption-4 inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 transition-colors ${
+                activeArchView === 'cms'
+                  ? 'border-[#5B9BD5]/60 bg-[#272727] text-[#EDEDED]'
+                  : 'border-white/[0.08] bg-[#181818] text-[#A1A1A6] hover:text-[#EDEDED]'
+              }`}
+            >
+              <Database size={15} weight="regular" />
+              <span>{t({ zh: '全球多语言 CMS / 本地化流水线', en: 'Global Multi-Language CMS' })}</span>
+            </button>
           </div>
-          <span
-            className={`caption-4 rounded-md border border-white/[0.08] bg-[#141415] px-2 py-1 font-mono tabular-nums ${
-              redisCacheOn ? 'text-[#4CC38A]' : 'text-[#E5484D]'
-            }`}
-          >
-            P95: {redisCacheOn ? '11 ms (Redis hit)' : '142 ms (Cold DB aggregation)'}
-          </span>
-          <span className="caption-5 hidden font-mono text-[#85858B] md:inline">
-            {redisCacheOn ? 'Hit ratio 96.4% · Catalog + PDP federated' : 'Origin SQL + Mongo fan out'}
-          </span>
+
+          {activeArchView === 'catalog' && (
+            <button
+              type="button"
+              onClick={() => setRedisCacheOn((v) => !v)}
+              className={`focus-ring button-xsm inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 font-mono transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                redisCacheOn
+                  ? 'border-[#4CC38A]/45 bg-[#272727] text-[#4CC38A]'
+                  : 'border-white/[0.10] bg-[#181818] text-[#A1A1A6]'
+              }`}
+            >
+              <Lightning size={15} weight="regular" />
+              <span>Redis + Kafka: {redisCacheOn ? 'Hot' : 'Origin Fallback'}</span>
+            </button>
+          )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setRedisCacheOn((v) => !v)}
-          className={`focus-ring button-xsm inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 font-mono transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            redisCacheOn
-              ? 'border-[#4CC38A]/45 bg-[#272727] text-[#4CC38A]'
-              : 'border-white/[0.10] bg-[#181818] text-[#A1A1A6]'
-          }`}
-        >
-          <Lightning size={16} weight="regular" />
-          <span>Redis cache: {redisCacheOn ? 'On' : 'Off'}</span>
-        </button>
+        {activeArchView === 'catalog' ? (
+          <div className="surface-well caption-5 flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2 font-mono text-[#A1A1A6]">
+            <span>
+              ASP.NET MVC/Core (Razor SSR) → Apollo GraphQL →{' '}
+              <span className={redisCacheOn ? 'text-[#4CC38A]' : 'text-[#D9A043]'}>
+                {redisCacheOn
+                  ? 'Redis Multi-Tier Cache + Kafka Invalidation + DGraph Relations'
+                  : 'Cold Origin Fan-Out (SQL Server + DGraph)'}
+              </span>
+            </span>
+            <span className="text-[#85858B]">
+              {t({ zh: '黑五峰值高并发一致性保障', en: 'Black Friday peak traffic consistency' })}
+            </span>
+          </div>
+        ) : (
+          <div className="surface-well caption-5 flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2 font-mono text-[#A1A1A6]">
+            <span>
+              ASP.NET Core → RabbitMQ → <span className="text-[#5B9BD5]">Google Translation API</span> → Review Queue → Redis Edge Publish
+            </span>
+            <span className="text-[#85858B]">
+              {t({ zh: '事件驱动解耦翻译 / 审核 / 发布', en: 'Event-driven Translate / Review / Publish' })}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Main Split */}
@@ -520,7 +560,7 @@ export const IHerbDemo: React.FC = () => {
                 <span>{t({ zh: 'RabbitMQ 异步激励发奖队列', en: 'RabbitMQ async reward worker' })}</span>
               </span>
               <span className="caption-4 rounded bg-[#141415] px-2 py-0.5 font-mono tabular-nums text-[#4CC38A]">
-                Rewards: ${rewardCredits.toFixed(2)}
+                {rewardEventsCount} {t({ zh: '条规则已结算', en: 'rules settled' })}
               </span>
             </div>
             <div className="mt-3 space-y-2">
@@ -546,7 +586,7 @@ export const IHerbDemo: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
             <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
               <Database size={16} weight="regular" className="text-[#85858B]" />
-              <span>{t({ zh: 'MongoDB → Elasticsearch 实时检索', en: 'MongoDB → Elasticsearch live search' })}</span>
+              <span>{t({ zh: 'MongoDB Oplog → Elasticsearch 多语言检索', en: 'MongoDB Oplog → Elasticsearch multilingual search' })}</span>
             </div>
             <span className="caption-5 font-mono tabular-nums text-[#4CC38A]">
               {filteredReviews.length} {t({ zh: '条已索引', en: 'indexed docs' })}
@@ -615,7 +655,7 @@ export const IHerbDemo: React.FC = () => {
                   <div className="caption-5 flex items-center gap-2 font-mono tabular-nums">
                     {rev.rewarded && (
                       <span className="rounded bg-[#181818] px-1.5 py-0.5 text-[#4CC38A]">
-                        +$1.00
+                        {t({ zh: '规则已发奖', en: 'Rewarded' })}
                       </span>
                     )}
                     <span className="text-[#85858B]">{rev.timestamp}</span>

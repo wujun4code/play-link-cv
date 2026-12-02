@@ -230,10 +230,10 @@ const PROVIDER_CATALOG = [
 
 type GeoRegion = 'US' | 'UK' | 'EU' | 'AU';
 const GEO_PRICING: Record<GeoRegion, { currency: string; main: string; oto2: string; psp: string }> = {
-  US: { currency: 'USD', main: '$39.00', oto2: '$29.00 (OTO-2 MakeUp)', psp: 'Stripe + PayPal Vault' },
-  UK: { currency: 'GBP', main: '£31.00', oto2: '£23.00 (OTO-2 MakeUp)', psp: 'Stripe + PayPal Vault' },
-  EU: { currency: 'EUR', main: '€36.00', oto2: '€27.00 (OTO-2 MakeUp)', psp: 'Stripe SEPA / PayPal Vault' },
-  AU: { currency: 'AUD', main: 'A$59.00', oto2: 'A$44.00 (OTO-2 MakeUp)', psp: 'Stripe + PayPal Vault' },
+  US: { currency: 'USD', main: '$39.00', oto2: '$29.00 (OTO-2 MakeUp)', psp: 'Stripe + PayPal Vault v3 + Airwallex' },
+  UK: { currency: 'GBP', main: '£31.00', oto2: '£23.00 (OTO-2 MakeUp)', psp: 'Stripe + PayPal Vault v3 + Airwallex' },
+  EU: { currency: 'EUR', main: '€36.00', oto2: '€27.00 (OTO-2 MakeUp)', psp: 'Stripe + PayPal Vault v3 + Airwallex' },
+  AU: { currency: 'AUD', main: 'A$59.00', oto2: 'A$44.00 (OTO-2 MakeUp)', psp: 'Stripe + PayPal Vault v3 + Airwallex' },
 };
 
 interface AuditEntry {
@@ -264,7 +264,7 @@ export const KStylerDemo: React.FC = () => {
   const [blueprintDone, setBlueprintDone] = useState(true);
 
   const [geoRegion, setGeoRegion] = useState<GeoRegion>('US');
-  const [paymentRail, setPaymentRail] = useState<'stripe' | 'paypal-vault'>('stripe');
+  const [paymentRail, setPaymentRail] = useState<'stripe' | 'paypal-vault' | 'airwallex'>('stripe');
   const [mcpLog, setMcpLog] = useState<string>(
     'mcp_tool: get_funnel_localized_pricing({ region: "US" }) → 200 OK (quote signature verified)',
   );
@@ -1066,7 +1066,7 @@ export const KStylerDemo: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
                     <GitBranch size={16} weight="regular" className="text-[#85858B]" />
-                    <span>{t({ zh: '漏斗多币种定价与 Stripe / PayPal Vault 收单', en: 'Funnel localized pricing & payment rail' })}</span>
+                    <span>{t({ zh: '漏斗多币种定价与 Stripe / PayPal Vault v3 / Airwallex', en: 'Funnel pricing & Stripe / PayPal Vault v3 / Airwallex' })}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     {(['US', 'UK', 'EU', 'AU'] as GeoRegion[]).map((reg) => (
@@ -1101,7 +1101,7 @@ export const KStylerDemo: React.FC = () => {
                       <span>Billing rail</span>
                       <CreditCard size={14} weight="regular" className="text-[#85858B]" />
                     </div>
-                    <div className="mt-2 flex gap-1.5">
+                    <div className="mt-2 flex flex-wrap gap-1">
                       <button
                         type="button"
                         onClick={() => setPaymentRail('stripe')}
@@ -1118,7 +1118,16 @@ export const KStylerDemo: React.FC = () => {
                           paymentRail === 'paypal-vault' ? 'bg-[#272727] text-[#EDEDED]' : 'text-[#85858B]'
                         }`}
                       >
-                        PayPal
+                        PayPal v3
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPaymentRail('airwallex')}
+                        className={`focus-ring caption-5 cursor-pointer rounded px-2 py-0.5 font-mono ${
+                          paymentRail === 'airwallex' ? 'bg-[#272727] text-[#EDEDED]' : 'text-[#85858B]'
+                        }`}
+                      >
+                        Airwallex
                       </button>
                     </div>
                   </div>
@@ -1132,10 +1141,10 @@ export const KStylerDemo: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
                     <Robot size={16} weight="regular" className="text-[#85858B]" />
-                    <span>{t({ zh: '内置 MCP Server (AI Agent 运维)', en: 'Built in MCP server (AI agent ops)' })}</span>
+                    <span>{t({ zh: 'MCP Server 与 AI Agent + Telegram 协作', en: 'MCP Server & AI Agent + Telegram ops' })}</span>
                   </div>
                   <span className="caption-5 rounded bg-[#181818] px-2 py-0.5 font-mono text-[#85858B]">
-                    @modelcontextprotocol/sdk
+                    Azure Container Apps
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -1175,11 +1184,11 @@ export const KStylerDemo: React.FC = () => {
                   <div className="caption-5 flex items-center gap-1.5 font-mono text-[#A1A1A6]">
                     <span className="inline-flex items-center gap-1 rounded border border-white/[0.08] bg-[#181818] px-2 py-0.5">
                       <ShieldCheck size={12} weight="regular" className="text-[#4CC38A]" />
-                      <span>RBAC</span>
+                      <span>4-Role RBAC · Invite</span>
                     </span>
                     <span className="inline-flex items-center gap-1 rounded border border-white/[0.08] bg-[#181818] px-2 py-0.5">
                       <Lock size={12} weight="regular" className="text-[#5B9BD5]" />
-                      <span>2FA</span>
+                      <span>TOTP 2FA</span>
                     </span>
                   </div>
                 </div>

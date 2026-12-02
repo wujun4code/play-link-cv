@@ -1,39 +1,85 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Geist", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: "Plus Jakarta Sans", "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-:root {
+/* ==========================================================================
+   Modern Apple Bento Dual-Theme Token System (Light Default + Dark)
+   ========================================================================== */
+:root,
+html.theme-light {
+  color-scheme: light;
+
+  --surface-page: #F5F5F7;
+  --surface-card: #FFFFFF;
+  --surface-raised: #F5F5F7;
+  --surface-well: #EFEFF4;
+  --surface-hover: #E8E8ED;
+  --surface-active: #DCDCE2;
+  --surface-glass: rgba(255, 255, 255, 0.82);
+
+  --border-subtle: rgba(0, 0, 0, 0.06);
+  --border-strong: rgba(0, 0, 0, 0.12);
+
+  --text-primary: #1D1D1F;
+  --text-secondary: #515154;
+  --text-muted: #6E6E73;
+
+  --accent: #0071E3;
+  --accent-hover: #0077ED;
+  --accent-soft: rgba(0, 113, 227, 0.09);
+
+  --semantic-positive: #15803D;
+  --semantic-warning: #B45309;
+  --semantic-negative: #DC2626;
+
+  --shadow-card: 0 2px 16px rgba(0, 0, 0, 0.045), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --shadow-card-hover: 0 8px 28px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+  --shadow-nav: 0 6px 24px rgba(0, 0, 0, 0.06);
+
+  --btn-solid-bg: #1D1D1F;
+  --btn-solid-fg: #FFFFFF;
+  --btn-solid-hover: #000000;
+
+  --ease-weighted: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.theme-dark {
   color-scheme: dark;
 
-  /* Surface Ramp (Flat dark neutral graphite — B4 & Unslop) */
-  --surface-canvas: #000000;
-  --surface-page: #141415;
-  --surface-card: #181818;
-  --surface-raised: #1F1F1F;
-  --surface-hover: #272727;
-  --surface-active: #313131;
+  --surface-page: #0B0C0E;
+  --surface-card: #15171C;
+  --surface-raised: #1C1F26;
+  --surface-well: #0F1115;
+  --surface-hover: #242831;
+  --surface-active: #2D323E;
+  --surface-glass: rgba(21, 23, 28, 0.82);
 
-  /* Hairlines */
   --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.15);
 
-  /* Text Roles (3 neutral steps) */
-  --text-primary: #EDEDED;
+  --text-primary: #F5F5F7;
   --text-secondary: #A1A1A6;
-  --text-muted: #85858B;
+  --text-muted: #86868B;
 
-  /* Quiet Chrome Accent (< 80% saturation, >= 4.5:1 contrast on dark) */
-  --accent: #5B9BD5;
+  --accent: #2997FF;
+  --accent-hover: #47A7FF;
+  --accent-soft: rgba(41, 151, 255, 0.14);
 
-  /* Toned Semantic Colors (workbenches & live status only) */
-  --semantic-positive: #4CC38A;
-  --semantic-warning: #D9A043;
-  --semantic-negative: #E5484D;
+  --semantic-positive: #30D158;
+  --semantic-warning: #FF9F0A;
+  --semantic-negative: #FF453A;
 
-  /* Motion (B7 weighted deceleration curve) */
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.32);
+  --shadow-card-hover: 0 10px 32px rgba(0, 0, 0, 0.44);
+  --shadow-nav: 0 8px 28px rgba(0, 0, 0, 0.36);
+
+  --btn-solid-bg: #F5F5F7;
+  --btn-solid-fg: #0B0C0E;
+  --btn-solid-hover: #FFFFFF;
+
   --ease-weighted: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -50,6 +96,7 @@
     background-color: var(--surface-page);
     color: var(--text-primary);
     overflow-x: hidden;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   code,
@@ -58,7 +105,6 @@
     font-family: var(--font-mono);
   }
 
-  /* Enforce zero italics anywhere */
   em,
   i {
     font-style: normal;
@@ -66,239 +112,235 @@
 }
 
 /* ==========================================================================
-   B1 Named Semantic Text Styles (Tailwind default scale only, weights 400-600)
+   Named Semantic Text Styles
    ========================================================================== */
 
 .heading-1 {
-  font-size: 2.25rem; /* 36px mobile */
-  line-height: 2.5rem; /* 40px */
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: 2.25rem;
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 @media (min-width: 640px) {
   .heading-1 {
-    font-size: 3rem; /* 48px */
+    font-size: 3.125rem;
     line-height: 1.08;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.035em;
   }
 }
 @media (min-width: 1024px) {
   .heading-1 {
-    font-size: 3.75rem; /* 60px */
+    font-size: 3.75rem;
     line-height: 1.06;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.04em;
   }
 }
 
 .heading-2 {
-  font-size: 1.875rem; /* 30px */
-  line-height: 2.25rem; /* 36px */
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: 1.875rem;
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 @media (min-width: 1024px) {
   .heading-2 {
-    font-size: 3rem; /* 48px */
-    line-height: 1.08;
+    font-size: 2.75rem;
+    line-height: 1.1;
   }
 }
 
 .heading-3 {
-  font-size: 1.5rem; /* 24px */
-  line-height: 2rem; /* 32px */
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 @media (min-width: 640px) {
   .heading-3 {
-    font-size: 1.875rem; /* 30px */
-    line-height: 2.25rem; /* 36px */
+    font-size: 1.875rem;
+    line-height: 1.25;
   }
 }
 @media (min-width: 1024px) {
   .heading-3 {
-    font-size: 2.25rem; /* 36px */
-    line-height: 2.5rem; /* 40px */
+    font-size: 2.25rem;
+    line-height: 1.2;
   }
 }
 
 .heading-4 {
-  font-size: 1.5rem; /* 24px */
-  line-height: 2rem; /* 32px */
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 @media (min-width: 640px) {
   .heading-4 {
-    font-size: 1.875rem; /* 30px */
-    line-height: 2.25rem; /* 36px */
+    font-size: 1.75rem;
+    line-height: 1.22;
   }
 }
 
 .heading-5 {
-  font-size: 1.25rem; /* 20px */
-  line-height: 1.75rem; /* 28px */
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 1.25rem;
+  line-height: 1.32;
+  font-weight: 700;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 @media (min-width: 640px) {
   .heading-5 {
-    font-size: 1.5rem; /* 24px */
-    line-height: 2rem; /* 32px */
+    font-size: 1.5rem;
+    line-height: 1.28;
   }
 }
 
 .heading-6 {
-  font-size: 1.25rem; /* 20px */
-  line-height: 1.75rem; /* 28px */
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -0.012em;
   text-wrap: balance;
 }
 
 .title-1 {
-  font-size: 1.25rem; /* 20px */
-  line-height: 1.75rem; /* 28px */
-  font-weight: 500;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
 }
 
 .title-2 {
-  font-size: 1.125rem; /* 18px */
-  line-height: 1.75rem; /* 28px */
-  font-weight: 500;
+  font-size: 1.125rem;
+  line-height: 1.6rem;
+  font-weight: 600;
 }
 
 .title-3 {
-  font-size: 1rem; /* 16px */
-  line-height: 1.5rem; /* 24px */
-  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.45rem;
+  font-weight: 600;
 }
 
 .title-4 {
-  font-size: 0.875rem; /* 14px */
-  line-height: 1.25rem; /* 20px */
-  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
 }
 
 .title-5 {
-  font-size: 0.75rem; /* 12px */
-  line-height: 1rem; /* 16px */
-  font-weight: 500;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
 }
 
 .body-1 {
-  font-size: 1rem; /* 16px */
-  line-height: 1.5rem; /* 24px */
+  font-size: 1rem;
+  line-height: 1.55rem;
   font-weight: 600;
   text-wrap: pretty;
 }
 
 .body-2 {
-  font-size: 1rem; /* 16px */
-  line-height: 1.5rem; /* 24px */
+  font-size: 1rem;
+  line-height: 1.55rem;
   font-weight: 500;
   text-wrap: pretty;
 }
 
 .body-3 {
-  font-size: 1rem; /* 16px */
-  line-height: 1.5rem; /* 24px */
+  font-size: 1rem;
+  line-height: 1.65rem;
   font-weight: 400;
   text-wrap: pretty;
 }
 
 .body-4 {
-  font-size: 0.875rem; /* 14px */
-  line-height: 1.25rem; /* 20px */
+  font-size: 0.875rem;
+  line-height: 1.3rem;
   font-weight: 600;
   text-wrap: pretty;
 }
 
 .body-5 {
-  font-size: 0.875rem; /* 14px */
-  line-height: 1.25rem; /* 20px */
+  font-size: 0.875rem;
+  line-height: 1.3rem;
   font-weight: 500;
   text-wrap: pretty;
 }
 
 .body-6 {
-  font-size: 0.875rem; /* 14px */
-  line-height: 1.25rem; /* 20px */
+  font-size: 0.875rem;
+  line-height: 1.4rem;
   font-weight: 400;
   text-wrap: pretty;
 }
 
 .button-lg {
-  font-size: 1.125rem; /* 18px */
-  line-height: 1.75rem; /* 28px */
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
   font-weight: 600;
 }
 
 .button-md {
-  font-size: 1rem; /* 16px */
-  line-height: 1.5rem; /* 24px */
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
   font-weight: 600;
 }
 
 .button-sm {
-  font-size: 0.875rem; /* 14px */
-  line-height: 1.25rem; /* 20px */
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   font-weight: 600;
 }
 
 .button-xsm {
-  font-size: 0.75rem; /* 12px */
-  line-height: 1rem; /* 16px */
+  font-size: 0.75rem;
+  line-height: 1rem;
   font-weight: 600;
 }
 
 .caption-1 {
-  font-size: 0.875rem; /* 14px */
-  line-height: 1.25rem; /* 20px */
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   font-weight: 500;
 }
 
 .caption-2 {
-  font-size: 0.875rem; /* 14px */
-  line-height: 1.25rem; /* 20px */
+  font-size: 0.875rem;
+  line-height: 1.35rem;
   font-weight: 400;
 }
 
 .caption-3 {
-  font-size: 0.75rem; /* 12px */
-  line-height: 1rem; /* 16px */
+  font-size: 0.75rem;
+  line-height: 1.05rem;
   font-weight: 600;
 }
 
 .caption-4 {
-  font-size: 0.75rem; /* 12px */
-  line-height: 1rem; /* 16px */
+  font-size: 0.75rem;
+  line-height: 1.05rem;
   font-weight: 500;
 }
 
 .caption-5 {
-  font-size: 0.75rem; /* 12px */
-  line-height: 1rem; /* 16px */
+  font-size: 0.75rem;
+  line-height: 1.1rem;
   font-weight: 400;
 }
 
-/* B5 Hero H1 ONLY — subtle left-to-right gradient in dark mode */
-.hero-headline-gradient {
-  background-image: linear-gradient(90deg, #FFFFFF 0%, #9B9B9B 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+/* ==========================================================================
+   Apple Bento Surfaces & Interactive Controls
+   ========================================================================== */
 
-/* Flat Architectural Surfaces (zero gradients, zero glows) */
 .surface-card {
   background-color: var(--surface-card);
   border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
 }
 
 .surface-raised {
@@ -307,37 +349,206 @@
 }
 
 .surface-well {
-  background-color: var(--surface-canvas);
+  background-color: var(--surface-well);
   border: 1px solid var(--border-subtle);
 }
 
-.btn-inset-highlight {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+.apple-nav-pill {
+  background-color: var(--surface-glass);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-nav);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
 }
 
-/* Accessible keyboard focus ring */
+.apple-btn-accent {
+  background-color: var(--accent);
+  color: #FFFFFF;
+}
+.apple-btn-accent:hover {
+  background-color: var(--accent-hover);
+}
+
+.apple-btn-solid {
+  background-color: var(--btn-solid-bg);
+  color: var(--btn-solid-fg);
+}
+.apple-btn-solid:hover {
+  background-color: var(--btn-solid-hover);
+}
+
+.apple-btn-secondary {
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-card);
+}
+.apple-btn-secondary:hover {
+  background-color: var(--surface-hover);
+}
+
+.btn-inset-highlight {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
 .focus-ring:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* Subtle custom scrollbars */
+/* Subtle adaptive scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #141415;
+  background: var(--surface-page);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--border-strong);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: var(--text-muted);
 }
 
-/* Reduced motion compliance (B7 & B11) */
+/* ==========================================================================
+   Seamless Light-Mode Surface & Text Adaptation for Interactive Workbenches
+   Ensures all 7 workbenches, chat widget, and controls look native in Light!
+   ========================================================================== */
+html.theme-light .theme-adapt-surface .bg-\[\#141415\],
+html.theme-light .bg-\[\#141415\] {
+  background-color: #EFEFF4 !important;
+}
+html.theme-light .bg-\[\#181818\] {
+  background-color: #FFFFFF !important;
+}
+html.theme-light .bg-\[\#1F1F1F\] {
+  background-color: #F5F5F7 !important;
+}
+html.theme-light .bg-\[\#272727\] {
+  background-color: #E8E8ED !important;
+}
+html.theme-light .hover\:bg-\[\#1F1F1F\]:hover {
+  background-color: #EFEFF4 !important;
+}
+html.theme-light .hover\:bg-\[\#272727\]:hover {
+  background-color: #E2E2E8 !important;
+}
+html.theme-light .bg-\[\#000000\] {
+  background-color: #EFEFF4 !important;
+}
+html.theme-light .bg-\[\#181818\]\/85,
+html.theme-light .bg-\[\#181818\]\/95,
+html.theme-light .bg-\[\#141415\]\/95 {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08) !important;
+}
+html.theme-light .ring-\[\#181818\],
+html.theme-light .ring-\[\#141415\] {
+  --tw-ring-color: #FFFFFF !important;
+}
+
+/* Primary inverted buttons inside workbenches: dark ink on light mode */
+html.theme-light .bg-\[\#EDEDED\] {
+  background-color: #1D1D1F !important;
+}
+html.theme-light .hover\:bg-white:hover.bg-\[\#EDEDED\] {
+  background-color: #000000 !important;
+}
+html.theme-light .bg-\[\#EDEDED\].text-\[\#141415\],
+html.theme-light .bg-\[\#EDEDED\] .text-\[\#141415\] {
+  color: #FFFFFF !important;
+}
+
+/* Adaptive text contrast in Light mode */
+html.theme-light .text-\[\#EDEDED\] {
+  color: #1D1D1F !important;
+}
+html.theme-light .hover\:text-\[\#EDEDED\]:hover {
+  color: #000000 !important;
+}
+html.theme-light .text-\[\#A1A1A6\] {
+  color: #515154 !important;
+}
+html.theme-light .text-\[\#85858B\] {
+  color: #6E6E73 !important;
+}
+html.theme-light .placeholder\:text-\[\#85858B\]::placeholder {
+  color: #86868B !important;
+}
+
+/* Semantic accent & status colors sharpened for WCAG AA on white */
+html.theme-light .text-\[\#5B9BD5\] {
+  color: #0071E3 !important;
+}
+html.theme-light .bg-\[\#5B9BD5\] {
+  background-color: #0071E3 !important;
+}
+html.theme-light .border-\[\#5B9BD5\]\/60,
+html.theme-light .border-\[\#5B9BD5\]\/50,
+html.theme-light .border-\[\#5B9BD5\]\/40 {
+  border-color: rgba(0, 113, 227, 0.45) !important;
+}
+html.theme-light .text-\[\#4CC38A\] {
+  color: #15803D !important;
+}
+html.theme-light .bg-\[\#4CC38A\] {
+  background-color: #15803D !important;
+}
+html.theme-light .border-\[\#4CC38A\]\/60,
+html.theme-light .border-\[\#4CC38A\]\/50,
+html.theme-light .border-\[\#4CC38A\]\/45,
+html.theme-light .border-\[\#4CC38A\]\/40,
+html.theme-light .border-\[\#4CC38A\]\/35,
+html.theme-light .border-\[\#4CC38A\]\/30 {
+  border-color: rgba(21, 128, 61, 0.35) !important;
+}
+html.theme-light .text-\[\#D9A043\] {
+  color: #B45309 !important;
+}
+html.theme-light .bg-\[\#D9A043\] {
+  background-color: #D97706 !important;
+}
+html.theme-light .border-\[\#D9A043\]\/60,
+html.theme-light .border-\[\#D9A043\]\/50,
+html.theme-light .border-\[\#D9A043\]\/40,
+html.theme-light .border-\[\#D9A043\]\/30 {
+  border-color: rgba(180, 83, 9, 0.35) !important;
+}
+html.theme-light .text-\[\#E5484D\] {
+  color: #DC2626 !important;
+}
+html.theme-light .border-\[\#E5484D\]\/60,
+html.theme-light .border-\[\#E5484D\]\/50,
+html.theme-light .border-\[\#E5484D\]\/45,
+html.theme-light .border-\[\#E5484D\]\/40,
+html.theme-light .border-\[\#E5484D\]\/30 {
+  border-color: rgba(220, 38, 38, 0.35) !important;
+}
+
+/* Adaptive hairlines & dividers in Light mode */
+html.theme-light .border-white\/\[0\.06\],
+html.theme-light .border-white\/\[0\.08\],
+html.theme-light .border-white\/\[0\.10\],
+html.theme-light .border-white\/\[0\.12\],
+html.theme-light .border-white\/\[0\.14\],
+html.theme-light .border-white\/\[0\.16\] {
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+html.theme-light .hover\:border-white\/\[0\.14\]:hover,
+html.theme-light .hover\:border-white\/\[0\.16\]:hover {
+  border-color: rgba(0, 0, 0, 0.16) !important;
+}
+html.theme-light .bg-white\/\[0\.08\],
+html.theme-light .bg-white\/\[0\.06\] {
+  background-color: rgba(0, 0, 0, 0.07) !important;
+}
+html.theme-light .divide-white\/\[0\.06\] > :not(:last-child) {
+  border-color: rgba(0, 0, 0, 0.06) !important;
+}
+
+/* Reduced motion compliance */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -352,10 +563,12 @@
   }
 }
 
-/* Print / PDF mode for Classic Resume Modal — Publication-grade 2-page A4 layout */
+/* ==========================================================================
+   Print / PDF mode for Classic Resume Modal — Publication-grade 2-page A4
+   ========================================================================== */
 @page {
   size: A4 portrait;
-  margin: 12mm 14mm;
+  margin: 11mm 13mm;
 }
 
 @media print {
@@ -365,7 +578,9 @@
     box-sizing: border-box !important;
   }
 
-  :root {
+  :root,
+  html.theme-light,
+  html.theme-dark {
     color-scheme: light !important;
   }
 
@@ -455,22 +670,21 @@
     page-break-after: avoid !important;
   }
 
-  /* Reset Tailwind space-y margins inside print document for deterministic A4 flow */
   .resume-doc > * + * {
     margin-top: 0 !important;
   }
 
   .resume-doc {
-    font-size: 9.4pt !important;
-    line-height: 1.46 !important;
+    font-size: 8.8pt !important;
+    line-height: 1.38 !important;
     color: #1e293b !important;
   }
 
   /* Header */
   .resume-header {
     border-bottom: 1.5px solid #0f172a !important;
-    padding-bottom: 10pt !important;
-    margin-bottom: 12pt !important;
+    padding-bottom: 7.5pt !important;
+    margin-bottom: 8.5pt !important;
   }
 
   .resume-header-top {
@@ -478,28 +692,28 @@
     flex-wrap: nowrap !important;
     align-items: flex-start !important;
     justify-content: space-between !important;
-    gap: 12pt !important;
+    gap: 10pt !important;
   }
 
   .resume-name {
-    font-size: 19pt !important;
+    font-size: 17.5pt !important;
     line-height: 1.15 !important;
-    font-weight: 600 !important;
+    font-weight: 700 !important;
     letter-spacing: -0.02em !important;
     color: #0f172a !important;
   }
 
   .resume-subtitle {
-    font-size: 9.4pt !important;
-    line-height: 1.35 !important;
+    font-size: 8.9pt !important;
+    line-height: 1.32 !important;
     font-weight: 500 !important;
     color: #334155 !important;
-    margin-top: 4pt !important;
+    margin-top: 3pt !important;
   }
 
   .resume-contact {
-    font-size: 8.1pt !important;
-    line-height: 1.45 !important;
+    font-size: 7.6pt !important;
+    line-height: 1.42 !important;
     color: #475569 !important;
     text-align: right !important;
     white-space: nowrap !important;
@@ -510,8 +724,8 @@
     display: flex !important;
     flex-wrap: nowrap !important;
     justify-content: flex-end !important;
-    gap: 8pt !important;
-    margin-top: 2pt !important;
+    gap: 7pt !important;
+    margin-top: 1.5pt !important;
   }
 
   .resume-contact a {
@@ -522,45 +736,45 @@
   .resume-metrics {
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 7pt !important;
-    margin-top: 9pt !important;
+    gap: 5.5pt !important;
+    margin-top: 6.5pt !important;
   }
 
   .resume-metric-card {
     border: 1px solid #e2e8f0 !important;
     background: #f8fafc !important;
-    border-radius: 4pt !important;
-    padding: 6pt 8pt !important;
+    border-radius: 3.5pt !important;
+    padding: 4.5pt 6.5pt !important;
   }
 
   .resume-metric-value {
-    font-size: 11pt !important;
-    line-height: 1.2 !important;
-    font-weight: 600 !important;
+    font-size: 10pt !important;
+    line-height: 1.18 !important;
+    font-weight: 700 !important;
     color: #0f172a !important;
   }
 
   .resume-metric-label {
-    font-size: 7.9pt !important;
-    line-height: 1.25 !important;
+    font-size: 7.4pt !important;
+    line-height: 1.22 !important;
     color: #475569 !important;
-    margin-top: 2pt !important;
+    margin-top: 1.5pt !important;
   }
 
   .resume-summary {
-    margin-top: 8.5pt !important;
+    margin-top: 6pt !important;
     border: 1px solid #e2e8f0 !important;
     background: #f8fafc !important;
-    border-radius: 4pt !important;
-    padding: 6.5pt 9pt !important;
-    font-size: 8.6pt !important;
-    line-height: 1.48 !important;
+    border-radius: 3.5pt !important;
+    padding: 4.5pt 7.5pt !important;
+    font-size: 7.9pt !important;
+    line-height: 1.4 !important;
     color: #334155 !important;
   }
 
   /* Sections */
   .resume-section {
-    margin-top: 14pt !important;
+    margin-top: 9pt !important;
   }
 
   .resume-section > * + * {
@@ -568,13 +782,13 @@
   }
 
   .resume-section-title {
-    font-size: 10.4pt !important;
-    line-height: 1.3 !important;
-    font-weight: 600 !important;
+    font-size: 9.6pt !important;
+    line-height: 1.25 !important;
+    font-weight: 700 !important;
     color: #0f172a !important;
     border-bottom: 1px solid #cbd5e1 !important;
-    padding-bottom: 3.5pt !important;
-    margin-bottom: 9pt !important;
+    padding-bottom: 2.5pt !important;
+    margin-bottom: 6.5pt !important;
     letter-spacing: 0.01em !important;
   }
 
@@ -582,7 +796,7 @@
   .resume-project-list {
     display: flex !important;
     flex-direction: column !important;
-    gap: 12.5pt !important;
+    gap: 7.5pt !important;
   }
 
   .resume-project-list > * + * {
@@ -594,7 +808,8 @@
     border-left: 2px solid #cbd5e1 !important;
     border-radius: 0 !important;
     background: transparent !important;
-    padding: 1pt 0 1pt 9.5pt !important;
+    box-shadow: none !important;
+    padding: 0.5pt 0 0.5pt 8pt !important;
   }
 
   .resume-project-header {
@@ -606,9 +821,9 @@
   }
 
   .resume-project-title {
-    font-size: 10.2pt !important;
-    line-height: 1.32 !important;
-    font-weight: 600 !important;
+    font-size: 9.4pt !important;
+    line-height: 1.28 !important;
+    font-weight: 700 !important;
     color: #0f172a !important;
   }
 
@@ -617,8 +832,8 @@
   }
 
   .resume-project-period {
-    font-size: 8.5pt !important;
-    line-height: 1.32 !important;
+    font-size: 7.9pt !important;
+    line-height: 1.28 !important;
     color: #475569 !important;
     white-space: nowrap !important;
     flex-shrink: 0 !important;
@@ -630,19 +845,19 @@
     align-items: baseline !important;
     justify-content: space-between !important;
     gap: 8pt !important;
-    margin-top: 2pt !important;
+    margin-top: 1pt !important;
   }
 
   .resume-project-role {
-    font-size: 8.6pt !important;
-    line-height: 1.32 !important;
+    font-size: 8pt !important;
+    line-height: 1.26 !important;
     font-weight: 500 !important;
     color: #475569 !important;
   }
 
   .resume-project-link {
-    font-size: 8.1pt !important;
-    line-height: 1.32 !important;
+    font-size: 7.5pt !important;
+    line-height: 1.26 !important;
     color: #334155 !important;
     text-decoration: none !important;
     white-space: nowrap !important;
@@ -650,88 +865,100 @@
   }
 
   .resume-bullets {
-    margin-top: 4.5pt !important;
-    padding-left: 12.5pt !important;
-    font-size: 8.9pt !important;
-    line-height: 1.48 !important;
+    margin-top: 3pt !important;
+    padding-left: 11.5pt !important;
+    font-size: 8.15pt !important;
+    line-height: 1.38 !important;
     color: #334155 !important;
   }
 
   .resume-bullets > li + li {
-    margin-top: 2.2pt !important;
+    margin-top: 1.2pt !important;
   }
 
   .resume-tech-row {
-    margin-top: 5pt !important;
+    margin-top: 3.2pt !important;
     display: flex !important;
     flex-wrap: wrap !important;
     align-items: center !important;
-    gap: 3pt !important;
+    gap: 2.8pt !important;
   }
 
   .resume-tech-tag {
-    font-size: 7pt !important;
-    line-height: 1.25 !important;
-    padding: 1pt 4pt !important;
+    font-size: 6.8pt !important;
+    line-height: 1.22 !important;
+    padding: 0.8pt 3.8pt !important;
     border: 1px solid #e2e8f0 !important;
     background: #f8fafc !important;
     color: #475569 !important;
-    border-radius: 2.5pt !important;
+    border-radius: 2pt !important;
+  }
+
+  /* Independent Works Compact Row in Print */
+  .resume-indie-line {
+    font-size: 7.9pt !important;
+    line-height: 1.38 !important;
+    color: #334155 !important;
+    border: 1px solid #e2e8f0 !important;
+    background: #f8fafc !important;
+    border-radius: 3.5pt !important;
+    padding: 4.5pt 7.5pt !important;
   }
 
   /* Early Career */
   .resume-early-grid {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 9pt !important;
+    gap: 7pt !important;
   }
 
   .resume-early-card {
     border: 1px solid #e2e8f0 !important;
     background: #f8fafc !important;
-    border-radius: 4pt !important;
-    padding: 7.5pt 9pt !important;
+    box-shadow: none !important;
+    border-radius: 3.5pt !important;
+    padding: 5.5pt 7.5pt !important;
   }
 
   .resume-early-company {
-    font-size: 9.4pt !important;
-    line-height: 1.3 !important;
-    font-weight: 600 !important;
+    font-size: 8.7pt !important;
+    line-height: 1.25 !important;
+    font-weight: 700 !important;
     color: #0f172a !important;
   }
 
   .resume-early-period {
-    font-size: 8.1pt !important;
-    line-height: 1.3 !important;
+    font-size: 7.5pt !important;
+    line-height: 1.25 !important;
     color: #475569 !important;
     white-space: nowrap !important;
     flex-shrink: 0 !important;
   }
 
   .resume-early-project {
-    font-size: 8.4pt !important;
-    line-height: 1.32 !important;
+    font-size: 7.8pt !important;
+    line-height: 1.26 !important;
     font-weight: 500 !important;
     color: #334155 !important;
-    margin-top: 2pt !important;
+    margin-top: 1.2pt !important;
   }
 
   .resume-early-summary {
-    font-size: 8.4pt !important;
-    line-height: 1.46 !important;
+    font-size: 7.8pt !important;
+    line-height: 1.36 !important;
     color: #475569 !important;
-    margin-top: 3.5pt !important;
+    margin-top: 2.5pt !important;
   }
 
   /* Skills, Education & Languages */
   .resume-skills {
-    font-size: 8.8pt !important;
-    line-height: 1.5 !important;
+    font-size: 8pt !important;
+    line-height: 1.4 !important;
     color: #334155 !important;
   }
 
   .resume-skills > * + * {
-    margin-top: 3.5pt !important;
+    margin-top: 2pt !important;
   }
 
   .resume-skill-row span:last-child {
@@ -739,30 +966,30 @@
   }
 
   .resume-skill-label {
-    font-weight: 600 !important;
+    font-weight: 700 !important;
     color: #0f172a !important;
   }
 
   .resume-divider {
     height: 1px !important;
     background: #e2e8f0 !important;
-    margin: 8.5pt 0 !important;
+    margin: 5.5pt 0 !important;
   }
 
   .resume-edu-grid {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 12pt !important;
+    gap: 10pt !important;
   }
 
   .resume-edu-item {
-    font-size: 8.8pt !important;
-    line-height: 1.48 !important;
+    font-size: 8pt !important;
+    line-height: 1.38 !important;
     color: #334155 !important;
   }
 
   .resume-edu-label {
-    font-weight: 600 !important;
+    font-weight: 700 !important;
     color: #0f172a !important;
   }
 }

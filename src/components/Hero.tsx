@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowDownRight,
   ArrowUpRight,
+  BookOpen,
   ChatCircle,
   Copy,
   EnvelopeSimple,
@@ -11,7 +12,7 @@ import {
   GlobeSimple,
 } from '@phosphor-icons/react';
 import { useI18n } from '../i18n/context';
-import { CANDIDATE, LABS } from '../data/resume';
+import { CANDIDATE } from '../data/resume';
 
 interface HeroProps {
   onCopy: (label: string, value: string) => void;
@@ -24,267 +25,232 @@ export const Hero: React.FC<HeroProps> = ({ onCopy, onOpenClassicResume }) => {
   const { t } = useI18n();
   const shouldReduceMotion = useReducedMotion();
 
-  const headlineLines = t(CANDIDATE.heroHeadlineLines);
-  const flagshipLabs = LABS.slice(0, 2);
-  const indexLabs = LABS.slice(2);
+  const engagementBadges = [
+    {
+      role: { zh: '兼职技术合伙', en: 'Part-time Co-founder' },
+      items: 'KStyler (mykstyler.com)',
+    },
+    {
+      role: { zh: '合同项目', en: 'Contractor' },
+      items: 'Panda Express (.NET 10 PWA)',
+    },
+    {
+      role: { zh: '自由职业 / 独立产品', en: 'Independent' },
+      items: 'LinkCV · ClashForge · OpenX',
+    },
+    {
+      role: { zh: '企业全职经历', en: 'Full-time Enterprise' },
+      items: 'Maersk · iHerb · LeanCloud · Wicresoft · Symbio',
+    },
+  ];
 
   return (
-    <section id="top" className="relative pt-28 pb-16 sm:pt-32 sm:pb-20">
+    <section id="top" className="relative pt-28 pb-10 sm:pt-36 sm:pb-14">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Asymmetric Hero Split: Calm Headline Column + Instrument Spec Column */}
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
-          {/* Left: Identity, Headline (max 680px, B5 gradient), Subhead (max 680px), 1 Primary + 1 Secondary CTA */}
-          <div className="lg:col-span-7">
-            <motion.p
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, ease: EASE_WEIGHTED }}
-              className="caption-1 text-[#A1A1A6]"
-            >
-              <span className="text-[#EDEDED]">{t(CANDIDATE.fullName)}</span>
-              <span className="mx-2 text-[#85858B]">·</span>
-              <span>{t(CANDIDATE.titles)}</span>
-            </motion.p>
+        {/* Centered Modern Apple Launch Hero */}
+        <div className="mx-auto max-w-3xl text-center">
+          <motion.div
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: EASE_WEIGHTED }}
+            className="surface-card inline-flex flex-wrap items-center justify-center gap-2 rounded-full px-4 py-1.5"
+          >
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--semantic-positive)]" />
+            <span className="caption-4 text-[var(--text-secondary)]">
+              {t(CANDIDATE.remoteBadge)}
+            </span>
+            <span className="hidden text-[var(--text-muted)] sm:inline">·</span>
+            <span className="caption-5 hidden text-[var(--text-muted)] sm:inline">
+              {t(CANDIDATE.aiNativeBadge)}
+            </span>
+          </motion.div>
 
-            <motion.h1
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.05, ease: EASE_WEIGHTED }}
-              className="heading-1 hero-headline-gradient mt-4 max-w-[680px]"
-            >
-              {headlineLines.map((line, i) => (
-                <React.Fragment key={line}>
-                  {i > 0 && <br />}
-                  {line}
-                </React.Fragment>
-              ))}
-            </motion.h1>
-
-            <motion.p
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1, ease: EASE_WEIGHTED }}
-              className="body-3 mt-6 max-w-[680px] text-[#A1A1A6]"
-            >
-              {t(CANDIDATE.heroSubline)}
-            </motion.p>
-
-            {/* Primary + Single Secondary CTA (B2: py-2 px-3, off-white primary on dark) */}
-            <motion.div
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.15, ease: EASE_WEIGHTED }}
-              className="mt-8 flex flex-wrap items-center gap-3"
-            >
-              <a
-                href="#lab-kstyler"
-                className="focus-ring button-md inline-flex items-center gap-2 rounded-lg bg-[#EDEDED] px-3 py-2 text-[#141415] transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white active:scale-[0.98]"
-              >
-                <span>{t({ zh: '运行六个交互沙盒', en: 'Inspect live workbenches' })}</span>
-                <ArrowDownRight size={16} weight="regular" className="shrink-0" />
-              </a>
-
-              <button
-                type="button"
-                onClick={onOpenClassicResume}
-                className="focus-ring btn-inset-highlight button-md inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/[0.10] bg-[#1F1F1F] px-3 py-2 text-[#EDEDED] transition-[background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.16] hover:bg-[#272727] active:scale-[0.98]"
-              >
-                <FileText size={16} weight="regular" className="shrink-0 text-[#A1A1A6]" />
-                <span>{t({ zh: '经典简历 / PDF', en: 'Classic resume / PDF' })}</span>
-              </button>
-            </motion.div>
-          </div>
-
-          {/* Right: Architectural Spec Card (24px outer radius - 16px padding = 8px inner radius) */}
-          <motion.aside
+          <motion.h1
             initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.15, ease: EASE_WEIGHTED }}
-            aria-label={t({ zh: '个人档案与联系方式', en: 'Profile metrics and contact' })}
-            className="surface-card rounded-3xl p-4 lg:col-span-5"
+            transition={{ duration: 0.5, delay: 0.05, ease: EASE_WEIGHTED }}
+            className="heading-1 mt-6 text-[var(--text-primary)]"
           >
-            {/* Availability & AI Workflow Notes */}
-            <div className="space-y-1 px-2 pb-3">
-              <div className="caption-4 flex items-center gap-2 text-[#EDEDED]">
-                <span className="h-2 w-2 shrink-0 rounded-full bg-[#4CC38A]" />
-                <span>{t(CANDIDATE.remoteBadge)}</span>
-              </div>
-              <div className="caption-5 pl-4 text-[#85858B]">
-                {t(CANDIDATE.aiNativeBadge)}
-              </div>
-            </div>
+            {t({
+              zh: (
+                <>
+                  十五年架构沉淀，
+                  <br />
+                  可直接在浏览器运行的简历。
+                </>
+              ),
+              en: (
+                <>
+                  15 years of systems,
+                  <br />
+                  runnable in your browser.
+                </>
+              ),
+            })}
+          </motion.h1>
 
-            <div className="h-px bg-white/[0.08]" />
+          <motion.p
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1, ease: EASE_WEIGHTED }}
+            className="body-3 mx-auto mt-5 max-w-2xl text-[var(--text-secondary)]"
+          >
+            {t(CANDIDATE.heroSubline)}
+          </motion.p>
 
-            {/* 4 Verified Engineering Figures (tabular-nums) */}
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              {CANDIDATE.metrics.map((m) => (
+          {/* Centered Apple Pill CTAs */}
+          <motion.div
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.14, ease: EASE_WEIGHTED }}
+            className="mt-8 flex flex-wrap items-center justify-center gap-3"
+          >
+            <a
+              href="#workbenches"
+              className="focus-ring apple-btn-accent button-md inline-flex items-center gap-2 rounded-full px-5 py-2.5 transition-[background-color,transform] duration-200 active:scale-[0.98]"
+            >
+              <span>{t({ zh: '体验 7 个交互沙盒', en: 'Explore 7 live workbenches' })}</span>
+              <ArrowDownRight size={16} weight="regular" className="shrink-0" />
+            </a>
+
+            <button
+              type="button"
+              onClick={onOpenClassicResume}
+              data-testid="open-classic-resume-hero"
+              className="focus-ring apple-btn-secondary button-md inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 transition-[background-color,transform] duration-200 active:scale-[0.98]"
+            >
+              <FileText size={16} weight="regular" className="shrink-0 text-[var(--text-muted)]" />
+              <span>{t({ zh: '经典简历 / 2 页 PDF', en: 'Classic resume / 2-page PDF' })}</span>
+            </button>
+
+            <a
+              href={CANDIDATE.contact.docs}
+              target="_blank"
+              rel="noreferrer"
+              className="focus-ring apple-btn-secondary button-sm inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 font-mono transition-[background-color,transform] duration-200 active:scale-[0.98]"
+            >
+              <BookOpen size={15} weight="regular" className="shrink-0 text-[var(--accent)]" />
+              <span>docs.kuberguide.org</span>
+              <ArrowUpRight size={14} weight="regular" className="shrink-0 text-[var(--text-muted)]" />
+            </a>
+          </motion.div>
+        </div>
+
+        {/* Modern Apple Bento Overview Grid */}
+        <motion.div
+          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.18, ease: EASE_WEIGHTED }}
+          className="mt-12 space-y-4"
+        >
+          {/* Row 1: 4 Signature Big-Number Bento Tiles */}
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {CANDIDATE.metrics.map((m, idx) => (
+              <div
+                key={m.value}
+                className="surface-card flex flex-col justify-between rounded-[22px] p-5 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5"
+              >
                 <div
-                  key={m.value}
-                  className="surface-raised rounded-lg p-3"
+                  className={`font-mono text-2xl font-extrabold tracking-tight tabular-nums sm:text-3xl ${
+                    idx === 2 ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'
+                  }`}
                 >
-                  <div className="heading-6 font-mono tabular-nums text-[#EDEDED]">
-                    {m.value}
-                  </div>
-                  <div className="title-5 mt-1 text-[#A1A1A6]">{t(m.label)}</div>
-                  <div className="caption-5 mt-1 text-[#85858B]">{t(m.detail)}</div>
+                  {m.value}
                 </div>
-              ))}
-            </div>
-
-            <div className="my-4 h-px bg-white/[0.08]" />
-
-            {/* Quiet Organized Contact Controls */}
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => onCopy(t({ zh: '邮箱', en: 'Email' }), CANDIDATE.contact.email)}
-                className="focus-ring caption-4 group flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#1F1F1F] px-3 py-2 text-left text-[#A1A1A6] transition-[background-color,color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.14] hover:bg-[#272727] hover:text-[#EDEDED] active:scale-[0.98]"
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  <EnvelopeSimple size={16} weight="regular" className="shrink-0 text-[#85858B]" />
-                  <span className="truncate font-mono">{CANDIDATE.contact.email}</span>
-                </span>
-                <Copy size={16} weight="regular" className="shrink-0 text-[#85858B] group-hover:text-[#EDEDED]" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onCopy(t({ zh: '微信号', en: 'WeChat' }), CANDIDATE.contact.wechat)}
-                className="focus-ring caption-4 group flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#1F1F1F] px-3 py-2 text-left text-[#A1A1A6] transition-[background-color,color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.14] hover:bg-[#272727] hover:text-[#EDEDED] active:scale-[0.98]"
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  <ChatCircle size={16} weight="regular" className="shrink-0 text-[#85858B]" />
-                  <span className="truncate font-mono">WeChat: {CANDIDATE.contact.wechat}</span>
-                </span>
-                <Copy size={16} weight="regular" className="shrink-0 text-[#85858B] group-hover:text-[#EDEDED]" />
-              </button>
-
-              <a
-                href={CANDIDATE.contact.github}
-                target="_blank"
-                rel="noreferrer"
-                className="focus-ring caption-4 group flex items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#1F1F1F] px-3 py-2 text-[#A1A1A6] transition-[background-color,color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.14] hover:bg-[#272727] hover:text-[#EDEDED] active:scale-[0.98]"
-              >
-                <span className="flex items-center gap-2">
-                  <GithubLogo size={16} weight="regular" className="shrink-0 text-[#85858B]" />
-                  <span>GitHub</span>
-                </span>
-                <ArrowUpRight size={16} weight="regular" className="shrink-0 text-[#85858B] group-hover:text-[#EDEDED]" />
-              </a>
-
-              <a
-                href={CANDIDATE.contact.product}
-                target="_blank"
-                rel="noreferrer"
-                className="focus-ring caption-4 group flex items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#1F1F1F] px-3 py-2 text-[#A1A1A6] transition-[background-color,color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.14] hover:bg-[#272727] hover:text-[#EDEDED] active:scale-[0.98]"
-              >
-                <span className="flex items-center gap-2">
-                  <GlobeSimple size={16} weight="regular" className="shrink-0 text-[#85858B]" />
-                  <span className="font-mono">mykstyler.com</span>
-                </span>
-                <ArrowUpRight size={16} weight="regular" className="shrink-0 text-[#85858B] group-hover:text-[#EDEDED]" />
-              </a>
-            </div>
-          </motion.aside>
-        </div>
-
-        {/* Interactive Lab Dock: Asymmetric Architectural Grid (2 Flagship + 4 Structured Index) */}
-        <div className="mt-16">
-          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="title-4 text-[#EDEDED]">
-              {t({
-                zh: '可交互架构沙盒 · 点击直达对应运行台',
-                en: 'Interactive engineering workbenches',
-              })}
-            </h2>
-            <span className="caption-5 font-mono tabular-nums text-[#85858B]">
-              {t({
-                zh: '06 个可运行沙盒 · 02 个早期里程碑',
-                en: '06 runnable sandboxes · 02 early milestones',
-              })}
-            </span>
-          </div>
-
-          {/* Row 1: Two Flagship Systems */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {flagshipLabs.map((lab) => (
-              <a
-                key={lab.id}
-                href={`#${lab.id}`}
-                className="focus-ring surface-card group flex flex-col justify-between rounded-2xl p-6 transition-[background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.16] hover:bg-[#1F1F1F] active:scale-[0.99]"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <span className="caption-3 font-mono tabular-nums text-[#5B9BD5]">
-                        {lab.index}
-                      </span>
-                      <span className="caption-5 font-mono tabular-nums text-[#85858B]">
-                        {t(lab.period)}
-                      </span>
-                    </div>
-                    <ArrowDownRight
-                      size={16}
-                      weight="regular"
-                      className="shrink-0 text-[#85858B] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-[#EDEDED]"
-                    />
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap items-baseline gap-2">
-                    <h3 className="heading-6 text-[#EDEDED]">{t(lab.company)}</h3>
-                    <span className="body-5 text-[#A1A1A6]">{t(lab.projectName)}</span>
-                  </div>
-
-                  <p className="body-6 mt-2 text-[#85858B]">{t(lab.dockSubtitle)}</p>
+                <div className="mt-3">
+                  <div className="title-4 text-[var(--text-primary)]">{t(m.label)}</div>
+                  <div className="caption-5 mt-1 text-[var(--text-muted)]">{t(m.detail)}</div>
                 </div>
-
-                <div className="mt-4 flex items-center justify-between gap-2 pt-3">
-                  <span className="caption-5 rounded-md border border-white/[0.08] bg-[#141415] px-2 py-1 font-mono text-[#A1A1A6]">
-                    {t(lab.shortTag)}
-                  </span>
-                  <span className="caption-5 text-[#85858B]">{t(lab.role)}</span>
-                </div>
-              </a>
+              </div>
             ))}
           </div>
 
-          {/* Row 2: Four Production Systems */}
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {indexLabs.map((lab) => (
-              <a
-                key={lab.id}
-                href={`#${lab.id}`}
-                className="focus-ring surface-card group flex flex-col justify-between rounded-2xl p-4 transition-[background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.16] hover:bg-[#1F1F1F] active:scale-[0.99]"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="caption-3 font-mono tabular-nums text-[#5B9BD5]">
-                      {lab.index}
-                    </span>
-                    <ArrowDownRight
-                      size={16}
-                      weight="regular"
-                      className="shrink-0 text-[#85858B] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-[#EDEDED]"
-                    />
+          {/* Row 2: Engagement Boundaries Bento + Quick Contact & Links Bento */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            {/* Engagement Transparency Card */}
+            <div className="surface-card rounded-[22px] p-5 lg:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="title-4 text-[var(--text-primary)]">
+                  {t({ zh: '履历与合作性质清晰区隔', en: 'Clear engagement boundaries' })}
+                </div>
+                <span className="caption-5 font-mono text-[var(--text-muted)]">
+                  {t(CANDIDATE.titles)}
+                </span>
+              </div>
+
+              <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {engagementBadges.map((item) => (
+                  <div
+                    key={item.role.en}
+                    className="surface-well rounded-2xl px-3.5 py-2.5"
+                  >
+                    <div className="caption-3 text-[var(--accent)]">{t(item.role)}</div>
+                    <div className="caption-4 mt-0.5 text-[var(--text-primary)]">{item.items}</div>
                   </div>
+                ))}
+              </div>
+            </div>
 
-                  <h3 className="title-3 mt-3 text-[#EDEDED]">{t(lab.company)}</h3>
-                  <p className="body-6 mt-1 text-[#85858B]">{t(lab.dockSubtitle)}</p>
-                </div>
+            {/* Direct Contact & Public Links Bento */}
+            <div className="surface-card flex flex-col justify-between rounded-[22px] p-5 lg:col-span-5">
+              <div className="title-4 text-[var(--text-primary)]">
+                {t({ zh: '直连方式与公开主页', en: 'Direct contact & public profiles' })}
+              </div>
 
-                <div className="mt-4 flex items-center justify-between gap-2">
-                  <span className="caption-5 truncate font-mono text-[#A1A1A6]">
-                    {t(lab.shortTag)}
+              <div className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => onCopy(t({ zh: '邮箱', en: 'Email' }), CANDIDATE.contact.email)}
+                  className="focus-ring surface-well caption-4 group flex cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[var(--text-secondary)] transition-colors duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] active:scale-[0.98]"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <EnvelopeSimple size={15} weight="regular" className="shrink-0 text-[var(--text-muted)]" />
+                    <span className="truncate font-mono">{CANDIDATE.contact.email}</span>
                   </span>
-                  <span className="caption-5 shrink-0 font-mono tabular-nums text-[#85858B]">
-                    {t(lab.period).split('–')[0].trim()}
+                  <Copy size={14} weight="regular" className="shrink-0 text-[var(--text-muted)] group-hover:text-[var(--text-primary)]" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onCopy(t({ zh: '微信号', en: 'WeChat' }), CANDIDATE.contact.wechat)}
+                  className="focus-ring surface-well caption-4 group flex cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[var(--text-secondary)] transition-colors duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] active:scale-[0.98]"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <ChatCircle size={15} weight="regular" className="shrink-0 text-[var(--text-muted)]" />
+                    <span className="truncate font-mono">WeChat: {CANDIDATE.contact.wechat}</span>
                   </span>
-                </div>
-              </a>
-            ))}
+                  <Copy size={14} weight="regular" className="shrink-0 text-[var(--text-muted)] group-hover:text-[var(--text-primary)]" />
+                </button>
+
+                <a
+                  href={CANDIDATE.contact.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="focus-ring surface-well caption-4 group flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[var(--text-secondary)] transition-colors duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <GithubLogo size={15} weight="regular" className="shrink-0 text-[var(--text-muted)]" />
+                    <span className="truncate font-mono">github.com/wujun4code</span>
+                  </span>
+                  <ArrowUpRight size={14} weight="regular" className="shrink-0 text-[var(--text-muted)]" />
+                </a>
+
+                <a
+                  href={CANDIDATE.contact.product}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="focus-ring surface-well caption-4 group flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[var(--text-secondary)] transition-colors duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <GlobeSimple size={15} weight="regular" className="shrink-0 text-[var(--text-muted)]" />
+                    <span className="truncate font-mono">mykstyler.com</span>
+                  </span>
+                  <ArrowUpRight size={14} weight="regular" className="shrink-0 text-[var(--text-muted)]" />
+                </a>
+              </div>
+            </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

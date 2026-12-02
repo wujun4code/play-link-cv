@@ -44,11 +44,11 @@ interface PipelineNode {
 }
 
 const PIPELINE_NODES: PipelineNode[] = [
-  { id: 'waybill', label: { zh: 'Waybill API', en: 'Waybill API' }, sub: '.NET 8 REST', icon: HardDrives },
-  { id: 'temporal', label: { zh: 'Temporal 编排', en: 'Temporal workflow' }, sub: 'Retry / Poll', icon: FlowArrow },
-  { id: 'gateway', label: { zh: '承运商网关', en: 'Carrier gateway' }, sub: 'DDD Adapter', icon: Cube },
-  { id: 'kafka', label: { zh: 'Kafka 事件总线', en: 'Kafka event bus' }, sub: 'mec.waybill.v1', icon: Lightning },
-  { id: 'webhook', label: { zh: 'Webhook 推送', en: 'Webhook push' }, sub: 'Client Notify', icon: WebhooksLogo },
+  { id: 'waybill', label: { zh: 'Label API', en: 'Label API' }, sub: '.NET 8 · DDD', icon: HardDrives },
+  { id: 'temporal', label: { zh: 'Polling Job', en: 'Polling Job' }, sub: 'Temporal Retry', icon: FlowArrow },
+  { id: 'gateway', label: { zh: 'Label Status Webhook', en: 'Label Status Webhook' }, sub: 'CosmosDB State', icon: WebhooksLogo },
+  { id: 'kafka', label: { zh: 'Status Producer', en: 'Status Producer' }, sub: 'Kafka Outbox', icon: Lightning },
+  { id: 'webhook', label: { zh: 'OTel / GitOps', en: 'OTel / GitOps' }, sub: 'FluxCD · Grafana', icon: Cube },
 ];
 
 interface HistoryEvent {
@@ -84,8 +84,8 @@ export const MaerskDemo: React.FC = () => {
       step: 'WorkflowStarted',
       status: 'ok',
       message: {
-        zh: 'MEC 集群就绪 (AKS · .NET 8 · Temporal Worker Pool x6)',
-        en: 'MEC cluster ready (AKS · .NET 8 · Temporal Worker Pool x6)',
+        zh: 'MEC 集群就绪 (AKS · .NET 8 · Temporal · CosmosDB · FluxCD GitOps · OTel/Grafana)',
+        en: 'MEC cluster ready (AKS · .NET 8 · Temporal · CosmosDB · FluxCD GitOps · OTel/Grafana)',
       },
     },
   ]);
@@ -243,8 +243,8 @@ export const MaerskDemo: React.FC = () => {
         setTeamsAlert({
           level: 'P1',
           text: {
-            zh: `Teams [P1 Critical · On-Call] ${carrier.name} 连续 503，已自动执行补偿回滚运单 ${waybillId} 并写入死信队列 (DLQ)。`,
-            en: `Teams [P1 Critical · On-Call] ${carrier.name} exhausted retries. Compensated ${waybillId} and published to DLQ.`,
+            zh: `Teams Adaptive Card [P1 · @CommitAuthor] ${carrier.name} 连续 503，Temporal 已执行补偿回滚 ${waybillId} 并写入 DLQ。`,
+            en: `Teams Adaptive Card [P1 · @CommitAuthor] ${carrier.name} exhausted retries. Temporal compensated ${waybillId} and routed to DLQ.`,
           },
         });
         setKafkaPayload(
@@ -390,19 +390,19 @@ export const MaerskDemo: React.FC = () => {
                   $ dotnet new mec-carrier --name {scaffoldName || 'NewCarrier'}
                 </div>
                 <div className="pt-1 text-[#4CC38A]">
-                  + src/{scaffoldName || 'NewCarrier'}.WaybillApi (DDD Command + Validation)
+                  + src/{scaffoldName || 'NewCarrier'}.LabelApi (DDD Command + Validation)
                 </div>
                 <div className="text-[#4CC38A]">
-                  + src/{scaffoldName || 'NewCarrier'}.WebhookReceiver (HMAC + Idempotency)
+                  + src/{scaffoldName || 'NewCarrier'}.LabelStatusWebhook (HMAC + CosmosDB State)
                 </div>
                 <div className="text-[#4CC38A]">
-                  + src/{scaffoldName || 'NewCarrier'}.StatusPoller (Temporal Long-Polling)
+                  + src/{scaffoldName || 'NewCarrier'}.PollingJob (Temporal Long-Polling + Retry)
                 </div>
                 <div className="text-[#4CC38A]">
-                  + src/{scaffoldName || 'NewCarrier'}.EventPusher (Kafka Outbox Publisher)
+                  + src/{scaffoldName || 'NewCarrier'}.StatusProducer (Kafka + OTel Metrics)
                 </div>
                 <div className="text-[#EDEDED]">
-                  + .github/workflows/ci-cd-aks.yml (Unified Actions + Teams Alerts)
+                  + .github/workflows/ci-cd-flux.yml (Composite Actions + Teams Adaptive Cards)
                 </div>
               </div>
             </div>

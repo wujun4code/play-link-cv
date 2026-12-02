@@ -39,8 +39,6 @@ export const TaglineReveal: React.FC = () => {
       rafId = 0;
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 900;
-      // Trigger window: begins revealing as section enters lower 88% of viewport,
-      // completes cleanly by the time its top reaches upper 28% of viewport.
       const startY = vh * 0.88;
       const endY = vh * 0.28;
       const raw = (startY - rect.top) / Math.max(1, startY - endY);
@@ -65,7 +63,6 @@ export const TaglineReveal: React.FC = () => {
         } else {
           window.removeEventListener('scroll', scheduleCompute);
           window.removeEventListener('resize', scheduleCompute);
-          // Keep final state if scrolled past, reset cleanly if scrolled far above
           const rect = el.getBoundingClientRect();
           if (rect.top < 0) {
             setRevealedCount(totalTokens);
@@ -78,7 +75,6 @@ export const TaglineReveal: React.FC = () => {
     );
 
     observer.observe(el);
-    // Evaluate once on mount in case section starts in viewport
     computeProgress();
 
     return () => {
@@ -98,17 +94,15 @@ export const TaglineReveal: React.FC = () => {
       data-revealed-count={revealedCount}
       data-total-tokens={totalTokens}
       aria-label={t(TAGLINE_REVEAL.eyebrow)}
-      className="py-20 sm:py-24"
+      className="py-10 sm:py-14"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="h-px bg-white/[0.08]" />
-
-        <div className="py-16 sm:py-24">
-          <p className="caption-4 font-mono text-[#85858B]">
+        <div className="surface-card rounded-[28px] px-6 py-12 text-center sm:px-12 sm:py-16">
+          <p className="caption-4 font-mono text-[var(--accent)]">
             {t(TAGLINE_REVEAL.eyebrow)}
           </p>
 
-          <div className="heading-3 mt-6 max-w-[680px] space-y-3 text-[#EDEDED]">
+          <div className="heading-3 mx-auto mt-5 max-w-3xl space-y-3 text-[var(--text-primary)]">
             {lines.map((line, lineIdx) => (
               <p key={lineIdx} className="m-0">
                 {line.map((token, tokenIdx) => {
@@ -117,7 +111,7 @@ export const TaglineReveal: React.FC = () => {
                   return (
                     <span
                       key={`${lineIdx}-${tokenIdx}`}
-                      style={{ opacity: isRevealed ? 1 : 0.28 }}
+                      style={{ opacity: isRevealed ? 1 : 0.24 }}
                       className="transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                     >
                       {token}
@@ -129,8 +123,6 @@ export const TaglineReveal: React.FC = () => {
             ))}
           </div>
         </div>
-
-        <div className="h-px bg-white/[0.08]" />
       </div>
     </section>
   );

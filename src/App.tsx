@@ -1,16 +1,12 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { LanguageProvider, useI18n } from './i18n/context';
+import { ThemeProvider } from './theme/context';
 import { LABS } from './data/resume';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { WorkbenchStage } from './components/WorkbenchStage';
 import { TaglineReveal } from './components/TaglineReveal';
-import { LabSection } from './components/LabSection';
-import { KStylerDemo } from './components/demos/KStylerDemo';
-import { PandaExpressDemo } from './components/demos/PandaExpressDemo';
-import { ClashForgeDemo } from './components/demos/ClashForgeDemo';
-import { MaerskDemo } from './components/demos/MaerskDemo';
-import { IHerbDemo } from './components/demos/IHerbDemo';
-import { LeanCloudDemo } from './components/demos/LeanCloudDemo';
+import { IndependentWorksSection } from './components/IndependentWorksSection';
 import { EarlyTimelineDemo } from './components/demos/EarlyTimelineDemo';
 import { ClassicResumeModal } from './components/ClassicResumeModal';
 import { Footer } from './components/Footer';
@@ -20,8 +16,21 @@ import { LiveChatWidget } from './components/LiveChatWidget';
 const AppShell: React.FC = () => {
   const { locale } = useI18n();
   const [classicOpen, setClassicOpen] = useState(false);
+  const [activeLabId, setActiveLabId] = useState<string>(LABS[0].id);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      const hash = window.location.hash.replace(/^#/, '');
+      if (LABS.some((l) => l.id === hash)) {
+        setActiveLabId(hash);
+      }
+    };
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
+  }, []);
 
   const handleCopy = async (label: string, value: string) => {
     try {
@@ -42,8 +51,11 @@ const AppShell: React.FC = () => {
   };
 
   return (
-    <div className="app-shell min-h-screen bg-[#141415] text-[#EDEDED]">
-      <Navbar onOpenClassicResume={() => setClassicOpen(true)} />
+    <div className="app-shell min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)] transition-colors duration-200">
+      <Navbar
+        onOpenClassicResume={() => setClassicOpen(true)}
+        onSelectLab={(labId) => setActiveLabId(labId)}
+      />
 
       <main id="main-content" className="no-print">
         <Hero
@@ -51,31 +63,14 @@ const AppShell: React.FC = () => {
           onOpenClassicResume={() => setClassicOpen(true)}
         />
 
+        <WorkbenchStage
+          activeLabId={activeLabId}
+          onSelectLab={(labId) => setActiveLabId(labId)}
+        />
+
         <TaglineReveal />
 
-        <LabSection lab={LABS[0]}>
-          <KStylerDemo />
-        </LabSection>
-
-        <LabSection lab={LABS[1]}>
-          <PandaExpressDemo />
-        </LabSection>
-
-        <LabSection lab={LABS[2]}>
-          <ClashForgeDemo />
-        </LabSection>
-
-        <LabSection lab={LABS[3]}>
-          <MaerskDemo />
-        </LabSection>
-
-        <LabSection lab={LABS[4]}>
-          <IHerbDemo />
-        </LabSection>
-
-        <LabSection lab={LABS[5]}>
-          <LeanCloudDemo />
-        </LabSection>
+        <IndependentWorksSection />
 
         <EarlyTimelineDemo />
       </main>
@@ -94,8 +89,10 @@ const AppShell: React.FC = () => {
 
 export default function App() {
   return (
-    <LanguageProvider>
-      <AppShell />
-    </LanguageProvider>
+    <ThemeProvider>
+      <LanguageProvider>
+        <AppShell />
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }

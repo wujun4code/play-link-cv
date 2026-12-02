@@ -54,7 +54,7 @@ const INITIAL_DEVICES: LanDevice[] = [
   },
   {
     id: 'android',
-    name: 'Android · ClashForge Mobile',
+    name: 'Mobile · Android VpnService / iOS PacketTunnel',
     ip: '192.168.20.142',
     mac: '7C:2A:DB:45:E1:09',
     kind: 'mobile',
@@ -204,12 +204,12 @@ const QUICKSTART_SPECS: Record<
   },
 };
 
-type CliAction = 'netdiag' | 'upgrade' | 'mobile-sync';
+type CliAction = 'netdiag' | 'upgrade' | 'mobile-sync' | 'ios-ci';
 
 const CLI_OUTPUTS: Record<CliAction, string[]> = {
   netdiag: [
     '$ clashforgectl -Router 192.168.20.1 netdiag',
-    '[PASS] Daemon: clashforge v0.1.0-beta.65 (Go 1.23) + mihomo active on :7777',
+    '[PASS] Daemon: clashforge (Go 1.23) + mihomo active on :7777',
     '[PASS] Netfilter: nftables inet clashforge_tproxy hooks healthy (0 dropped)',
     '[PASS] DNS: Fake-IP 198.18.0.0/16 active · Zero DNS leak detected',
     '[PASS] GeoIP2: Country.mmdb verified · CN direct / Global proxy split OK',
@@ -217,16 +217,22 @@ const CLI_OUTPUTS: Record<CliAction, string[]> = {
   ],
   upgrade: [
     '$ clashforgectl -Router 192.168.20.1 upgrade',
-    '[1/4] Fetching release manifest: v0.1.0-beta.65 (linux_arm64.ipk)',
+    '[1/4] Fetching Router Edition release manifest (IPK / APK)',
     '[2/4] Verifying SHA256 checksum locally before SSH upload...',
-    '[3/4] Uploading IPK to OpenWrt /tmp & executing opkg upgrade',
+    '[3/4] Uploading package to OpenWrt /tmp & executing upgrade',
     '[4/4] Service restarted · Web UI ready at http://192.168.20.1:7777',
   ],
   'mobile-sync': [
-    '$ clashforgectl export-mobile --encrypt aes-256-gcm',
+    '$ clashforgectl export-mobile --targets android,ios',
     '[OK] Bundled active egress nodes + GeoIP split rules for ClashForge Mobile',
-    '[OK] Encrypted profile payload generated for Flutter Android VPN Client',
-    '[OK] Android client ready for away from router roaming (TUN mode active)',
+    '[OK] Android VpnService + gomobile (MihomoBridge Go) profile ready',
+    '[OK] iOS PacketTunnel Network Extension (PacketTunnel.appex) profile ready',
+  ],
+  'ios-ci': [
+    '$ gh workflow run ci-matrix.yml (OpenWrt VM + Android E2E + iOS CI)',
+    '[PASS] OpenWrt VM: Router Edition IPK/APK install + DNS leak check',
+    '[PASS] Android E2E: Flutter + VpnService + gomobile tunnel smoke test',
+    '[PASS] iOS CI: MihomoBridge Go xcframework + unsigned PacketTunnel.appex build',
   ],
 };
 
@@ -806,8 +812,9 @@ export const ClashForgeDemo: React.FC = () => {
                   {(
                     [
                       { id: 'netdiag', label: 'clashforgectl netdiag' },
-                      { id: 'upgrade', label: 'clashforgectl upgrade' },
-                      { id: 'mobile-sync', label: 'Sync Android APK profile' },
+                      { id: 'upgrade', label: 'Router IPK/APK upgrade' },
+                      { id: 'mobile-sync', label: 'Android / iOS gomobile' },
+                      { id: 'ios-ci', label: 'VM / Android / iOS CI' },
                     ] as const
                   ).map((cmd) => (
                     <button
@@ -867,9 +874,9 @@ export const ClashForgeDemo: React.FC = () => {
                   </div>
                 </div>
                 <div>
-                  <div className="caption-3 font-mono text-[#EDEDED]">Flutter</div>
+                  <div className="caption-3 font-mono text-[#EDEDED]">Flutter + gomobile</div>
                   <div className="caption-5 mt-0.5 text-[#85858B]">
-                    {t({ zh: '独立 Android 客户端', en: 'Android VPN client' })}
+                    {t({ zh: 'Android VpnService & iOS PacketTunnel', en: 'Android VpnService & iOS PacketTunnel' })}
                   </div>
                 </div>
               </div>
