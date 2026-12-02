@@ -164,7 +164,7 @@ function isSpecificResumeTopic(text) {
     /panda|熊猫|ble|蓝牙|探针|测温|pwa|temp|indexeddb|workbox|okta|thermapen|thermopro/i,
     /linkcv|link-cv|pgvector|快照|snapshot|pii|脱敏|短链|electron|chrome extension/i,
     /clashforge|openwrt|mihomo|tproxy|路由|vpn|packettunnel|vpnservice|gomobile|flutter/i,
-    /openx|aiechohub|table tennis|乒乓|scrapy|游助助|youzhuzhu|kuberguide/i,
+    /openx|aiechohub|table tennis|乒乓|scrapy|游助助|youzhuzhu|kuberguide|技术文档|文档站/i,
     /maersk|马士基|mec|carrier|承运商|temporal|kafka|ddd|waybill|物流|cosmosdb|fluxcd|opentelemetry|grafana/i,
     /iherb|graphql|apollo|dgraph|elastic|\bes\b|mongo|oplog|rabbitmq|ugc|评论|风控|目录|搜索|本地化|cms|translation/i,
     /leancloud|unity|sdk|il2cpp|aot|websocket|devrel|synchronizationcontext/i,
@@ -265,7 +265,7 @@ function matchSpecificFallbackReply(text, lang, { isInitialReply }) {
   if (/clashforge|openwrt|mihomo|tproxy|vpn|路由|packettunnel|vpnservice|gomobile|flutter/i.test(text)) {
     return isEn
       ? "ClashForge (independent open-source project, not full-time Flutter employment; docs at wujun4code.github.io/clashforge) combines a Go 1.23 OpenWrt mihomo control plane, 3-path QuickStart, IPK/APK upgrades & DNS leak diagnostics with a Flutter client bridging Android VpnService and iOS PacketTunnel Network Extension via gomobile, verified across OpenWrt VM, Android E2E & iOS CI."
-      : "ClashForge 是吴骏的独立开源项目（非全职 Flutter 雇佣，文档站 wujun4code.github.io/clashforge），包含 Go 1.23 OpenWrt mihomo 控制面、三路径 QuickStart、IPK/APK 升级与 DNS 泄漏检测，并通过 Flutter + gomobile 桥接 Android VpnService 与 iOS PacketTunnel Network Extension，配套 OpenWrt VM / Android E2E / iOS CI 验证。";
+      : "ClashForge 是吴骏的独立项目（开源，非全职 Flutter 雇佣，文档站 wujun4code.github.io/clashforge），包含 Go 1.23 OpenWrt mihomo 控制面、三路径 QuickStart、IPK/APK 升级与 DNS 泄漏检测，并通过 Flutter + gomobile 桥接 Android VpnService 与 iOS PacketTunnel Network Extension，配套 OpenWrt VM / Android E2E / iOS CI 验证。";
   }
   if (/openx|aiechohub|table tennis|乒乓|scrapy|游助助|youzhuzhu/i.test(text)) {
     return isEn
@@ -302,7 +302,7 @@ function matchSpecificFallbackReply(text, lang, { isInitialReply }) {
       ? "Jun Wu holds a B.Eng. in Software Engineering from Liaoning University of Science and Technology (2008–2012)."
       : "吴骏毕业于辽宁科技大学软件工程专业（本科，2008–2012）。";
   }
-  if (/联系|邮箱|微信|email|wechat|github|contact|kuberguide|docs/i.test(text)) {
+  if (/联系|邮箱|微信|email|wechat|github|contact|kuberguide|docs|技术文档|文档站/i.test(text)) {
     return isEn
       ? "You can reach Jun directly here in this chat, or via email (wujun4code@gmail.com), WeChat (wing_wj), GitHub (github.com/wujun4code), technical docs (docs.kuberguide.org), and mykstyler.com."
       : "除了直接在本群留言，也可以通过邮箱 wujun4code@gmail.com、微信 wing_wj、GitHub（github.com/wujun4code）、技术文档站（docs.kuberguide.org）或 mykstyler.com 联系吴骏。";
