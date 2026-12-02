@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import {
+  ArrowsClockwise,
+  CheckCircle,
+  ClockCounterClockwise,
   Cloud,
-  CloudOff,
-  FileEdit,
-  History,
-  RefreshCw,
+  CloudSlash,
+  NotePencil,
   Terminal,
-  CheckCircle2,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { EARLY_CAREER } from '../../data/resume';
 import { useI18n } from '../../i18n/context';
 
@@ -38,11 +38,10 @@ export const EarlyTimelineDemo: React.FC = () => {
   const { t } = useI18n();
   const [psLines, setPsLines] = useState<string[]>([
     'Windows PowerShell (Cloudbox Hybrid VDI Automation Shell)',
-    'Click any cmdlet above to execute against the simulated hybrid cluster...',
+    'Select any cmdlet above to execute against the simulated hybrid cluster.',
   ]);
   const [lastCmd, setLastCmd] = useState<PsCommand | null>(null);
 
-  // Evernote Windows Phone Metro Live Tiles state
   const [wpCloudSync, setWpCloudSync] = useState<boolean>(true);
   const [noteTitle, setNoteTitle] = useState<string>('WP8 Offline Sync Architecture');
   const [noteBody, setNoteBody] = useState<string>(
@@ -76,19 +75,19 @@ export const EarlyTimelineDemo: React.FC = () => {
   const symbio = EARLY_CAREER[1];
 
   return (
-    <section id="early-timeline" className="scroll-mt-20 border-b border-white/[0.06] py-14 sm:py-20">
+    <section id="early-timeline" className="scroll-mt-24 py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-500/30 bg-slate-500/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-300">
-            <History className="h-3.5 w-3.5 text-sky-400" />
-            2011 – 2014
+        <div className="max-w-[680px]">
+          <div className="caption-4 inline-flex items-center gap-2 font-mono tabular-nums text-[#85858B]">
+            <ClockCounterClockwise size={16} weight="regular" className="text-[#5B9BD5]" />
+            <span>2011 – 2014</span>
           </div>
-          <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            {t({ zh: '早期工程里程碑 · 混合云 VDI 与 Windows Phone 时代', en: 'Early Engineering Milestones (2011–2014)' })}
+          <h2 className="heading-4 mt-3 text-[#EDEDED]">
+            {t({ zh: '早期工程里程碑 · 混合云 VDI 与 Windows Phone 时代', en: 'Early engineering milestones (2011–2014)' })}
           </h2>
-          <p className="mt-2 text-sm text-slate-400">
+          <p className="body-3 mt-3 text-[#A1A1A6]">
             {t({
-              zh: '从移动端离线同步到混合云运维自动化，夯实 C# / Windows / 云平台底层功底。',
+              zh: '从移动端离线同步到混合云运维自动化，夯实 C#、Windows 与云平台底层功底。',
               en: 'Foundational years mastering C#, offline mobile sync, and hybrid cloud automation.',
             })}
           </p>
@@ -96,20 +95,22 @@ export const EarlyTimelineDemo: React.FC = () => {
 
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Wicresoft Cloudbox PowerShell Terminal */}
-          <div className="studio-card flex flex-col justify-between rounded-2xl p-5">
+          <div className="surface-card flex flex-col justify-between rounded-3xl p-6">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="font-mono text-xs text-sky-400">{wicresoft.period}</span>
-                  <h3 className="mt-0.5 font-display text-lg font-bold text-white">
+                  <span className="caption-5 font-mono tabular-nums text-[#5B9BD5]">
+                    {wicresoft.period}
+                  </span>
+                  <h3 className="heading-6 mt-1 text-[#EDEDED]">
                     {t(wicresoft.company)} · {t(wicresoft.project)}
                   </h3>
                 </div>
-                <span className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-slate-300">
+                <span className="caption-5 rounded-md border border-white/[0.08] bg-[#1F1F1F] px-2 py-1 font-mono text-[#A1A1A6]">
                   PowerShell · Azure
                 </span>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-slate-300">{t(wicresoft.summary)}</p>
+              <p className="body-6 mt-3 text-[#A1A1A6]">{t(wicresoft.summary)}</p>
 
               {/* Interactive Cmdlet Buttons */}
               <div className="mt-4 flex flex-wrap gap-2">
@@ -119,14 +120,14 @@ export const EarlyTimelineDemo: React.FC = () => {
                       key={cmd}
                       type="button"
                       onClick={() => runPsCmd(cmd)}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono text-[11px] font-semibold transition cursor-pointer ${
+                      className={`focus-ring caption-4 inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 font-mono transition-[background-color,border-color,color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${
                         lastCmd === cmd
-                          ? 'border-sky-400/60 bg-sky-500/20 text-sky-100'
-                          : 'border-white/[0.1] bg-[#070B14] text-slate-300 hover:border-sky-400/40 hover:text-white'
+                          ? 'border-[#5B9BD5]/50 bg-[#272727] text-[#EDEDED]'
+                          : 'border-white/[0.08] bg-[#1F1F1F] text-[#A1A1A6] hover:border-white/[0.16] hover:text-[#EDEDED]'
                       }`}
                     >
-                      <Terminal className="h-3 w-3 text-sky-400" />
-                      {cmd}
+                      <Terminal size={16} weight="regular" className="text-[#85858B]" />
+                      <span>{cmd}</span>
                     </button>
                   ),
                 )}
@@ -134,21 +135,22 @@ export const EarlyTimelineDemo: React.FC = () => {
             </div>
 
             {/* PowerShell Output Box */}
-            <div className="mt-4 rounded-xl border border-sky-500/25 bg-[#051024] p-3.5 font-mono text-[11px] leading-relaxed text-sky-100">
-              <div className="mb-2 flex items-center justify-between border-b border-sky-400/15 pb-1.5 text-[10px] text-sky-300/75">
+            <div className="surface-well caption-5 mt-6 rounded-xl p-4 font-mono text-[#EDEDED]">
+              <div className="flex items-center justify-between pb-2 text-[#85858B]">
                 <span>Administrator: Windows PowerShell · Cloudbox VDI</span>
-                <span>PS v4.0</span>
+                <span className="tabular-nums">PS v4.0</span>
               </div>
+              <div className="mb-3 h-px bg-white/[0.08]" />
               <div className="space-y-1">
                 {psLines.map((line, i) => (
                   <div
                     key={i}
                     className={
                       line.startsWith('[OK]')
-                        ? 'text-emerald-300'
+                        ? 'text-[#4CC38A]'
                         : line.startsWith('PS ')
-                          ? 'text-amber-200'
-                          : 'text-sky-100/90'
+                          ? 'text-[#D9A043]'
+                          : 'text-[#A1A1A6]'
                     }
                   >
                     {line}
@@ -159,32 +161,34 @@ export const EarlyTimelineDemo: React.FC = () => {
           </div>
 
           {/* Symbio Evernote Windows Phone Metro Live Tiles */}
-          <div className="studio-card flex flex-col justify-between rounded-2xl p-5">
+          <div className="surface-card flex flex-col justify-between rounded-3xl p-6">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="font-mono text-xs text-emerald-400">{symbio.period}</span>
-                  <h3 className="mt-0.5 font-display text-lg font-bold text-white">
+                  <span className="caption-5 font-mono tabular-nums text-[#5B9BD5]">
+                    {symbio.period}
+                  </span>
+                  <h3 className="heading-6 mt-1 text-[#EDEDED]">
                     {t(symbio.company)} · {t(symbio.project)}
                   </h3>
                 </div>
-                <span className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-slate-300">
+                <span className="caption-5 rounded-md border border-white/[0.08] bg-[#1F1F1F] px-2 py-1 font-mono text-[#A1A1A6]">
                   Windows Phone · Metro UI
                 </span>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-slate-300">{t(symbio.summary)}</p>
+              <p className="body-6 mt-3 text-[#A1A1A6]">{t(symbio.summary)}</p>
             </div>
 
-            {/* Nostalgic Metro Live Tiles Grid */}
-            <div className="mt-4 grid grid-cols-12 gap-2.5 rounded-xl border border-white/[0.08] bg-[#060911] p-3">
+            {/* Authentic Metro Live Tiles Moment (Nested inside flat dark well) */}
+            <div className="surface-well mt-6 grid grid-cols-12 gap-3 rounded-xl p-3">
               {/* Wide Evernote Green Live Tile */}
-              <div className="col-span-12 rounded-sm bg-[#2DBE60] p-3 text-white shadow-inner sm:col-span-7">
-                <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-emerald-50/90">
-                  <span className="flex items-center gap-1">
-                    <FileEdit className="h-3.5 w-3.5" />
-                    Evernote · Live Tile
+              <div className="col-span-12 rounded-md bg-[#2A8A4E] p-3 text-white sm:col-span-7">
+                <div className="caption-4 flex items-center justify-between text-white/90">
+                  <span className="flex items-center gap-1.5">
+                    <NotePencil size={16} weight="regular" />
+                    <span>Evernote · Live Tile</span>
                   </span>
-                  <span>{syncedCount} notes</span>
+                  <span className="font-mono tabular-nums">{syncedCount} notes</span>
                 </div>
                 <input
                   type="text"
@@ -194,55 +198,57 @@ export const EarlyTimelineDemo: React.FC = () => {
                     if (!wpCloudSync) setDirtyPendingSync(true);
                   }}
                   aria-label="Evernote note title"
-                  className="mt-2 w-full bg-black/15 px-2 py-1 text-xs font-bold text-white outline-none placeholder-white/60"
+                  className="focus-ring title-5 mt-2 w-full rounded bg-black/20 px-2 py-1 text-white placeholder-white/70"
                 />
                 <textarea
                   rows={2}
                   value={noteBody}
                   onChange={(e) => handleEditNote(e.target.value)}
                   aria-label="Evernote offline note body"
-                  className="mt-1.5 w-full resize-none bg-black/15 px-2 py-1 text-[11px] text-emerald-50 outline-none"
+                  className="focus-ring caption-5 mt-2 w-full resize-none rounded bg-black/20 px-2 py-1 text-white/95"
                 />
               </div>
 
               {/* Right Column Metro Tiles */}
-              <div className="col-span-12 flex flex-col justify-between gap-2.5 sm:col-span-5">
+              <div className="col-span-12 flex flex-col justify-between gap-3 sm:col-span-5">
                 <button
                   type="button"
                   onClick={handleToggleSync}
-                  className={`flex flex-1 flex-col justify-between rounded-sm p-3 text-left text-white transition cursor-pointer ${
-                    wpCloudSync ? 'bg-[#0078D7] hover:bg-[#1084E3]' : 'bg-[#D83B01] hover:bg-[#EA4A11]'
+                  className={`focus-ring flex flex-1 cursor-pointer flex-col justify-between rounded-md p-3 text-left text-white transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${
+                    wpCloudSync ? 'bg-[#1D6DA8] hover:bg-[#2479B8]' : 'bg-[#B44A22] hover:bg-[#C6552A]'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    {wpCloudSync ? <Cloud className="h-5 w-5" /> : <CloudOff className="h-5 w-5" />}
-                    <RefreshCw className={`h-3.5 w-3.5 ${dirtyPendingSync ? 'animate-spin' : ''}`} />
+                    {wpCloudSync ? <Cloud size={18} weight="regular" /> : <CloudSlash size={18} weight="regular" />}
+                    <ArrowsClockwise size={16} weight="regular" className={dirtyPendingSync ? 'animate-spin' : ''} />
                   </div>
                   <div className="mt-2">
-                    <div className="text-xs font-bold">
+                    <div className="caption-3">
                       {wpCloudSync
-                        ? t({ zh: '云同步: 开启', en: 'Cloud Sync: ON' })
-                        : t({ zh: '离线编辑模式', en: 'Offline Edit Mode' })}
+                        ? t({ zh: '云同步：开启', en: 'Cloud sync: On' })
+                        : t({ zh: '离线编辑模式', en: 'Offline edit mode' })}
                     </div>
-                    <div className="mt-0.5 text-[10px] text-white/85">
+                    <div className="caption-5 mt-1 text-white/85">
                       {dirtyPendingSync
-                        ? t({ zh: '有未同步修改 · 点击立即同步', en: 'Dirty draft · click to sync' })
-                        : t({ zh: '点击切换离线/同步测试', en: 'Click to toggle offline sync' })}
+                        ? t({ zh: '有未同步修改 · 点击同步', en: 'Pending changes · click to sync' })
+                        : t({ zh: '点击切换离线与同步', en: 'Toggle offline sync' })}
                     </div>
                   </div>
                 </button>
 
-                <div className="flex items-center justify-between rounded-sm bg-[#68217A] px-3 py-2 text-[11px] text-white">
-                  <span className="font-semibold">iOS → WP8 Port</span>
-                  <span className="flex items-center gap-1 font-mono text-[10px] text-purple-100">
-                    <CheckCircle2 className="h-3 w-3" />
-                    XAML / C#
+                <div className="caption-5 flex items-center justify-between rounded-md border border-white/[0.10] bg-[#1F1F1F] px-3 py-2 text-[#EDEDED]">
+                  <span className="font-medium">iOS → WP8 Port</span>
+                  <span className="flex items-center gap-1 font-mono text-[#A1A1A6]">
+                    <CheckCircle size={14} weight="regular" className="text-[#4CC38A]" />
+                    <span>XAML / C#</span>
                   </span>
                 </div>
               </div>
             </div>
           </div>
         </div>
+
+        <div className="mt-16 h-px bg-white/[0.08] sm:mt-20" />
       </div>
     </section>
   );

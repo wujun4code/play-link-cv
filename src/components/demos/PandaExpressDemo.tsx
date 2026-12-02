@@ -1,19 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  AlertOctagon,
+  ArrowsClockwise,
   Bluetooth,
-  BluetoothOff,
-  CheckCircle2,
+  BluetoothSlash,
+  CheckCircle,
   Cloud,
-  CloudOff,
+  CloudSlash,
   Database,
-  Download,
-  RefreshCw,
-  ShieldAlert,
+  DownloadSimple,
+  ShieldWarning,
   Thermometer,
-  Wifi,
-  WifiOff,
-} from 'lucide-react';
+  WarningOctagon,
+  WifiHigh,
+  WifiSlash,
+} from '@phosphor-icons/react';
 import { useI18n } from '../../i18n/context';
 import type { Localized } from '../../i18n/types';
 
@@ -133,7 +133,7 @@ const INITIAL_READINGS: TempReading[] = [
     syncState: 'synced',
     correctiveAction: {
       zh: '已移入备用冰浴槽降温并标记批次复检，15 分钟内复测达标 (38.2°F)',
-      en: 'Moved to ice bath & flagged batch for re-check; re-sampled at 38.2°F within 15 min',
+      en: 'Moved to ice bath and flagged batch for re check; re sampled at 38.2°F within 15 min',
     },
   },
   {
@@ -152,7 +152,7 @@ const INITIAL_READINGS: TempReading[] = [
     syncState: 'synced',
     correctiveAction: {
       zh: '已回锅复热至 174°F 以上并更新保温台设定，Okta 审计记录已签核',
-      en: 'Reheated in wok above 174°F & recalibrated steam table; signed off in Okta audit trail',
+      en: 'Reheated in wok above 174°F and recalibrated steam table; signed off in Okta audit trail',
     },
   },
 ];
@@ -231,18 +231,15 @@ export const PandaExpressDemo: React.FC = () => {
   const [selectedItemId, setSelectedItemId] = useState<string>(MENU_ITEMS[0].id);
   const [injectAnomaly, setInjectAnomaly] = useState(false);
 
-  // Chaos switches
   const [isOffline, setIsOffline] = useState(false);
   const [bleState, setBleState] = useState<'connected' | 'disconnected' | 'reconnecting'>('connected');
   const [bleIsolationNotice, setBleIsolationNotice] = useState<string | null>(null);
 
-  // Live sampling state
   const [isSampling, setIsSampling] = useState(false);
   const [curvePoints, setCurvePoints] = useState<number[]>([72, 118, 152, 169, 175.8, 176.4]);
   const [liveTemp, setLiveTemp] = useState<number>(176.4);
   const [syncBanner, setSyncBanner] = useState<string | null>(null);
 
-  // HQ & Drafts
   const [syncedReadings, setSyncedReadings] = useState<TempReading[]>(INITIAL_READINGS);
   const [offlineDrafts, setOfflineDrafts] = useState<TempReading[]>([]);
   const [storeFilter, setStoreFilter] = useState<string>('all');
@@ -251,7 +248,6 @@ export const PandaExpressDemo: React.FC = () => {
   const samplingTimerRef = useRef<number | null>(null);
   const bleDisconnectedRef = useRef(false);
 
-  // Hydrate any persisted IndexedDB drafts on mount
   useEffect(() => {
     let active = true;
     idbGetAllDrafts().then((drafts) => {
@@ -286,7 +282,6 @@ export const PandaExpressDemo: React.FC = () => {
 
     samplingTimerRef.current = window.setInterval(async () => {
       step += 1;
-      // Check if user triggered BLE disconnect mid-sample!
       if (bleDisconnectedRef.current) {
         if (samplingTimerRef.current) window.clearInterval(samplingTimerRef.current);
         setIsSampling(false);
@@ -330,8 +325,8 @@ export const PandaExpressDemo: React.FC = () => {
           correctiveAction: isSafe
             ? undefined
             : {
-                zh: '系统已自动触发食安预警，等待值班经理执行复热/降温并签核',
-                en: 'Auto-flagged for food safety alert; awaiting shift manager corrective sign-off',
+                zh: '系统已自动触发食安预警，等待值班经理执行复热或降温并签核',
+                en: 'Flagged for food safety review; awaiting shift manager corrective sign off',
               },
         };
 
@@ -358,12 +353,12 @@ export const PandaExpressDemo: React.FC = () => {
     setBleIsolationNotice(
       interruptedDuringRead
         ? t({
-            zh: '采样中断隔离已触发：检测到 BLE GATT 断连，已丢弃未稳定脏读数（不写入数据库），正在自动重连...',
-            en: 'Sampling isolation triggered: BLE GATT dropped mid-read, discarded corrupted sample & auto-reconnecting...',
+            zh: '采样中断隔离已触发：检测到 BLE GATT 断连，已丢弃未稳定脏读数（不写入数据库），正在自动重连…',
+            en: 'Sampling isolation triggered: BLE GATT dropped mid read, discarded partial sample and reconnecting…',
           })
         : t({
-            zh: 'BLE 探针连接已断开：采样锁已激活（防止误写），正在执行指数退避重连...',
-            en: 'BLE probe dropped: sampling mutex engaged to prevent dirty writes, running auto-reconnect...',
+            zh: 'BLE 探针连接已断开：采样锁已激活（防止误写），正在执行指数退避重连…',
+            en: 'BLE probe dropped: sampling mutex active to prevent dirty writes, running reconnect…',
           }),
     );
 
@@ -376,7 +371,7 @@ export const PandaExpressDemo: React.FC = () => {
       bleDisconnectedRef.current = false;
       setBleIsolationNotice(
         t({
-          zh: `${selectedProbe.name} 自动重连成功（GATT 通道恢复），可安全发起下一次独立采样。`,
+          zh: `${selectedProbe.name} 自动重连完成（GATT 通道恢复），可安全发起下一次独立采样。`,
           en: `${selectedProbe.name} reconnected cleanly (GATT restored). Ready for isolated sampling.`,
         }),
       );
@@ -402,8 +397,8 @@ export const PandaExpressDemo: React.FC = () => {
         if (firstAlert) setSelectedAnomalyId(firstAlert.id);
         setSyncBanner(
           t({
-            zh: `Workbox 后台同步队列已完成：${count} 条 IndexedDB 离线草稿已安全入库总部大盘！`,
-            en: `Workbox sync queue flushed: ${count} IndexedDB offline draft(s) committed to HQ Dashboard!`,
+            zh: `Workbox 后台同步队列已完成：${count} 条 IndexedDB 离线草稿已入库总部大盘。`,
+            en: `Workbox sync queue flushed: ${count} IndexedDB offline draft(s) committed to HQ dashboard.`,
           }),
         );
         window.setTimeout(() => setSyncBanner(null), 4500);
@@ -458,7 +453,6 @@ export const PandaExpressDemo: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
-  // Build SVG polyline path for live temp curve
   const minChart = Math.min(...curvePoints, 30);
   const maxChart = Math.max(...curvePoints, 190);
   const chartCoords = curvePoints
@@ -470,12 +464,12 @@ export const PandaExpressDemo: React.FC = () => {
     .join(' ');
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Chaos Engineering Control Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#070B14] p-3">
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-200">
-          <ShieldAlert className="h-4 w-4 text-emerald-400" />
-          {t({ zh: '混沌工程开关 (Chaos Switches)', en: 'Chaos Engineering Switches' })}
+      <div className="surface-raised flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3">
+        <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
+          <ShieldWarning size={16} weight="regular" className="text-[#85858B]" />
+          <span>{t({ zh: '混沌工程故障开关', en: 'Fault injection switches' })}</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -483,33 +477,34 @@ export const PandaExpressDemo: React.FC = () => {
             type="button"
             onClick={handleSimulateBleDisconnect}
             disabled={bleState !== 'connected'}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/20 disabled:opacity-50 cursor-pointer"
+            className="focus-ring button-xsm inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#D9A043]/40 bg-[#181818] px-3 py-2 text-[#D9A043] transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#272727] active:scale-[0.98] disabled:opacity-50"
           >
-            <BluetoothOff className="h-3.5 w-3.5" />
-            {t({ zh: '模拟 BLE 探针断连', en: 'Simulate BLE Disconnect' })}
+            <BluetoothSlash size={16} weight="regular" />
+            <span>{t({ zh: '模拟 BLE 探针断连', en: 'Simulate BLE disconnect' })}</span>
           </button>
 
           <button
             type="button"
             onClick={handleToggleOffline}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+            className={`focus-ring button-xsm inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 transition-[background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${
               isOffline
-                ? 'border-rose-400/50 bg-rose-500/20 text-rose-100'
-                : 'border-emerald-400/35 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20'
+                ? 'border-[#E5484D]/50 bg-[#272727] text-[#E5484D]'
+                : 'border-white/[0.10] bg-[#181818] text-[#EDEDED] hover:bg-[#272727]'
             }`}
           >
-            {isOffline ? <WifiOff className="h-3.5 w-3.5" /> : <Wifi className="h-3.5 w-3.5" />}
-            {isOffline
-              ? t({ zh: '门店离线中 · 点击恢复网络同步', en: 'Store Offline · Click to Reconnect & Sync' })
-              : t({ zh: '模拟门店断网 (IndexedDB)', en: 'Simulate Store Offline' })}
+            {isOffline ? <WifiSlash size={16} weight="regular" /> : <WifiHigh size={16} weight="regular" className="text-[#4CC38A]" />}
+            <span>
+              {isOffline
+                ? t({ zh: '门店离线中 · 点击恢复同步', en: 'Store offline · reconnect & sync' })
+                : t({ zh: '模拟门店断网 (IndexedDB)', en: 'Simulate store offline' })}
+            </span>
           </button>
         </div>
       </div>
 
-      {/* Sync confirmation banner */}
       {syncBanner && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-2.5 text-xs font-medium text-emerald-100">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+        <div className="caption-4 flex items-center gap-2 rounded-xl border border-[#4CC38A]/35 bg-[#1F1F1F] px-4 py-3 text-[#4CC38A]">
+          <CheckCircle size={16} weight="regular" className="shrink-0" />
           <span>{syncBanner}</span>
         </div>
       )}
@@ -517,49 +512,53 @@ export const PandaExpressDemo: React.FC = () => {
       {/* Split Layout: Store PWA (Left) + HQ Ops Dashboard (Right) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* LEFT: Store PWA */}
-        <div className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#090F1D] p-4 lg:col-span-5">
-          <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+        <div className="surface-raised space-y-4 rounded-2xl p-4 lg:col-span-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
             <div>
-              <div className="flex items-center gap-2 text-xs font-bold text-white">
-                <Thermometer className="h-4 w-4 text-emerald-400" />
-                {t({ zh: '门店 PWA · Store #1042', en: 'Store PWA · Store #1042' })}
+              <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
+                <Thermometer size={16} weight="regular" className="text-[#85858B]" />
+                <span>Store PWA · Store #1042</span>
               </div>
-              <div className="mt-0.5 font-mono text-[10px] text-slate-400">
-                React PWA · BLE GATT · IndexedDB + Workbox
+              <div className="caption-5 mt-0.5 font-mono text-[#85858B]">
+                React PWA · BLE GATT · IndexedDB
               </div>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                className={`caption-5 inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-[#141415] px-2 py-0.5 font-mono ${
                   bleState === 'connected'
-                    ? 'bg-sky-500/15 text-sky-300'
+                    ? 'text-[#5B9BD5]'
                     : bleState === 'reconnecting'
-                      ? 'bg-amber-500/20 text-amber-200'
-                      : 'bg-rose-500/20 text-rose-200'
+                      ? 'text-[#D9A043]'
+                      : 'text-[#E5484D]'
                 }`}
               >
-                <Bluetooth className="h-3 w-3" />
-                {bleState === 'connected'
-                  ? 'BLE OK'
-                  : bleState === 'reconnecting'
-                    ? 'RECONNECTING...'
-                    : 'BLE LOST'}
+                <Bluetooth size={14} weight="regular" />
+                <span>
+                  {bleState === 'connected'
+                    ? 'BLE ok'
+                    : bleState === 'reconnecting'
+                      ? 'Reconnecting'
+                      : 'BLE lost'}
+                </span>
               </span>
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
-                  isOffline ? 'bg-amber-500/20 text-amber-200' : 'bg-emerald-500/15 text-emerald-300'
+                className={`caption-5 inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-[#141415] px-2 py-0.5 font-mono ${
+                  isOffline ? 'text-[#D9A043]' : 'text-[#4CC38A]'
                 }`}
               >
-                {isOffline ? <CloudOff className="h-3 w-3" /> : <Cloud className="h-3 w-3" />}
-                {isOffline ? 'OFFLINE' : 'ONLINE'}
+                {isOffline ? <CloudSlash size={14} weight="regular" /> : <Cloud size={14} weight="regular" />}
+                <span>{isOffline ? 'Offline' : 'Online'}</span>
               </span>
             </div>
           </div>
 
+          <div className="h-px bg-white/[0.08]" />
+
           {/* Probe Selector */}
           <div>
-            <div className="mb-1.5 text-[11px] font-semibold text-slate-400">
-              {t({ zh: '选择蓝牙测温探针', en: 'Select BLE Temp Probe' })}
+            <div className="caption-4 mb-2 text-[#A1A1A6]">
+              {t({ zh: '选择蓝牙测温探针', en: 'Select BLE temperature probe' })}
             </div>
             <div className="grid grid-cols-2 gap-2">
               {PROBES.map((probe) => (
@@ -567,14 +566,14 @@ export const PandaExpressDemo: React.FC = () => {
                   key={probe.id}
                   type="button"
                   onClick={() => setSelectedProbeId(probe.id)}
-                  className={`rounded-xl border p-2.5 text-left transition cursor-pointer ${
+                  className={`focus-ring cursor-pointer rounded-lg border p-3 text-left transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     selectedProbeId === probe.id
-                      ? 'border-emerald-400/50 bg-emerald-500/10 text-white'
-                      : 'border-white/[0.08] bg-white/[0.02] text-slate-300 hover:border-white/20'
+                      ? 'border-[#5B9BD5]/60 bg-[#272727] text-[#EDEDED]'
+                      : 'border-white/[0.08] bg-[#181818] text-[#A1A1A6] hover:border-white/[0.14]'
                   }`}
                 >
-                  <div className="text-xs font-semibold">{probe.name}</div>
-                  <div className="mt-0.5 font-mono text-[10px] text-slate-400">{probe.serial}</div>
+                  <div className="caption-3 text-[#EDEDED]">{probe.name}</div>
+                  <div className="caption-5 mt-1 font-mono text-[#85858B]">{probe.serial}</div>
                 </button>
               ))}
             </div>
@@ -582,32 +581,32 @@ export const PandaExpressDemo: React.FC = () => {
 
           {/* Menu Item Selector */}
           <div>
-            <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold text-slate-400">
-              <span>{t({ zh: '选择测温菜品', en: 'Select Menu Item' })}</span>
-              <label className="inline-flex items-center gap-1.5 text-[11px] font-normal text-amber-300 cursor-pointer">
+            <div className="caption-4 mb-2 flex items-center justify-between gap-2 text-[#A1A1A6]">
+              <span>{t({ zh: '选择测温菜品', en: 'Select menu item' })}</span>
+              <label className="caption-5 inline-flex cursor-pointer items-center gap-1.5 text-[#D9A043]">
                 <input
                   type="checkbox"
                   checked={injectAnomaly}
                   onChange={(e) => setInjectAnomaly(e.target.checked)}
-                  className="accent-amber-400"
+                  className="accent-[#D9A043]"
                 />
-                {t({ zh: '模拟超标温度', en: 'Inject Out-of-Range Temp' })}
+                <span>{t({ zh: '模拟超标温度', en: 'Inject out of range temp' })}</span>
               </label>
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               {MENU_ITEMS.map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setSelectedItemId(item.id)}
-                  className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-xs transition cursor-pointer ${
+                  className={`focus-ring caption-4 flex w-full cursor-pointer items-center justify-between rounded-lg border px-3 py-2 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     selectedItemId === item.id
-                      ? 'border-emerald-400/50 bg-emerald-500/10 text-white'
-                      : 'border-white/[0.06] bg-white/[0.02] text-slate-300 hover:border-white/15'
+                      ? 'border-[#5B9BD5]/60 bg-[#272727] text-[#EDEDED]'
+                      : 'border-white/[0.08] bg-[#181818] text-[#A1A1A6] hover:border-white/[0.14]'
                   }`}
                 >
-                  <span className="font-medium">{t(item.name)}</span>
-                  <span className="font-mono text-[11px] text-emerald-300">
+                  <span>{t(item.name)}</span>
+                  <span className="font-mono tabular-nums text-[#4CC38A]">
                     {item.ruleType === 'min' ? `≥ ${item.thresholdF}°F` : `≤ ${item.thresholdF}°F`}
                   </span>
                 </button>
@@ -616,29 +615,24 @@ export const PandaExpressDemo: React.FC = () => {
           </div>
 
           {/* Live Stabilization Curve & Sample Button */}
-          <div className="rounded-xl border border-white/[0.08] bg-[#070B14] p-3.5">
+          <div className="surface-well rounded-xl p-4">
             <div className="flex items-baseline justify-between">
-              <span className="font-mono text-[11px] text-slate-400">
-                {t({ zh: '实时稳定曲线', en: 'LIVE STABILIZATION CURVE' })}
+              <span className="caption-5 font-mono text-[#85858B]">
+                {t({ zh: '实时稳定曲线', en: 'Live stabilization curve' })}
               </span>
-              <span className="font-display text-2xl font-bold text-white">
+              <span className="heading-5 font-mono tabular-nums text-[#EDEDED]">
                 {liveTemp.toFixed(1)}
-                <span className="ml-0.5 text-sm font-normal text-slate-400">°F</span>
+                <span className="body-6 ml-0.5 text-[#85858B]">°F</span>
               </span>
             </div>
 
-            <svg viewBox="0 0 280 80" className="mt-2 h-20 w-full overflow-visible">
-              <defs>
-                <linearGradient id="tempLine" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#38BDF8" />
-                  <stop offset="100%" stopColor="#34D399" />
-                </linearGradient>
-              </defs>
-              <line x1="10" y1="22" x2="270" y2="22" stroke="rgba(52,211,153,0.22)" strokeDasharray="4 4" />
+            <svg viewBox="0 0 280 80" className="mt-2 h-20 w-full overflow-visible" role="img" aria-label="Temperature stabilization curve">
+              <line x1="10" y1="22" x2="270" y2="22" stroke="rgba(255,255,255,0.14)" strokeDasharray="4 4" />
+              <line x1="10" y1="50" x2="270" y2="50" stroke="rgba(255,255,255,0.06)" />
               <polyline
                 fill="none"
-                stroke="url(#tempLine)"
-                strokeWidth="2.5"
+                stroke="#4CC38A"
+                strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 points={chartCoords}
@@ -646,7 +640,7 @@ export const PandaExpressDemo: React.FC = () => {
             </svg>
 
             {bleIsolationNotice && (
-              <div className="mt-2 rounded-lg border border-amber-400/35 bg-amber-500/10 px-2.5 py-2 text-[11px] leading-relaxed text-amber-100">
+              <div className="caption-5 mt-3 rounded-lg border border-[#D9A043]/35 bg-[#181818] p-3 text-[#D9A043]">
                 {bleIsolationNotice}
               </div>
             )}
@@ -655,50 +649,50 @@ export const PandaExpressDemo: React.FC = () => {
               type="button"
               onClick={handleSampleTemp}
               disabled={isSampling || bleState !== 'connected'}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2.5 text-xs font-semibold text-slate-950 transition hover:brightness-110 disabled:opacity-50 cursor-pointer"
+              className="focus-ring button-sm mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#EDEDED] px-3 py-2 text-[#141415] transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white active:scale-[0.98] disabled:opacity-50"
             >
               {isSampling ? (
                 <>
-                  <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-                  {t({ zh: 'BLE 探针稳定采样中...（可点上方断连测试隔离）', en: 'Sampling BLE Probe... (try BLE Disconnect!)' })}
+                  <ArrowsClockwise size={16} weight="regular" className="animate-spin" />
+                  <span>{t({ zh: 'BLE 探针稳定采样中…（可点击上方断连）', en: 'Sampling BLE probe…' })}</span>
                 </>
               ) : (
                 <>
-                  <Thermometer className="h-3.5 w-3.5" />
-                  {t({ zh: '采集温度 (Sample Temp)', en: 'Sample Temp' })}
+                  <Thermometer size={16} weight="regular" />
+                  <span>{t({ zh: '采集温度', en: 'Sample temperature' })}</span>
                 </>
               )}
             </button>
           </div>
 
           {/* IndexedDB Offline Draft Queue */}
-          <div className="rounded-xl border border-amber-400/20 bg-amber-500/[0.04] p-3">
-            <div className="flex items-center justify-between text-xs">
-              <span className="flex items-center gap-1.5 font-semibold text-amber-200">
-                <Database className="h-3.5 w-3.5 text-amber-400" />
-                {t({ zh: 'IndexedDB 离线草稿队列', en: 'IndexedDB Offline Draft Queue' })}
+          <div className="rounded-xl border border-white/[0.08] bg-[#181818] p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="caption-3 flex items-center gap-2 text-[#EDEDED]">
+                <Database size={16} weight="regular" className="text-[#D9A043]" />
+                <span>{t({ zh: 'IndexedDB 离线草稿队列', en: 'IndexedDB offline draft queue' })}</span>
               </span>
-              <span className="rounded-full bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-200">
-                {offlineDrafts.length} {t({ zh: '待同步', en: 'PENDING' })}
+              <span className="caption-5 rounded bg-[#141415] px-2 py-0.5 font-mono tabular-nums text-[#D9A043]">
+                {offlineDrafts.length} {t({ zh: '待同步', en: 'pending' })}
               </span>
             </div>
             {offlineDrafts.length === 0 ? (
-              <p className="mt-1.5 text-[11px] text-slate-400">
+              <p className="caption-5 mt-2 text-[#85858B]">
                 {t({
-                  zh: '开启上方「模拟门店断网」后再采集温度，数据将真实写入浏览器 IndexedDB，恢复联网后自动同步至右侧总部看板。',
-                  en: 'Enable "Simulate Store Offline" and sample temp to persist real IndexedDB drafts, then reconnect to flush to HQ.',
+                  zh: '开启上方「模拟门店断网」后再采集温度，数据将真实写入浏览器 IndexedDB，恢复联网后自动同步至总部看板。',
+                  en: 'Enable offline mode and sample a temperature to store real IndexedDB drafts, then reconnect to flush to HQ.',
                 })}
               </p>
             ) : (
-              <div className="mt-2 space-y-1.5">
+              <div className="mt-2 space-y-2">
                 {offlineDrafts.map((draft) => (
                   <div
                     key={draft.id}
-                    className="flex items-center justify-between rounded-lg border border-amber-400/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px]"
+                    className="caption-5 flex items-center justify-between rounded-lg border border-[#D9A043]/30 bg-[#141415] px-3 py-2"
                   >
-                    <span className="font-medium text-amber-100">{t(draft.itemName)}</span>
-                    <span className="font-mono text-amber-200">
-                      {draft.tempF}°F · Offline Draft
+                    <span className="text-[#EDEDED]">{t(draft.itemName)}</span>
+                    <span className="font-mono tabular-nums text-[#D9A043]">
+                      {draft.tempF}°F · Offline draft
                     </span>
                   </div>
                 ))}
@@ -708,15 +702,14 @@ export const PandaExpressDemo: React.FC = () => {
         </div>
 
         {/* RIGHT: HQ Ops Dashboard */}
-        <div className="flex flex-col justify-between space-y-4 rounded-2xl border border-white/[0.08] bg-[#090F1D] p-4 lg:col-span-7">
+        <div className="surface-raised flex flex-col justify-between space-y-4 rounded-2xl p-4 lg:col-span-7">
           <div className="space-y-4">
-            {/* HQ Header + Filter + Export CSV */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
               <div>
-                <div className="text-xs font-bold text-white">
-                  {t({ zh: '总部食安运维大盘 (HQ Ops Dashboard)', en: 'HQ Food Safety Ops Dashboard' })}
+                <div className="title-4 text-[#EDEDED]">
+                  {t({ zh: '总部食安运维大盘', en: 'HQ food safety ops dashboard' })}
                 </div>
-                <div className="mt-0.5 font-mono text-[10px] text-slate-400">
+                <div className="caption-5 mt-0.5 font-mono text-[#85858B]">
                   .NET 10 API · SQL Server · Okta Org/Store RBAC
                 </div>
               </div>
@@ -725,9 +718,9 @@ export const PandaExpressDemo: React.FC = () => {
                   value={storeFilter}
                   onChange={(e) => setStoreFilter(e.target.value)}
                   aria-label="Filter by store"
-                  className="rounded-lg border border-white/[0.1] bg-[#070B14] px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-emerald-400/50"
+                  className="focus-ring caption-4 rounded-lg border border-white/[0.10] bg-[#141415] px-3 py-2 text-[#EDEDED]"
                 >
-                  <option value="all">{t({ zh: '全部门店 (All Stores)', en: 'All Stores' })}</option>
+                  <option value="all">{t({ zh: '全部门店', en: 'All stores' })}</option>
                   {STORES.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.name}
@@ -737,139 +730,147 @@ export const PandaExpressDemo: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleExportCsv}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/35 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/20 cursor-pointer"
+                  className="focus-ring btn-inset-highlight button-xsm inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/[0.10] bg-[#181818] px-3 py-2 text-[#EDEDED] transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#272727] active:scale-[0.98]"
                 >
-                  <Download className="h-3.5 w-3.5" />
-                  {t({ zh: '导出 CSV 报表', en: 'Export CSV' })}
+                  <DownloadSimple size={16} weight="regular" className="text-[#A1A1A6]" />
+                  <span>{t({ zh: '导出 CSV 报表', en: 'Export CSV' })}</span>
                 </button>
               </div>
             </div>
 
+            <div className="h-px bg-white/[0.08]" />
+
             {/* KPI Summary Row */}
             <div className="grid grid-cols-3 gap-3">
-              <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
-                <div className="text-[11px] text-slate-400">
-                  {t({ zh: '实时合规率', en: 'Compliance Rate' })}
+              <div className="rounded-xl border border-white/[0.08] bg-[#181818] p-3">
+                <div className="caption-5 text-[#85858B]">
+                  {t({ zh: '实时合规率', en: 'Compliance rate' })}
                 </div>
                 <div
-                  className={`mt-1 font-display text-2xl font-bold ${
-                    complianceRate >= 80 ? 'text-emerald-400' : 'text-amber-300'
+                  className={`heading-5 mt-1 font-mono tabular-nums ${
+                    complianceRate >= 80 ? 'text-[#4CC38A]' : 'text-[#D9A043]'
                   }`}
                 >
                   {complianceRate}%
                 </div>
               </div>
-              <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
-                <div className="text-[11px] text-slate-400">
-                  {t({ zh: '已同步记录', en: 'Synced Readings' })}
+              <div className="rounded-xl border border-white/[0.08] bg-[#181818] p-3">
+                <div className="caption-5 text-[#85858B]">
+                  {t({ zh: '已同步记录', en: 'Synced readings' })}
                 </div>
-                <div className="mt-1 font-display text-2xl font-bold text-white">
+                <div className="heading-5 mt-1 font-mono tabular-nums text-[#EDEDED]">
                   {filteredReadings.length}
                 </div>
               </div>
-              <div className="rounded-xl border border-rose-500/25 bg-rose-500/[0.05] p-3">
-                <div className="text-[11px] text-rose-300">
-                  {t({ zh: '待审异常项', en: 'Flagged Anomalies' })}
+              <div className="rounded-xl border border-white/[0.08] bg-[#181818] p-3">
+                <div className="caption-5 text-[#85858B]">
+                  {t({ zh: '待审异常项', en: 'Flagged anomalies' })}
                 </div>
-                <div className="mt-1 font-display text-2xl font-bold text-rose-400">
+                <div className="heading-5 mt-1 font-mono tabular-nums text-[#E5484D]">
                   {anomalies.length}
                 </div>
               </div>
             </div>
 
             {/* Readings Table */}
-            <div className="overflow-x-auto rounded-xl border border-white/[0.06]">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-white/[0.03] font-mono text-[10px] uppercase text-slate-400">
+            <div className="overflow-x-auto rounded-xl border border-white/[0.08] bg-[#141415]">
+              <table className="w-full text-left">
+                <thead className="bg-[#181818] caption-5 font-mono text-[#85858B]">
                   <tr>
-                    <th className="px-3 py-2">{t({ zh: '门店 / 菜品', en: 'Store / Item' })}</th>
-                    <th className="px-3 py-2">{t({ zh: '温度', en: 'Temp' })}</th>
-                    <th className="px-3 py-2">{t({ zh: '状态', en: 'Status' })}</th>
-                    <th className="px-3 py-2">{t({ zh: '时间', en: 'Time' })}</th>
+                    <th className="px-3 py-2 font-medium">{t({ zh: '门店与菜品', en: 'Store / Item' })}</th>
+                    <th className="px-3 py-2 font-medium">{t({ zh: '温度', en: 'Temp' })}</th>
+                    <th className="px-3 py-2 font-medium">{t({ zh: '状态', en: 'Status' })}</th>
+                    <th className="px-3 py-2 font-medium text-right">{t({ zh: '时间', en: 'Time' })}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.05]">
-                  {filteredReadings.slice(0, 6).map((row) => (
-                    <tr
-                      key={row.id}
-                      onClick={() => row.status === 'alert' && setSelectedAnomalyId(row.id)}
-                      className={`transition ${
-                        row.status === 'alert'
-                          ? 'cursor-pointer bg-rose-500/[0.06] hover:bg-rose-500/[0.12]'
-                          : 'hover:bg-white/[0.02]'
-                      }`}
-                    >
-                      <td className="px-3 py-2">
-                        <div className="font-medium text-slate-100">{t(row.itemName)}</div>
-                        <div className="text-[10px] text-slate-400">{row.storeName}</div>
-                      </td>
-                      <td className="px-3 py-2 font-mono font-semibold text-white">
-                        {row.tempF.toFixed(1)}°F
-                        <span className="ml-1 text-[10px] font-normal text-slate-500">
-                          ({row.thresholdLabel})
-                        </span>
-                      </td>
-                      <td className="px-3 py-2">
-                        {row.status === 'safe' ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
-                            SAFE
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-rose-200">
-                            ALERT · {t({ zh: '点击下钻', en: 'Inspect' })}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-3 py-2 font-mono text-[11px] text-slate-400">
-                        {row.timestamp}
-                      </td>
-                    </tr>
-                  ))}
+                <tbody className="divide-y divide-white/[0.06] caption-4">
+                  {filteredReadings.slice(0, 6).map((row) => {
+                    const isSelected = selectedAnomaly?.id === row.id;
+                    return (
+                      <tr
+                        key={row.id}
+                        onClick={() => row.status === 'alert' && setSelectedAnomalyId(row.id)}
+                        className={`transition-colors duration-200 ${
+                          row.status === 'alert'
+                            ? isSelected
+                              ? 'cursor-pointer bg-[#272727]'
+                              : 'cursor-pointer hover:bg-[#1F1F1F]'
+                            : 'hover:bg-[#181818]'
+                        }`}
+                      >
+                        <td className="px-3 py-2">
+                          <div className="text-[#EDEDED]">{t(row.itemName)}</div>
+                          <div className="caption-5 text-[#85858B]">{row.storeName}</div>
+                        </td>
+                        <td className="px-3 py-2 font-mono tabular-nums text-[#EDEDED]">
+                          {row.tempF.toFixed(1)}°F
+                          <span className="caption-5 ml-1 text-[#85858B]">({row.thresholdLabel})</span>
+                        </td>
+                        <td className="px-3 py-2">
+                          {row.status === 'safe' ? (
+                            <span className="caption-5 inline-flex items-center gap-1.5 font-mono text-[#4CC38A]">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#4CC38A]" />
+                              <span>Safe</span>
+                            </span>
+                          ) : (
+                            <span className="caption-5 inline-flex items-center gap-1.5 font-mono text-[#E5484D]">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#E5484D]" />
+                              <span>Alert · {t({ zh: '下钻', en: 'Inspect' })}</span>
+                            </span>
+                          )}
+                        </td>
+                        <td className="caption-5 px-3 py-2 text-right font-mono tabular-nums text-[#85858B]">
+                          {row.timestamp}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           </div>
 
-          {/* Red Anomaly Drill-Down Panel */}
-          <div className="rounded-xl border border-rose-500/35 bg-rose-500/[0.07] p-3.5">
+          {/* Anomaly Drill-Down Panel */}
+          <div className="rounded-xl border border-[#E5484D]/30 bg-[#181818] p-4">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-rose-200">
-                <AlertOctagon className="h-4 w-4 text-rose-400" />
-                {t({ zh: '异常审计下钻面板 (Anomaly Drill-Down)', en: 'Anomaly Audit Drill-Down' })}
+              <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
+                <WarningOctagon size={16} weight="regular" className="text-[#E5484D]" />
+                <span>{t({ zh: '异常审计下钻面板', en: 'Anomaly audit inspection' })}</span>
               </div>
               {selectedAnomaly && (
-                <span className="font-mono text-[10px] text-rose-300">
-                  AUDIT #{selectedAnomaly.id.toUpperCase()}
+                <span className="caption-5 font-mono tabular-nums text-[#E5484D]">
+                  Audit #{selectedAnomaly.id.toUpperCase()}
                 </span>
               )}
             </div>
 
             {selectedAnomaly ? (
-              <div className="mt-2.5 space-y-2 text-xs">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-300">
+              <div className="mt-3 space-y-2">
+                <div className="caption-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[#A1A1A6]">
                   <span>
-                    <strong className="text-white">{t(selectedAnomaly.itemName)}</strong> (
-                    {selectedAnomaly.tempF}°F vs {selectedAnomaly.thresholdLabel})
+                    <span className="font-medium text-[#EDEDED]">{t(selectedAnomaly.itemName)}</span> (
+                    <span className="font-mono tabular-nums">{selectedAnomaly.tempF}°F</span> vs{' '}
+                    <span className="font-mono">{selectedAnomaly.thresholdLabel}</span>)
                   </span>
-                  <span className="font-mono text-slate-400">
+                  <span className="font-mono text-[#85858B]">
                     {selectedAnomaly.probeName} ({selectedAnomaly.probeSerial})
                   </span>
-                  <span className="text-slate-400">{selectedAnomaly.operator}</span>
+                  <span className="text-[#85858B]">{selectedAnomaly.operator}</span>
                 </div>
-                <div className="rounded-lg border border-rose-400/20 bg-black/25 px-3 py-2 text-[11px] leading-relaxed text-rose-100">
-                  <strong className="text-rose-300">
-                    {t({ zh: '纠正措施与审计追踪：', en: 'Corrective Action & Audit Trail: ' })}
-                  </strong>
+                <div className="surface-well caption-5 rounded-lg p-3 text-[#A1A1A6]">
+                  <span className="font-medium text-[#EDEDED]">
+                    {t({ zh: '纠正措施与审计追踪：', en: 'Corrective action & audit trail: ' })}
+                  </span>
                   {selectedAnomaly.correctiveAction
                     ? t(selectedAnomaly.correctiveAction)
-                    : t({ zh: '等待复检确认', en: 'Pending re-check confirmation' })}
+                    : t({ zh: '等待复检确认', en: 'Pending re check confirmation' })}
                 </div>
               </div>
             ) : (
-              <p className="mt-2 text-xs text-slate-400">
+              <p className="caption-5 mt-2 text-[#85858B]">
                 {t({
                   zh: '当前筛选门店无异常记录，勾选左侧「模拟超标温度」即可测试异常下钻。',
-                  en: 'No anomalies in current store filter — toggle "Inject Out-of-Range Temp" to test.',
+                  en: 'No anomalies in current store filter. Toggle out of range temp on the left to test.',
                 })}
               </p>
             )}

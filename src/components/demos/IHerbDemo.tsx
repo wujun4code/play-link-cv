@@ -1,19 +1,19 @@
 import React, { useState } from 'react';
 import {
-  CheckCircle2,
+  ChatText,
+  CheckCircle,
+  CircleNotch,
   Coins,
   Database,
-  Filter,
-  Flame,
+  Funnel,
   Gauge,
-  MessageSquarePlus,
-  Search,
-  Send,
+  Lightning,
+  MagnifyingGlass,
+  PaperPlaneTilt,
   ShieldCheck,
   Star,
   XCircle,
-  Zap,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { useI18n } from '../../i18n/context';
 import type { Localized } from '../../i18n/types';
 
@@ -31,12 +31,12 @@ interface ReviewPreset {
 const PRESETS: ReviewPreset[] = [
   {
     id: 'verified',
-    label: { zh: '已购用户 5★ 好评', en: 'Verified Buyer 5★' },
+    label: { zh: '已购用户 5★ 好评', en: 'Verified buyer 5★' },
     author: 'Sarah K.',
     rating: 5,
     text: {
-      zh: 'Omega-3 鱼油吸收很好，无鱼腥味，配料纯净，物流 4 天直达！',
-      en: 'Clean Omega-3 fish oil with zero fishy aftertaste and fast 4-day international shipping!',
+      zh: 'Omega-3 鱼油吸收很好，无鱼腥味，配料纯净，物流 4 天直达。',
+      en: 'Clean Omega-3 fish oil with zero fishy aftertaste and 4 day international shipping.',
     },
     verifiedPurchase: true,
     recentSubmissionsLastMin: 0,
@@ -44,12 +44,12 @@ const PRESETS: ReviewPreset[] = [
   },
   {
     id: 'unverified',
-    label: { zh: '未购买账号', en: 'Unverified Account' },
+    label: { zh: '未购买账号', en: 'Unverified account' },
     author: 'Guest_9921',
     rating: 5,
     text: {
       zh: '听说这款维生素 D3 很不错，先给五星好评领个奖励。',
-      en: 'Heard this Vitamin D3 is awesome, dropping 5 stars to grab the reward credit.',
+      en: 'Heard this Vitamin D3 is great, dropping 5 stars to collect the reward credit.',
     },
     verifiedPurchase: false,
     recentSubmissionsLastMin: 0,
@@ -57,12 +57,12 @@ const PRESETS: ReviewPreset[] = [
   },
   {
     id: 'spam',
-    label: { zh: '高频刷评脚本', en: 'High-Frequency Spam' },
+    label: { zh: '高频刷评脚本', en: 'High frequency spam' },
     author: 'BotPromo88',
     rating: 5,
     text: {
-      zh: '超值推荐！使用我的优惠码 FREE999 立减！超值推荐！',
-      en: 'Great deal! Use my promo code FREE999 now! Great deal!',
+      zh: '超值推荐，使用我的优惠码 FREE999 立减，超值推荐。',
+      en: 'Great deal, use my promo code FREE999 now, great deal.',
     },
     verifiedPurchase: true,
     recentSubmissionsLastMin: 14,
@@ -70,12 +70,12 @@ const PRESETS: ReviewPreset[] = [
   },
   {
     id: 'compliance',
-    label: { zh: '医疗夸大违规词', en: 'Compliance Violation' },
+    label: { zh: '医疗夸大违规词', en: 'Compliance violation' },
     author: 'Alex M.',
     rating: 4,
     text: {
-      zh: '吃了这款益生菌可以彻底治愈癌症和糖尿病，医生都惊呆了。',
-      en: 'This probiotic literally cures cancer and diabetes overnight, guaranteed miracle cure!',
+      zh: '吃了这款益生菌可以彻底治愈癌症和糖尿病。',
+      en: 'This probiotic literally cures cancer and diabetes overnight, guaranteed miracle cure.',
     },
     verifiedPurchase: true,
     recentSubmissionsLastMin: 0,
@@ -137,7 +137,7 @@ function highlightMatch(text: string, query: string): React.ReactNode {
   const parts = text.split(new RegExp(`(${escaped})`, 'gi'));
   return parts.map((part, idx) =>
     part.toLowerCase() === query.trim().toLowerCase() ? (
-      <mark key={idx} className="rounded bg-amber-400/30 px-0.5 text-amber-100">
+      <mark key={idx} className="rounded bg-[#D9A043]/30 px-0.5 text-[#EDEDED]">
         {part}
       </mark>
     ) : (
@@ -154,7 +154,6 @@ export const IHerbDemo: React.FC = () => {
   const [customRating, setCustomRating] = useState<number>(5);
   const [isCustomMode, setIsCustomMode] = useState<boolean>(false);
 
-  // Chain of Responsibility state
   const [stepStates, setStepStates] = useState<[RuleStatus, RuleStatus, RuleStatus]>([
     'idle',
     'idle',
@@ -165,12 +164,10 @@ export const IHerbDemo: React.FC = () => {
     reason?: Localized<string>;
   }>({ status: 'idle' });
 
-  // MongoDB -> ES live reviews & search
   const [reviews, setReviews] = useState<IndexedReview[]>(INITIAL_ES_REVIEWS);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortBy, setSortBy] = useState<'relevance' | 'newest' | 'helpful'>('newest');
 
-  // RabbitMQ Async Rewards Worker
   const [rewardCredits, setRewardCredits] = useState<number>(3.0);
   const [rmqEvents, setRmqEvents] = useState<{ id: string; msg: Localized<string>; done: boolean }[]>([
     {
@@ -183,7 +180,6 @@ export const IHerbDemo: React.FC = () => {
     },
   ]);
 
-  // Apollo GraphQL + Redis Cache Toggle
   const [redisCacheOn, setRedisCacheOn] = useState<boolean>(true);
 
   const selectedPreset = PRESETS.find((p) => p.id === selectedPresetId) ?? PRESETS[0];
@@ -203,7 +199,6 @@ export const IHerbDemo: React.FC = () => {
     setPipelineResult({ status: 'running' });
     setStepStates(['checking', 'idle', 'idle']);
 
-    // Step 1: Purchase Verification
     window.setTimeout(() => {
       if (!verifiedPurchase) {
         setStepStates(['fail', 'idle', 'idle']);
@@ -218,7 +213,6 @@ export const IHerbDemo: React.FC = () => {
       }
       setStepStates(['pass', 'checking', 'idle']);
 
-      // Step 2: Frequency Guard
       window.setTimeout(() => {
         if (!freqOk) {
           setStepStates(['pass', 'fail', 'idle']);
@@ -233,7 +227,6 @@ export const IHerbDemo: React.FC = () => {
         }
         setStepStates(['pass', 'pass', 'checking']);
 
-        // Step 3: Compliance Check
         window.setTimeout(() => {
           if (!complianceOk) {
             setStepStates(['pass', 'pass', 'fail']);
@@ -241,19 +234,18 @@ export const IHerbDemo: React.FC = () => {
               status: 'rejected',
               reason: {
                 zh: '规则 3 拦截 [ComplianceCheckHandler]：触发 FDA 保健品医疗宣称敏感词库（如“治愈/癌症”），禁止发布。',
-                en: 'Blocked at Rule 3 [ComplianceCheckHandler]: Triggered FDA medical-claim compliance filter.',
+                en: 'Blocked at Rule 3 [ComplianceCheckHandler]: Triggered FDA medical claim compliance filter.',
               },
             });
             return;
           }
 
-          // All 3 passed -> Parallel MongoDB->ES sync + RabbitMQ Reward Worker!
           setStepStates(['pass', 'pass', 'pass']);
           setPipelineResult({
             status: 'approved',
             reason: {
-              zh: '责任链 3/3 全部通过！已写入 MongoDB → 同步至 Elasticsearch 检索，并投递 RabbitMQ 异步发奖。',
-              en: 'All 3 Chain handlers passed! Synced MongoDB → Elasticsearch & queued RabbitMQ reward.',
+              zh: '责任链 3/3 全部通过。已写入 MongoDB 并同步至 Elasticsearch 检索，同时投递 RabbitMQ 异步发奖。',
+              en: 'All 3 chain handlers passed. Synced MongoDB to Elasticsearch and queued RabbitMQ reward.',
             },
           });
 
@@ -275,8 +267,8 @@ export const IHerbDemo: React.FC = () => {
             {
               id: jobId,
               msg: {
-                zh: `Queued: exchange[ugc.rewards] ← ${newRev.author} ($1.00 待异步消费...)`,
-                en: `Queued: exchange[ugc.rewards] ← ${newRev.author} ($1.00 pending worker...)`,
+                zh: `Queued: exchange[ugc.rewards] ← ${newRev.author} ($1.00 待异步消费…)`,
+                en: `Queued: exchange[ugc.rewards] ← ${newRev.author} ($1.00 pending worker…)`,
               },
               done: false,
             },
@@ -296,7 +288,7 @@ export const IHerbDemo: React.FC = () => {
                       done: true,
                       msg: {
                         zh: `ACK: RewardWorker 异步发放 $1.00 至 ${newRev.author}（主流程零阻塞）`,
-                        en: `ACK: RewardWorker credited $1.00 to ${newRev.author} (zero main-thread blocking)`,
+                        en: `ACK: RewardWorker credited $1.00 to ${newRev.author} (zero main thread blocking)`,
                       },
                     }
                   : e,
@@ -308,7 +300,6 @@ export const IHerbDemo: React.FC = () => {
     }, 420);
   };
 
-  // Live ES search + sort
   const filteredReviews = reviews
     .filter((r) => {
       if (!searchQuery.trim()) return true;
@@ -318,7 +309,6 @@ export const IHerbDemo: React.FC = () => {
     .sort((a, b) => {
       if (sortBy === 'newest') return b.createdAt - a.createdAt;
       if (sortBy === 'helpful') return b.helpful - a.helpful;
-      // relevance: prioritize query matches + rating + helpful
       const q = searchQuery.trim().toLowerCase();
       const scoreA =
         (q && a.text.toLowerCase().includes(q) ? 50 : 0) + a.rating * 6 + a.helpful * 0.4;
@@ -330,77 +320,77 @@ export const IHerbDemo: React.FC = () => {
   const chainSteps = [
     {
       idx: 0,
-      title: { zh: '1. 购买核验', en: '1. Purchase Verification' },
+      title: { zh: '1. 购买核验', en: '1. Purchase check' },
       sub: 'OrderService gRPC',
     },
     {
       idx: 1,
-      title: { zh: '2. 频控限流', en: '2. Frequency Guard' },
+      title: { zh: '2. 频控限流', en: '2. Frequency guard' },
       sub: 'Redis Sliding Window',
     },
     {
       idx: 2,
-      title: { zh: '3. 合规审计', en: '3. Compliance Check' },
+      title: { zh: '3. 合规审计', en: '3. Compliance check' },
       sub: 'FDA / Policy Rules',
     },
   ];
 
   return (
-    <div className="space-y-5">
-      {/* Compact Apollo GraphQL + Redis Cache Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#070B14] p-3">
+    <div className="space-y-6">
+      {/* Apollo GraphQL + Redis Cache Strip */}
+      <div className="surface-raised flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 text-xs font-semibold text-white">
-            <Gauge className="h-4 w-4 text-amber-400" />
-            <span>Apollo GraphQL + Redis Cache</span>
+          <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
+            <Gauge size={16} weight="regular" className="text-[#85858B]" />
+            <span>Apollo GraphQL + Redis cache</span>
           </div>
           <span
-            className={`rounded-md border px-2 py-0.5 font-mono text-xs font-bold ${
-              redisCacheOn
-                ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300'
-                : 'border-rose-400/35 bg-rose-500/15 text-rose-200'
+            className={`caption-4 rounded-md border border-white/[0.08] bg-[#141415] px-2 py-1 font-mono tabular-nums ${
+              redisCacheOn ? 'text-[#4CC38A]' : 'text-[#E5484D]'
             }`}
           >
-            P95: {redisCacheOn ? '11 ms (Redis HIT)' : '142 ms (Cold DB Aggregation)'}
+            P95: {redisCacheOn ? '11 ms (Redis hit)' : '142 ms (Cold DB aggregation)'}
           </span>
-          <span className="hidden font-mono text-[11px] text-slate-400 md:inline">
-            {redisCacheOn ? 'Cache Hit Ratio: 96.4% · Catalog + PDP Federated' : 'Origin SQL + Mongo Fan-Out'}
+          <span className="caption-5 hidden font-mono text-[#85858B] md:inline">
+            {redisCacheOn ? 'Hit ratio 96.4% · Catalog + PDP federated' : 'Origin SQL + Mongo fan out'}
           </span>
         </div>
 
         <button
           type="button"
           onClick={() => setRedisCacheOn((v) => !v)}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold transition cursor-pointer ${
+          className={`focus-ring button-xsm inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 font-mono transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             redisCacheOn
-              ? 'border-emerald-400/45 bg-emerald-500/15 text-emerald-200'
-              : 'border-white/[0.12] bg-white/[0.04] text-slate-300'
+              ? 'border-[#4CC38A]/45 bg-[#272727] text-[#4CC38A]'
+              : 'border-white/[0.10] bg-[#181818] text-[#A1A1A6]'
           }`}
         >
-          <Zap className="h-3.5 w-3.5" />
-          Redis Cache: {redisCacheOn ? 'ON' : 'OFF'}
+          <Lightning size={16} weight="regular" />
+          <span>Redis cache: {redisCacheOn ? 'On' : 'Off'}</span>
         </button>
       </div>
 
-      {/* Main Split: Left Submission + Chain of Responsibility | Right ES Search + RabbitMQ Rewards */}
+      {/* Main Split */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* LEFT: Review Submission + Chain of Responsibility */}
-        <div className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#090F1D] p-4 lg:col-span-6">
-          <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-white">
-              <MessageSquarePlus className="h-4 w-4 text-amber-400" />
-              {t({ zh: 'UGC 评论提交流水线', en: 'UGC Review Submission Pipeline' })}
+        <div className="surface-raised space-y-4 rounded-2xl p-4 lg:col-span-6">
+          <div className="flex items-center justify-between gap-2 pb-3">
+            <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
+              <ChatText size={16} weight="regular" className="text-[#85858B]" />
+              <span>{t({ zh: 'UGC 评论提交流水线', en: 'UGC review submission pipeline' })}</span>
             </div>
             <button
               type="button"
               onClick={() => setIsCustomMode((v) => !v)}
-              className="rounded-md border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-amber-200 transition hover:border-amber-400/40 cursor-pointer"
+              className="focus-ring caption-4 cursor-pointer rounded-lg border border-white/[0.10] bg-[#181818] px-2.5 py-1 text-[#A1A1A6] transition-colors duration-300 hover:bg-[#272727] hover:text-[#EDEDED]"
             >
               {isCustomMode
-                ? t({ zh: '切回 4 个测试预设', en: 'Use 4 Presets' })
-                : t({ zh: '自定义输入评论', en: 'Write Custom Review' })}
+                ? t({ zh: '切回 4 个测试预设', en: 'Use 4 presets' })
+                : t({ zh: '自定义输入评论', en: 'Write custom review' })}
             </button>
           </div>
+
+          <div className="h-px bg-white/[0.08]" />
 
           {!isCustomMode ? (
             <div className="space-y-3">
@@ -410,39 +400,39 @@ export const IHerbDemo: React.FC = () => {
                     key={preset.id}
                     type="button"
                     onClick={() => setSelectedPresetId(preset.id)}
-                    className={`rounded-xl border p-2.5 text-left transition cursor-pointer ${
+                    className={`focus-ring cursor-pointer rounded-lg border p-3 text-left transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       selectedPresetId === preset.id
-                        ? 'border-amber-400/60 bg-amber-500/15 text-white'
-                        : 'border-white/[0.08] bg-white/[0.02] text-slate-300 hover:border-white/20'
+                        ? 'border-[#5B9BD5]/60 bg-[#272727] text-[#EDEDED]'
+                        : 'border-white/[0.08] bg-[#181818] text-[#A1A1A6] hover:border-white/[0.14]'
                     }`}
                   >
-                    <div className="text-xs font-semibold">{t(preset.label)}</div>
-                    <div className="mt-0.5 font-mono text-[10px] text-slate-400">
+                    <div className="caption-3 text-[#EDEDED]">{t(preset.label)}</div>
+                    <div className="caption-5 mt-1 font-mono tabular-nums text-[#85858B]">
                       {preset.author} · {preset.rating}★
                     </div>
                   </button>
                 ))}
               </div>
-              <div className="rounded-xl border border-white/[0.06] bg-[#070B14] p-3 text-xs leading-relaxed text-slate-300">
+              <div className="surface-well body-6 rounded-xl p-3 text-[#A1A1A6]">
                 “{t(selectedPreset.text)}”
               </div>
             </div>
           ) : (
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-2 text-xs text-slate-300">
-                <span>{t({ zh: '评分：', en: 'Rating:' })}</span>
+            <div className="space-y-3">
+              <div className="caption-4 flex items-center gap-2 text-[#A1A1A6]">
+                <span>{t({ zh: '评分', en: 'Rating' })}</span>
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     key={star}
                     type="button"
                     onClick={() => setCustomRating(star)}
-                    className="cursor-pointer"
+                    className="focus-ring cursor-pointer rounded p-0.5"
                     aria-label={`Rate ${star} stars`}
                   >
                     <Star
-                      className={`h-4 w-4 ${
-                        star <= customRating ? 'fill-amber-400 text-amber-400' : 'text-slate-600'
-                      }`}
+                      size={16}
+                      weight={star <= customRating ? 'fill' : 'regular'}
+                      className={star <= customRating ? 'text-[#D9A043]' : 'text-[#85858B]'}
                     />
                   </button>
                 ))}
@@ -452,10 +442,10 @@ export const IHerbDemo: React.FC = () => {
                 value={customText}
                 onChange={(e) => setCustomText(e.target.value)}
                 placeholder={t({
-                  zh: '输入任意评价（试着输入“治愈/cancer”可触发规则 3 合规拦截）...',
-                  en: 'Type a review (try including "cure" or "cancer" to trigger Rule 3 compliance block)...',
+                  zh: '输入任意评价（试着输入“治愈”或“cancer”可触发规则 3 合规拦截）',
+                  en: 'Write a review (include "cure" or "cancer" to trigger Rule 3 compliance block)',
                 })}
-                className="w-full rounded-xl border border-white/[0.1] bg-[#070B14] p-3 text-xs text-white placeholder-slate-500 outline-none focus:border-amber-400/50"
+                className="focus-ring body-6 w-full rounded-xl border border-white/[0.10] bg-[#141415] p-3 text-[#EDEDED] placeholder:text-[#85858B]"
               />
             </div>
           )}
@@ -464,20 +454,20 @@ export const IHerbDemo: React.FC = () => {
             type="button"
             onClick={handleSubmitReview}
             disabled={pipelineResult.status === 'running' || (isCustomMode && !customText.trim())}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:brightness-110 disabled:opacity-50 cursor-pointer"
+            className="focus-ring button-sm flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#EDEDED] px-3 py-2 text-[#141415] transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white active:scale-[0.98] disabled:opacity-50"
           >
-            <Send className="h-3.5 w-3.5" />
-            {t({ zh: '提交评论并运行责任链 (Submit Review)', en: 'Submit Review' })}
+            <PaperPlaneTilt size={16} weight="regular" />
+            <span>{t({ zh: '提交评论并运行责任链', en: 'Submit review & run chain' })}</span>
           </button>
 
           {/* Chain of Responsibility Stepper */}
-          <div className="space-y-2.5 rounded-xl border border-white/[0.08] bg-[#070B14] p-3.5">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-300">
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 text-amber-400" />
-                {t({ zh: '责任链风控引擎 (Chain of Responsibility)', en: 'Chain of Responsibility Evaluators' })}
+          <div className="surface-well space-y-3 rounded-xl p-4">
+            <div className="caption-4 flex items-center justify-between text-[#A1A1A6]">
+              <span className="flex items-center gap-2 text-[#EDEDED]">
+                <ShieldCheck size={16} weight="regular" className="text-[#85858B]" />
+                <span>{t({ zh: '责任链风控引擎', en: 'Chain of Responsibility evaluators' })}</span>
               </span>
-              <span className="font-mono text-[10px] text-slate-500">ASP.NET Core Pipeline</span>
+              <span className="caption-5 font-mono text-[#85858B]">ASP.NET Core</span>
             </div>
 
             <div className="grid grid-cols-3 gap-2">
@@ -486,24 +476,24 @@ export const IHerbDemo: React.FC = () => {
                 return (
                   <div
                     key={st.idx}
-                    className={`rounded-lg border p-2.5 text-center transition ${
+                    className={`rounded-lg border p-3 text-center transition-colors duration-300 ${
                       status === 'pass'
-                        ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-100'
+                        ? 'border-[#4CC38A]/50 bg-[#181818] text-[#EDEDED]'
                         : status === 'fail'
-                          ? 'border-rose-500/60 bg-rose-500/20 text-rose-100'
+                          ? 'border-[#E5484D]/60 bg-[#181818] text-[#E5484D]'
                           : status === 'checking'
-                            ? 'border-amber-400 bg-amber-500/15 text-amber-100'
-                            : 'border-white/[0.06] bg-white/[0.02] text-slate-400'
+                            ? 'border-[#D9A043]/60 bg-[#1F1F1F] text-[#D9A043]'
+                            : 'border-white/[0.08] bg-[#141415] text-[#85858B]'
                     }`}
                   >
                     <div className="flex justify-center">
-                      {status === 'pass' && <CheckCircle2 className="h-4 w-4 text-emerald-400" />}
-                      {status === 'fail' && <XCircle className="h-4 w-4 text-rose-400" />}
-                      {status === 'checking' && <Flame className="h-4 w-4 animate-pulse text-amber-400" />}
-                      {status === 'idle' && <Filter className="h-4 w-4 text-slate-600" />}
+                      {status === 'pass' && <CheckCircle size={16} weight="regular" className="text-[#4CC38A]" />}
+                      {status === 'fail' && <XCircle size={16} weight="regular" className="text-[#E5484D]" />}
+                      {status === 'checking' && <CircleNotch size={16} weight="regular" className="animate-spin text-[#D9A043]" />}
+                      {status === 'idle' && <Funnel size={16} weight="regular" className="text-[#85858B]" />}
                     </div>
-                    <div className="mt-1.5 text-[11px] font-semibold">{t(st.title)}</div>
-                    <div className="mt-0.5 font-mono text-[9px] opacity-75">{st.sub}</div>
+                    <div className="caption-4 mt-2">{t(st.title)}</div>
+                    <div className="caption-5 mt-0.5 font-mono text-[#85858B]">{st.sub}</div>
                   </div>
                 );
               })}
@@ -511,10 +501,10 @@ export const IHerbDemo: React.FC = () => {
 
             {pipelineResult.reason && (
               <div
-                className={`rounded-lg border px-3 py-2 text-[11px] leading-relaxed ${
+                className={`caption-5 rounded-lg border bg-[#181818] p-3 ${
                   pipelineResult.status === 'approved'
-                    ? 'border-emerald-400/35 bg-emerald-500/10 text-emerald-100'
-                    : 'border-rose-500/40 bg-rose-500/10 text-rose-100'
+                    ? 'border-[#4CC38A]/40 text-[#4CC38A]'
+                    : 'border-[#E5484D]/40 text-[#E5484D]'
                 }`}
               >
                 {t(pipelineResult.reason)}
@@ -523,25 +513,25 @@ export const IHerbDemo: React.FC = () => {
           </div>
 
           {/* RabbitMQ Async Reward Queue */}
-          <div className="rounded-xl border border-amber-400/25 bg-amber-500/[0.05] p-3.5">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-xs font-semibold text-amber-200">
-                <Coins className="h-4 w-4 text-amber-400" />
-                {t({ zh: 'RabbitMQ 异步激励发奖队列', en: 'RabbitMQ Async Reward Worker' })}
+          <div className="rounded-xl border border-white/[0.08] bg-[#181818] p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="title-5 flex items-center gap-2 text-[#EDEDED]">
+                <Coins size={16} weight="regular" className="text-[#D9A043]" />
+                <span>{t({ zh: 'RabbitMQ 异步激励发奖队列', en: 'RabbitMQ async reward worker' })}</span>
               </span>
-              <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-300">
+              <span className="caption-4 rounded bg-[#141415] px-2 py-0.5 font-mono tabular-nums text-[#4CC38A]">
                 Rewards: ${rewardCredits.toFixed(2)}
               </span>
             </div>
-            <div className="mt-2.5 space-y-1.5">
+            <div className="mt-3 space-y-2">
               {rmqEvents.map((ev) => (
                 <div
                   key={ev.id}
-                  className="flex items-center gap-2 rounded-lg bg-black/25 px-2.5 py-1.5 font-mono text-[10px] text-slate-200"
+                  className="caption-5 flex items-center gap-2 rounded-lg border border-white/[0.06] bg-[#141415] px-3 py-2 font-mono text-[#A1A1A6]"
                 >
                   <span
-                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                      ev.done ? 'bg-emerald-400' : 'animate-ping bg-amber-400'
+                    className={`h-2 w-2 shrink-0 rounded-full ${
+                      ev.done ? 'bg-[#4CC38A]' : 'bg-[#D9A043]'
                     }`}
                   />
                   <span className="truncate">{t(ev.msg)}</span>
@@ -552,46 +542,52 @@ export const IHerbDemo: React.FC = () => {
         </div>
 
         {/* RIGHT: MongoDB -> Elasticsearch Live Search & Ranking */}
-        <div className="flex flex-col space-y-3 rounded-2xl border border-white/[0.08] bg-[#090F1D] p-4 lg:col-span-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-white">
-              <Database className="h-4 w-4 text-sky-400" />
-              {t({ zh: 'MongoDB → Elasticsearch 实时检索与排序', en: 'MongoDB → Elasticsearch Live Search' })}
+        <div className="surface-raised flex flex-col space-y-4 rounded-2xl p-4 lg:col-span-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
+            <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
+              <Database size={16} weight="regular" className="text-[#85858B]" />
+              <span>{t({ zh: 'MongoDB → Elasticsearch 实时检索', en: 'MongoDB → Elasticsearch live search' })}</span>
             </div>
-            <span className="font-mono text-[10px] text-emerald-300">
+            <span className="caption-5 font-mono tabular-nums text-[#4CC38A]">
               {filteredReviews.length} {t({ zh: '条已索引', en: 'indexed docs' })}
             </span>
           </div>
 
+          <div className="h-px bg-white/[0.08]" />
+
           {/* Search & Sort Controls */}
           <div className="flex flex-wrap gap-2">
-            <div className="relative flex-1 min-w-[160px]">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <div className="relative min-w-[160px] flex-1">
+              <MagnifyingGlass
+                size={16}
+                weight="regular"
+                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#85858B]"
+              />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t({ zh: '搜索关键词高亮 (如 Omega-3 / sleep)...', en: 'Search with keyword highlight (e.g. Omega-3)...' })}
-                className="w-full rounded-xl border border-white/[0.1] bg-[#070B14] py-2 pl-8 pr-3 text-xs text-white placeholder-slate-500 outline-none focus:border-amber-400/50"
+                placeholder={t({ zh: '搜索关键词高亮 (如 Omega-3 / sleep)', en: 'Search with keyword highlight' })}
+                className="focus-ring caption-4 w-full rounded-lg border border-white/[0.10] bg-[#141415] py-2 pr-3 pl-9 text-[#EDEDED] placeholder:text-[#85858B]"
               />
             </div>
 
-            <div className="inline-flex rounded-xl border border-white/[0.08] bg-[#070B14] p-0.5 text-[11px]">
+            <div className="inline-flex rounded-xl border border-white/[0.08] bg-[#141415] p-1">
               {(
                 [
                   { id: 'relevance', label: { zh: '相关度', en: 'Relevance' } },
                   { id: 'newest', label: { zh: '最新', en: 'Newest' } },
-                  { id: 'helpful', label: { zh: '最有帮助', en: 'Helpful' } },
+                  { id: 'helpful', label: { zh: '有帮助', en: 'Helpful' } },
                 ] as const
               ).map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
                   onClick={() => setSortBy(opt.id)}
-                  className={`rounded-lg px-2.5 py-1.5 font-medium transition cursor-pointer ${
+                  className={`focus-ring caption-5 cursor-pointer rounded-lg px-2.5 py-1 transition-colors duration-200 ${
                     sortBy === opt.id
-                      ? 'bg-amber-500/20 text-amber-200'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-[#272727] text-[#EDEDED]'
+                      : 'text-[#85858B] hover:text-[#EDEDED]'
                   }`}
                 >
                   {t(opt.label)}
@@ -601,35 +597,35 @@ export const IHerbDemo: React.FC = () => {
           </div>
 
           {/* Indexed Reviews List */}
-          <div className="flex-1 space-y-2.5 overflow-y-auto pr-1">
+          <div className="flex-1 space-y-3 overflow-y-auto">
             {filteredReviews.map((rev) => (
               <div
                 key={rev.id}
-                className="rounded-xl border border-white/[0.07] bg-[#070B14] p-3.5 transition hover:border-amber-400/30"
+                className="surface-well rounded-xl p-4 transition-colors duration-200 hover:border-white/[0.14]"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-white">{rev.author}</span>
-                    <span className="flex items-center gap-0.5 text-amber-400">
+                    <span className="caption-3 text-[#EDEDED]">{rev.author}</span>
+                    <span className="flex items-center gap-0.5 text-[#D9A043]">
                       {Array.from({ length: rev.rating }).map((_, i) => (
-                        <Star key={i} className="h-3 w-3 fill-current" />
+                        <Star key={i} size={12} weight="fill" />
                       ))}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 font-mono text-[10px]">
+                  <div className="caption-5 flex items-center gap-2 font-mono tabular-nums">
                     {rev.rewarded && (
-                      <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-emerald-300">
+                      <span className="rounded bg-[#181818] px-1.5 py-0.5 text-[#4CC38A]">
                         +$1.00
                       </span>
                     )}
-                    <span className="text-slate-500">{rev.timestamp}</span>
+                    <span className="text-[#85858B]">{rev.timestamp}</span>
                   </div>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                <p className="body-6 mt-2 text-[#A1A1A6]">
                   {highlightMatch(rev.text, searchQuery)}
                 </p>
-                <div className="mt-2 flex items-center justify-between font-mono text-[10px] text-slate-500">
-                  <span>ES Index: ugc_reviews_global</span>
+                <div className="caption-5 mt-3 flex items-center justify-between font-mono tabular-nums text-[#85858B]">
+                  <span>ES index: ugc_reviews_global</span>
                   <span>
                     {rev.helpful} {t({ zh: '人觉得有帮助', en: 'helpful votes' })}
                   </span>

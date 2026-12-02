@@ -1,15 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import {
-  AlertOctagon,
-  CheckCircle2,
-  Code2,
+  Broadcast,
+  CheckCircle,
+  Code,
   Cpu,
+  PaperPlaneTilt,
   Play,
-  Radio,
-  Send,
   ShieldCheck,
   Terminal,
-} from 'lucide-react';
+  WarningOctagon,
+} from '@phosphor-icons/react';
 import { useI18n } from '../../i18n/context';
 import type { Localized } from '../../i18n/types';
 
@@ -37,7 +37,7 @@ const SNIPPETS: SdkSnippet[] = [
   ["points"] = 9850
 };
 await score.SaveAsync().OnMainThread(t => {
-  // Unity API must run on Main Thread!
+  // Unity API must run on Main Thread
   scoreLabel.text = $"Saved #{score.ObjectId}";
   playerBadge.SetActive(true);
 });`,
@@ -46,8 +46,8 @@ await score.SaveAsync().OnMainThread(t => {
       en: 'Worker Thread #14: POST /1.1/classes/GameScore → 201 Created (objectId: 66e1a9f2)',
     },
     unityMainThreadAction: {
-      zh: 'Unity Main Thread: scoreLabel.text & playerBadge.SetActive(true) 更新成功！',
-      en: 'Unity Main Thread: scoreLabel.text & playerBadge.SetActive(true) updated cleanly!',
+      zh: 'Unity Main Thread: scoreLabel.text 与 playerBadge.SetActive(true) 更新完成',
+      en: 'Unity Main Thread: scoreLabel.text and playerBadge.SetActive(true) updated cleanly',
     },
   },
   {
@@ -70,8 +70,8 @@ await score.SaveAsync().OnMainThread(t => {
       en: 'WebSocket IO Thread: Received frame cmd=direct, convId=5b3f88a1',
     },
     unityMainThreadAction: {
-      zh: 'Unity Main Thread: chatFeed.Append() 与 notificationAudio.Play() 零卡顿执行！',
-      en: 'Unity Main Thread: chatFeed.Append() & notificationAudio.Play() executed with zero stutter!',
+      zh: 'Unity Main Thread: chatFeed.Append() 与 notificationAudio.Play() 零卡顿执行',
+      en: 'Unity Main Thread: chatFeed.Append() and notificationAudio.Play() executed cleanly',
     },
   },
   {
@@ -80,7 +80,7 @@ await score.SaveAsync().OnMainThread(t => {
     badge: 'IL2CPP AOT',
     description: {
       zh: '分片上传进度回调与泛型反射规避 IL2CPP AOT 裁剪，同时在主线程平滑更新进度条。',
-      en: 'Chunked upload progress marshaled safely to UI slider while avoiding IL2CPP AOT stripping pitfalls.',
+      en: 'Chunked upload progress marshaled safely to UI slider while avoiding IL2CPP AOT stripping issues.',
     },
     code: `var avatar = new AVFile("hero.png", bytes);
 var progress = new Progress<AVUploadProgressEventArgs>(p => {
@@ -92,8 +92,8 @@ await avatar.SaveAsync(progress, CancellationToken.None);`,
       en: 'Worker Thread #08: Chunked upload 100% (248 KB) · CDN URL signed',
     },
     unityMainThreadAction: {
-      zh: 'Unity Main Thread: uploadSlider.value = 1.0f，IL2CPP AOT 泛型保留校验通过！',
-      en: 'Unity Main Thread: uploadSlider.value = 1.0f, IL2CPP AOT preservation verified!',
+      zh: 'Unity Main Thread: uploadSlider.value = 1.0f，IL2CPP AOT 泛型保留校验通过',
+      en: 'Unity Main Thread: uploadSlider.value = 1.0f, IL2CPP AOT preservation verified',
     },
   },
 ];
@@ -124,7 +124,6 @@ export const LeanCloudDemo: React.FC = () => {
 
   const activeSnippet = SNIPPETS.find((s) => s.id === activeId) ?? SNIPPETS[0];
 
-  // Simulated smooth Unity Update() loop ticker
   useEffect(() => {
     const interval = window.setInterval(() => {
       setFrameTick((n) => n + 1);
@@ -162,7 +161,7 @@ export const LeanCloudDemo: React.FC = () => {
         setFps(24);
         appendLog(
           'error',
-          `UnityException: SetActive / UI Text can only be called from the main thread. (Invoked from Worker Thread while MainThread Dispatcher = OFF!)`,
+          'UnityException: SetActive / UI Text can only be called from the main thread (invoked from Worker Thread while MainThread Dispatcher is Off).',
         );
       }, 260);
     }
@@ -189,38 +188,38 @@ export const LeanCloudDemo: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Top Control Bar: MainThread Dispatcher Switch + IL2CPP Badge */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#070B14] p-3">
-        <div className="flex flex-wrap items-center gap-2.5">
+    <div className="space-y-6">
+      {/* Top Control Bar */}
+      <div className="surface-raised flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setDispatcherOn((v) => !v)}
-            className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-1.5 font-mono text-xs font-bold transition cursor-pointer ${
+            className={`focus-ring button-xsm inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 font-mono transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               dispatcherOn
-                ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200'
-                : 'border-rose-500/60 bg-rose-500/20 text-rose-100'
+                ? 'border-[#4CC38A]/50 bg-[#272727] text-[#4CC38A]'
+                : 'border-[#E5484D]/50 bg-[#272727] text-[#E5484D]'
             }`}
           >
-            <Cpu className="h-3.5 w-3.5" />
-            MainThread Dispatcher: {dispatcherOn ? 'ON' : 'OFF'}
+            <Cpu size={16} weight="regular" />
+            <span>MainThread dispatcher: {dispatcherOn ? 'On' : 'Off'}</span>
           </button>
 
-          <span className="inline-flex items-center gap-1 rounded-lg border border-violet-400/35 bg-violet-500/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-violet-200">
-            <ShieldCheck className="h-3.5 w-3.5 text-violet-300" />
-            IL2CPP AOT Safe
+          <span className="caption-5 inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#181818] px-2.5 py-1.5 font-mono text-[#A1A1A6]">
+            <ShieldCheck size={14} weight="regular" className="text-[#5B9BD5]" />
+            <span>IL2CPP AOT safe</span>
           </span>
         </div>
 
-        <div className="text-xs text-slate-400">
+        <div className="caption-5 text-[#85858B]">
           {dispatcherOn
             ? t({
-                zh: '已启用主线程调度队列：异步回调零崩溃切回 Unity Update()',
-                en: 'Marshaling active: async callbacks safely resume inside Unity Update()',
+                zh: '已启用主线程调度队列：异步回调安全切回 Unity Update()',
+                en: 'Marshaling active: async callbacks resume inside Unity Update()',
               })
             : t({
-                zh: '已关闭调度器：点击运行代码片段即可复现经典 UnityException 跨线程崩溃！',
-                en: 'Dispatcher disabled: run a snippet to trigger a real UnityException thread error!',
+                zh: '已关闭调度器：运行代码片段即可复现 UnityException 跨线程报错',
+                en: 'Dispatcher off: run a snippet to reproduce a UnityException thread error',
               })}
         </div>
       </div>
@@ -228,25 +227,27 @@ export const LeanCloudDemo: React.FC = () => {
       {/* Split Playground */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: C# SDK Snippets */}
-        <div className="space-y-3 rounded-2xl border border-white/[0.08] bg-[#090F1D] p-4 lg:col-span-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-white">
-              <Code2 className="h-4 w-4 text-violet-400" />
-              {t({ zh: 'LeanCloud C# SDK 代码演练场', en: 'LeanCloud C# SDK Playground' })}
+        <div className="surface-raised space-y-4 rounded-2xl p-4 lg:col-span-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
+            <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
+              <Code size={16} weight="regular" className="text-[#85858B]" />
+              <span>{t({ zh: 'LeanCloud C# SDK 代码演练场', en: 'LeanCloud C# SDK playground' })}</span>
             </div>
-            <span className="font-mono text-[10px] text-slate-400">.NET Standard · Unity / Mono</span>
+            <span className="caption-5 font-mono text-[#85858B]">.NET Standard · Unity / Mono</span>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
+          <div className="h-px bg-white/[0.08]" />
+
+          <div className="flex flex-wrap gap-2">
             {SNIPPETS.map((s) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setActiveId(s.id)}
-                className={`rounded-lg border px-2.5 py-1.5 font-mono text-[11px] font-semibold transition cursor-pointer ${
+                className={`focus-ring caption-5 cursor-pointer rounded-lg border px-3 py-1.5 font-mono transition-colors duration-300 ${
                   activeId === s.id
-                    ? 'border-violet-400/60 bg-violet-500/20 text-violet-100'
-                    : 'border-white/[0.08] bg-white/[0.03] text-slate-400 hover:text-white'
+                    ? 'border-[#5B9BD5]/60 bg-[#272727] text-[#EDEDED]'
+                    : 'border-white/[0.08] bg-[#181818] text-[#A1A1A6] hover:text-[#EDEDED]'
                 }`}
               >
                 {s.title}
@@ -254,16 +255,17 @@ export const LeanCloudDemo: React.FC = () => {
             ))}
           </div>
 
-          <p className="text-xs leading-relaxed text-slate-300">{t(activeSnippet.description)}</p>
+          <p className="body-6 text-[#A1A1A6]">{t(activeSnippet.description)}</p>
 
-          <div className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#070B14]">
-            <div className="flex items-center justify-between border-b border-white/[0.06] px-3 py-1.5 font-mono text-[10px] text-slate-400">
+          <div className="surface-well overflow-hidden rounded-xl">
+            <div className="caption-5 flex items-center justify-between px-3 py-2 font-mono text-[#85858B]">
               <span>{activeSnippet.title}.cs</span>
-              <span className="rounded bg-violet-500/15 px-1.5 py-0.5 text-violet-300">
+              <span className="rounded bg-[#1F1F1F] px-2 py-0.5 text-[#A1A1A6]">
                 {activeSnippet.badge}
               </span>
             </div>
-            <pre className="overflow-x-auto p-3.5 font-mono text-xs leading-relaxed text-sky-100">
+            <div className="h-px bg-white/[0.08]" />
+            <pre className="caption-5 overflow-x-auto p-4 font-mono text-[#EDEDED]">
               <code>{activeSnippet.code}</code>
             </pre>
           </div>
@@ -271,111 +273,111 @@ export const LeanCloudDemo: React.FC = () => {
           <button
             type="button"
             onClick={handleRunSnippet}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-violet-500/20 transition hover:brightness-110 cursor-pointer"
+            className="focus-ring button-sm flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#EDEDED] px-3 py-2 text-[#141415] transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white active:scale-[0.98]"
           >
-            <Play className="h-3.5 w-3.5 fill-current" />
-            {t({ zh: `运行 ${activeSnippet.title}`, en: `Run ${activeSnippet.title}` })}
+            <Play size={16} weight="fill" />
+            <span>{t({ zh: `运行 ${activeSnippet.title}`, en: `Run ${activeSnippet.title}` })}</span>
           </button>
 
           {/* Interactive WebSocket message sender */}
-          <form onSubmit={handleSendWsMessage} className="flex gap-2 pt-1">
+          <form onSubmit={handleSendWsMessage} className="flex gap-2">
             <input
               type="text"
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               placeholder={t({
-                zh: '发送模拟 WebSocket 实时聊天消息测试回调调度...',
-                en: 'Send simulated WebSocket chat frame to test callback marshaling...',
+                zh: '发送模拟 WebSocket 实时聊天消息测试回调调度',
+                en: 'Send simulated WebSocket frame to test callback marshaling',
               })}
-              className="flex-1 rounded-xl border border-white/[0.1] bg-[#070B14] px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-violet-400/50"
+              className="focus-ring caption-4 flex-1 rounded-lg border border-white/[0.10] bg-[#141415] px-3 py-2 text-[#EDEDED] placeholder:text-[#85858B]"
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-violet-400/40 bg-violet-500/15 px-3.5 py-2 text-xs font-semibold text-violet-100 transition hover:bg-violet-500/25 cursor-pointer"
+              className="focus-ring btn-inset-highlight button-xsm inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/[0.10] bg-[#181818] px-3 py-2 text-[#EDEDED] transition-colors duration-300 hover:bg-[#272727]"
             >
-              <Send className="h-3.5 w-3.5" />
-              WS
+              <PaperPlaneTilt size={16} weight="regular" />
+              <span>WS</span>
             </button>
           </form>
         </div>
 
         {/* Right: Simulated Unity 60 FPS Game Loop & Console */}
-        <div className="flex flex-col space-y-3 rounded-2xl border border-white/[0.08] bg-[#090F1D] p-4 lg:col-span-6">
-          <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-white">
-              <Radio className="h-4 w-4 text-emerald-400" />
-              {t({ zh: 'Unity 引擎主线程与控制台模拟器', en: 'Simulated Unity Game Loop & Console' })}
+        <div className="surface-raised flex flex-col space-y-4 rounded-2xl p-4 lg:col-span-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
+            <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
+              <Broadcast size={16} weight="regular" className="text-[#4CC38A]" />
+              <span>{t({ zh: 'Unity 主线程与控制台模拟器', en: 'Simulated Unity game loop & console' })}</span>
             </div>
-            <div className="flex items-center gap-2 font-mono text-xs">
+            <div className="caption-4 flex items-center gap-2 font-mono tabular-nums">
               <span
-                className={`rounded-md px-2 py-0.5 font-bold ${
-                  fps >= 55
-                    ? 'bg-emerald-500/15 text-emerald-300'
-                    : 'bg-rose-500/20 text-rose-200'
+                className={`rounded border border-white/[0.08] bg-[#141415] px-2 py-0.5 ${
+                  fps >= 55 ? 'text-[#4CC38A]' : 'text-[#E5484D]'
                 }`}
               >
                 {fps} FPS
               </span>
-              <span className="text-[11px] text-slate-400">Frame #{frameTick}</span>
+              <span className="caption-5 text-[#85858B]">Frame #{frameTick}</span>
             </div>
           </div>
 
+          <div className="h-px bg-white/[0.08]" />
+
           {/* Main Thread Queue Visualizer */}
-          <div className="rounded-xl border border-white/[0.07] bg-[#070B14] p-3">
-            <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
-              <span>UnityMainThreadDispatcher.ExecutionQueue</span>
-              <span className={dispatcherOn ? 'text-emerald-300' : 'text-rose-300'}>
-                {dispatcherOn ? 'MARSHALING ENABLED' : 'BYPASSED (UNSAFE)'}
+          <div className="surface-well rounded-xl p-3">
+            <div className="caption-5 flex items-center justify-between font-mono text-[#85858B]">
+              <span>UnityMainThreadDispatcher.Queue</span>
+              <span className={dispatcherOn ? 'text-[#4CC38A]' : 'text-[#E5484D]'}>
+                {dispatcherOn ? 'Marshaling on' : 'Bypassed'}
               </span>
             </div>
-            <div className="mt-2 flex min-h-[34px] flex-wrap items-center gap-2">
+            <div className="mt-2 flex min-h-[36px] flex-wrap items-center gap-2">
               {queuedJobs.length > 0 ? (
                 queuedJobs.map((job, i) => (
                   <span
                     key={i}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-violet-400/40 bg-violet-500/20 px-2.5 py-1 font-mono text-[11px] text-violet-100"
+                    className="caption-5 inline-flex items-center gap-2 rounded-lg border border-[#5B9BD5]/40 bg-[#1F1F1F] px-2.5 py-1 font-mono text-[#EDEDED]"
                   >
-                    <span className="h-1.5 w-1.5 animate-ping rounded-full bg-violet-300" />
-                    {job}
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#5B9BD5]" />
+                    <span>{job}</span>
                   </span>
                 ))
               ) : (
-                <span className="font-mono text-[11px] text-slate-500">
+                <span className="caption-5 font-mono text-[#85858B]">
                   {dispatcherOn
-                    ? t({ zh: '主线程队列空闲 · 等待异步任务入队...', en: 'Main-thread queue idle · Awaiting async callbacks...' })
-                    : t({ zh: '警告：后台线程将直接调用 UnityEngine API！', en: 'WARNING: Worker threads calling UnityEngine API directly!' })}
+                    ? t({ zh: '主线程队列空闲 · 等待异步任务入队', en: 'Main thread queue idle · awaiting async callbacks' })
+                    : t({ zh: '警告：后台线程将直接调用 UnityEngine API', en: 'Warning: worker threads will invoke UnityEngine API directly' })}
                 </span>
               )}
             </div>
           </div>
 
           {/* Unity Console Output */}
-          <div className="flex-1 rounded-xl border border-white/[0.07] bg-[#070B14] p-3">
-            <div className="mb-2 flex items-center gap-1.5 font-mono text-[10px] uppercase text-slate-400">
-              <Terminal className="h-3.5 w-3.5 text-violet-400" />
-              Unity Console / WebSocket Output
+          <div className="surface-well flex-1 rounded-xl p-3">
+            <div className="caption-5 mb-2 flex items-center gap-2 font-mono text-[#85858B]">
+              <Terminal size={14} weight="regular" />
+              <span>Unity console / WebSocket output</span>
             </div>
-            <div className="max-h-56 space-y-2 overflow-y-auto pr-1 font-mono text-[11px]">
+            <div className="max-h-56 space-y-2 overflow-y-auto font-mono">
               {logs.map((entry) => (
                 <div
                   key={entry.id}
-                  className={`flex items-start gap-2 rounded-lg border px-2.5 py-2 leading-relaxed ${
+                  className={`caption-5 flex items-start gap-2 rounded-lg border px-3 py-2 ${
                     entry.level === 'error'
-                      ? 'border-rose-500/45 bg-rose-500/15 text-rose-200'
+                      ? 'border-[#E5484D]/45 bg-[#181818] text-[#E5484D]'
                       : entry.level === 'main'
-                        ? 'border-emerald-400/25 bg-emerald-500/10 text-emerald-200'
-                        : 'border-white/[0.06] bg-white/[0.02] text-slate-300'
+                        ? 'border-[#4CC38A]/30 bg-[#181818] text-[#EDEDED]'
+                        : 'border-white/[0.06] bg-[#141415] text-[#A1A1A6]'
                   }`}
                 >
                   {entry.level === 'error' ? (
-                    <AlertOctagon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" />
+                    <WarningOctagon size={14} weight="regular" className="mt-0.5 shrink-0 text-[#E5484D]" />
                   ) : entry.level === 'main' ? (
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                    <CheckCircle size={14} weight="regular" className="mt-0.5 shrink-0 text-[#4CC38A]" />
                   ) : (
-                    <Cpu className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-400" />
+                    <Cpu size={14} weight="regular" className="mt-0.5 shrink-0 text-[#5B9BD5]" />
                   )}
                   <div className="min-w-0 flex-1">
-                    <span className="mr-2 text-[10px] opacity-60">{entry.time}</span>
+                    <span className="mr-2 tabular-nums text-[#85858B]">{entry.time}</span>
                     <span className="break-words">{entry.text}</span>
                   </div>
                 </div>

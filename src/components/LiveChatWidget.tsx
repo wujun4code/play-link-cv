@@ -1,23 +1,22 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
-  AlertCircle,
-  AtSign,
-  Bot,
+  ArrowsClockwise,
+  At,
+  CaretDown,
+  CaretUp,
+  ChatCircle,
   Check,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Loader2,
-  MessageSquare,
-  Minimize2,
-  RefreshCw,
-  Send,
+  CheckCircle,
+  CircleNotch,
+  Minus,
+  PaperPlaneTilt,
+  Robot,
   ShieldCheck,
-  Sparkles,
-  UserRound,
+  User,
+  WarningCircle,
   X,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { useI18n } from '../i18n/context';
 import type { Locale } from '../i18n/types';
 import {
@@ -39,6 +38,7 @@ import {
 
 const OPEN_POLL_INTERVAL_MS = 2500;
 const MINIMIZED_POLL_INTERVAL_MS = 12000;
+const EASE_WEIGHTED = [0.22, 1, 0.36, 1] as const;
 
 const STARTER_PROMPTS: Record<Locale, string[]> = {
   zh: [
@@ -47,7 +47,7 @@ const STARTER_PROMPTS: Record<Locale, string[]> = {
     '想约吴骏本人聊远程岗位',
   ],
   en: [
-    'Walk me through your .NET + AI stack',
+    'Walk me through your .NET and AI stack',
     'Check fit against a JD',
     "I'd like to chat with Jun directly",
   ],
@@ -134,8 +134,8 @@ function renderHighlightedContent(
           key={idx}
           className={
             isVisitor
-              ? 'inline-block rounded bg-white/20 px-1 py-0.5 font-medium text-white'
-              : 'inline-block rounded bg-indigo-500/20 px-1 py-0.5 font-medium text-indigo-200 ring-1 ring-inset ring-indigo-400/30'
+              ? 'inline-block rounded bg-black/10 px-1 font-medium text-[#141415]'
+              : 'inline-block rounded border border-[#5B9BD5]/30 bg-[#5B9BD5]/15 px-1 font-medium text-[#EDEDED]'
           }
         >
           {part}
@@ -163,6 +163,7 @@ function detectMentionTrigger(text: string, cursorPos: number): MentionMatch | n
 
 export const LiveChatWidget: React.FC = () => {
   const { locale } = useI18n();
+  const shouldReduceMotion = useReducedMotion();
 
   const [isOpen, setIsOpen] = useState(false);
   const [session, setSession] = useState<StoredChatSession | null>(() => loadStoredSession());
@@ -205,7 +206,6 @@ export const LiveChatWidget: React.FC = () => {
     isOpenRef.current = isOpen;
   }, [isOpen]);
 
-  // Keep highest positive server message id in a ref for polling
   useEffect(() => {
     let maxId = lastServerIdRef.current;
     for (const msg of messages) {
@@ -216,7 +216,6 @@ export const LiveChatWidget: React.FC = () => {
     lastServerIdRef.current = maxId;
   }, [messages]);
 
-  // Auto-scroll to newest message when open
   useEffect(() => {
     if (!isOpen) return;
     const id = window.requestAnimationFrame(() => {
@@ -225,7 +224,6 @@ export const LiveChatWidget: React.FC = () => {
     return () => window.cancelAnimationFrame(id);
   }, [isOpen, messages.length, sending]);
 
-  // Auto-resize composer textarea
   useEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
@@ -233,7 +231,6 @@ export const LiveChatWidget: React.FC = () => {
     el.style.height = `${Math.min(el.scrollHeight, 108)}px`;
   }, [input, isOpen]);
 
-  // Filter bots for @ mention popover (strictly from backend allowedBots)
   const filteredBots = useMemo(() => {
     if (mentionMode === 'button' || !mentionRange?.query) {
       return allowedBots;
@@ -252,7 +249,6 @@ export const LiveChatWidget: React.FC = () => {
     setMentionIndex(0);
   }, [filteredBots.length, mentionOpen]);
 
-  // Ensure session is initialized / resumed
   const ensureSession = useCallback(async () => {
     if (initInFlightRef.current) return;
     initInFlightRef.current = true;
@@ -310,7 +306,6 @@ export const LiveChatWidget: React.FC = () => {
     }
   }, [locale]);
 
-  // Silently seed existing stored session on mount so background unread polling has accurate lastId
   useEffect(() => {
     if (!session || sessionReady || seededStoredSessionRef.current) return;
     seededStoredSessionRef.current = true;
@@ -347,16 +342,17 @@ export const LiveChatWidget: React.FC = () => {
     };
   }, [session, sessionReady]);
 
-  // Open panel -> initialize/resume session & clear unread
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setMentionOpen(false);
+      return;
+    }
     setUnreadCount(0);
     if (!sessionReady) {
       void ensureSession();
     }
   }, [isOpen, sessionReady, ensureSession]);
 
-  // Sync language changes to active session
   useEffect(() => {
     if (prevLocaleRef.current === locale) return;
     prevLocaleRef.current = locale;
@@ -371,7 +367,6 @@ export const LiveChatWidget: React.FC = () => {
     });
   }, [locale, session]);
 
-  // Incremental polling (2500ms while open, 12000ms while minimized if session exists)
   useEffect(() => {
     if (!session) return;
     const intervalMs = isOpen ? OPEN_POLL_INTERVAL_MS : MINIMIZED_POLL_INTERVAL_MS;
@@ -410,7 +405,7 @@ export const LiveChatWidget: React.FC = () => {
           }
         }
       } catch {
-        // Silent retry on next interval so transient blips don't disrupt UX
+        // Silent retry on next interval
       } finally {
         inFlight = false;
       }
@@ -640,50 +635,45 @@ export const LiveChatWidget: React.FC = () => {
 
   const launcherTitle = locale === 'zh' ? '和骏聊聊' : 'Chat with Jun';
   const launcherSubtitle =
-    locale === 'zh' ? 'AI 助理秒回 · 本人随时在线' : 'AI Assistant · Direct to Jun';
+    locale === 'zh' ? 'AI 助理秒回 · 本人随时在线' : 'AI assistant · Direct to Jun';
 
   return (
     <div className="no-print print:hidden">
-      {/* Floating Launcher Button (Bottom-Right) */}
+      {/* Floating Launcher Button (Flat Graphite, 16px outer - 8px padding = 8px inner radius) */}
       <AnimatePresence>
         {!isOpen && (
           <motion.button
             type="button"
             key="chat-launcher"
-            initial={{ opacity: 0, y: 18, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 14, scale: 0.94 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            transition={{ duration: 0.3, ease: EASE_WEIGHTED }}
             onClick={() => setIsOpen(true)}
             title={launcherSubtitle}
             aria-label={`${launcherTitle} — ${launcherSubtitle}`}
             data-testid="live-chat-launcher"
-            className="group fixed right-4 bottom-4 z-40 flex max-w-[calc(100vw-2rem)] cursor-pointer items-center gap-3 rounded-2xl border border-white/[0.14] bg-[#0D1322]/95 px-4 py-2.5 text-left shadow-[0_18px_50px_-14px_rgba(0,0,0,0.85),0_0_0_1px_rgba(99,102,241,0.16)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400/50 hover:bg-[#111A30] hover:shadow-[0_22px_54px_-14px_rgba(79,70,229,0.45)] sm:right-6 sm:bottom-6"
+            className="focus-ring btn-inset-highlight group fixed right-4 bottom-4 z-40 flex max-w-[calc(100vw-2rem)] cursor-pointer items-center gap-3 rounded-2xl border border-white/[0.12] bg-[#181818]/95 p-2 pr-4 text-left backdrop-blur-xl transition-[background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.20] hover:bg-[#1F1F1F] active:scale-[0.98] sm:right-6 sm:bottom-6"
           >
-            {/* Glowing Avatar Orb */}
-            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-indigo-400/35 bg-gradient-to-br from-indigo-500/25 via-violet-500/20 to-emerald-500/20 text-indigo-200 shadow-inner transition group-hover:border-indigo-400/60">
-              <MessageSquare className="h-4 w-4 text-indigo-200" />
-              <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0D1322]" />
-              </span>
+            {/* Flat Icon Container */}
+            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.10] bg-[#1F1F1F] text-[#EDEDED]">
+              <ChatCircle size={16} weight="regular" />
+              <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-[#4CC38A] ring-2 ring-[#181818]" />
             </span>
 
             {/* Bilingual Copy */}
             <span className="min-w-0">
-              <span className="flex items-center gap-1.5 text-sm font-semibold tracking-tight text-white">
-                <span className="truncate">{launcherTitle}</span>
-              </span>
-              <span className="block truncate text-[11px] font-medium text-slate-400 transition group-hover:text-slate-300">
+              <span className="title-4 block truncate text-[#EDEDED]">{launcherTitle}</span>
+              <span className="caption-5 block truncate text-[#85858B] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-[#A1A1A6]">
                 {launcherSubtitle}
               </span>
             </span>
 
-            {/* Unread Badge */}
+            {/* Unread Count Badge */}
             {unreadCount > 0 && (
               <span
                 data-testid="live-chat-unread-badge"
-                className="absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-400 px-1.5 font-mono text-[11px] font-bold text-slate-950 shadow-lg ring-2 ring-[#070B14]"
+                className="caption-3 absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#EDEDED] px-1.5 font-mono tabular-nums text-[#141415] ring-2 ring-[#141415]"
               >
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
@@ -692,7 +682,7 @@ export const LiveChatWidget: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* Group Chat Panel */}
+      {/* Group Chat Panel (Flat Graphite, Nested Radii) */}
       <AnimatePresence>
         {isOpen && (
           <motion.section
@@ -701,37 +691,32 @@ export const LiveChatWidget: React.FC = () => {
             aria-label={
               locale === 'zh'
                 ? '在线群聊 · play.link-cv.com'
-                : 'Live Group Chat · play.link-cv.com'
+                : 'Live group chat · play.link-cv.com'
             }
             data-testid="live-chat-panel"
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 18, scale: 0.96 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-x-3 bottom-3 z-40 flex h-[min(84dvh,650px)] flex-col overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0D1322]/96 shadow-[0_28px_80px_-20px_rgba(0,0,0,0.9),0_0_0_1px_rgba(148,163,184,0.08)] backdrop-blur-2xl sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[420px]"
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.3, ease: EASE_WEIGHTED }}
+            className="fixed inset-x-3 bottom-3 z-40 flex h-[min(84dvh,640px)] flex-col overflow-hidden rounded-2xl border border-white/[0.12] bg-[#181818] sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[420px]"
           >
             {/* Header */}
-            <header className="shrink-0 border-b border-white/[0.08] bg-gradient-to-b from-[#131C32] to-[#0D1322] px-4 pt-3.5 pb-3">
-              <div className="flex items-start justify-between gap-2">
+            <header className="shrink-0 bg-[#1F1F1F] p-4">
+              <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h2 className="truncate font-display text-sm font-bold tracking-tight text-white">
-                      {locale === 'zh'
-                        ? '在线群聊 · play.link-cv.com'
-                        : 'Live Group Chat · play.link-cv.com'}
-                    </h2>
-                  </div>
+                  <h2 className="title-4 truncate text-[#EDEDED]">
+                    {locale === 'zh'
+                      ? '在线群聊 · play.link-cv.com'
+                      : 'Live group chat · play.link-cv.com'}
+                  </h2>
 
-                  {/* Live Status Pill */}
-                  <div className="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-200">
-                    <span className="relative flex h-1.5 w-1.5 shrink-0">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    </span>
+                  {/* Quiet Live Status Line */}
+                  <div className="caption-5 mt-1 flex items-center gap-2 text-[#A1A1A6]">
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-[#4CC38A]" />
                     <span className="truncate">
                       {locale === 'zh'
-                        ? '骏的助理秒回 · 吴骏实时在线'
-                        : "Jun's Assistant Live · Direct to Jun"}
+                        ? '骏的助理在线 · 同步吴骏本人'
+                        : "Jun's assistant live · Direct to Jun"}
                     </span>
                   </div>
                 </div>
@@ -741,40 +726,34 @@ export const LiveChatWidget: React.FC = () => {
                   onClick={() => setIsOpen(false)}
                   aria-label={locale === 'zh' ? '最小化聊天窗口' : 'Minimize chat panel'}
                   data-testid="live-chat-close"
-                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-slate-300 transition hover:border-white/[0.16] hover:bg-white/[0.1] hover:text-white"
+                  className="focus-ring inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/[0.10] bg-[#181818] text-[#A1A1A6] transition-[background-color,color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#272727] hover:text-[#EDEDED] active:scale-[0.98]"
                 >
-                  <Minimize2 className="h-4 w-4" />
+                  <Minus size={16} weight="regular" />
                 </button>
               </div>
 
-              {/* Participant Pills */}
+              {/* Participant Meta Strip */}
               <div
-                className="mt-2.5 flex flex-wrap items-center gap-1.5"
+                className="mt-3 flex flex-wrap items-center gap-2"
                 data-testid="live-chat-participants"
               >
-                {/* Owner pill: Jun Wu */}
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-200">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                <span className="caption-5 inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#181818] px-2 py-1 text-[#EDEDED]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#4CC38A]" />
                   <span>{locale === 'zh' ? '吴骏' : 'Jun Wu'}</span>
                 </span>
 
-                {/* Dynamic allowedBots pills */}
                 {allowedBots.map((bot) => {
                   const isDefault = isDefaultAssistantBot(bot);
                   return (
                     <span
                       key={bot.botId}
-                      className={
-                        isDefault
-                          ? 'inline-flex items-center gap-1 rounded-full border border-violet-400/30 bg-violet-500/15 px-2 py-0.5 text-[11px] font-medium text-violet-200'
-                          : 'inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-cyan-500/15 px-2 py-0.5 text-[11px] font-medium text-cyan-200'
-                      }
+                      className="caption-5 inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#181818] px-2 py-1 font-mono text-[#A1A1A6]"
                     >
-                      {isDefault ? (
-                        <Sparkles className="h-2.5 w-2.5 text-violet-300" />
-                      ) : (
-                        <Bot className="h-2.5 w-2.5 text-cyan-300" />
-                      )}
+                      <Robot
+                        size={14}
+                        weight="regular"
+                        className={isDefault ? 'text-[#5B9BD5]' : 'text-[#85858B]'}
+                      />
                       <span>@{getBotDisplayName(bot, locale)}</span>
                     </span>
                   );
@@ -782,8 +761,10 @@ export const LiveChatWidget: React.FC = () => {
               </div>
             </header>
 
+            <div className="h-px bg-white/[0.08]" />
+
             {/* Optional Visitor Identity Strip */}
-            <div className="shrink-0 border-b border-white/[0.07] bg-[#0B111E] px-4 py-2">
+            <div className="shrink-0 bg-[#141415] px-4 py-2">
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
@@ -793,151 +774,138 @@ export const LiveChatWidget: React.FC = () => {
                     setIdentityOpen((v) => !v);
                   }}
                   data-testid="live-chat-identity-toggle"
-                  className="flex min-w-0 cursor-pointer items-center gap-1.5 text-xs text-slate-300 transition hover:text-white"
+                  className="focus-ring caption-4 flex min-w-0 cursor-pointer items-center gap-2 rounded py-1 text-[#A1A1A6] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-[#EDEDED]"
                 >
-                  <UserRound className="h-3.5 w-3.5 shrink-0 text-indigo-400" />
+                  <User size={16} weight="regular" className="shrink-0 text-[#85858B]" />
                   {visitorName || visitorRole ? (
-                    <span className="truncate font-medium text-indigo-200">
+                    <span className="truncate text-[#EDEDED]">
                       {[visitorName, visitorRole].filter(Boolean).join(' · ')}
                     </span>
                   ) : (
-                    <span className="truncate text-slate-400">
+                    <span className="truncate text-[#85858B]">
                       {locale === 'zh'
-                        ? '填写称呼/公司（可选）'
-                        : 'Add name / company (optional)'}
+                        ? '填写称呼或公司（可选）'
+                        : 'Add name or company (optional)'}
                     </span>
                   )}
                   {identityOpen ? (
-                    <ChevronUp className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                    <CaretUp size={14} weight="regular" className="shrink-0 text-[#85858B]" />
                   ) : (
-                    <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                    <CaretDown size={14} weight="regular" className="shrink-0 text-[#85858B]" />
                   )}
                 </button>
 
                 {identitySavedNotice && (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-emerald-300">
-                    <Check className="h-3 w-3" />
-                    {locale === 'zh' ? '已同步给吴骏' : 'Synced to Jun'}
+                  <span className="caption-5 inline-flex shrink-0 items-center gap-1 text-[#4CC38A]">
+                    <Check size={14} weight="regular" />
+                    <span>{locale === 'zh' ? '已同步给吴骏' : 'Synced to Jun'}</span>
                   </span>
                 )}
               </div>
 
-              <AnimatePresence initial={false}>
-                {identityOpen && (
-                  <motion.form
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.16 }}
-                    onSubmit={handleSaveIdentity}
-                    className="overflow-hidden"
-                  >
-                    <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      <input
-                        type="text"
-                        value={draftName}
-                        onChange={(e) => setDraftName(e.target.value)}
-                        maxLength={40}
-                        placeholder={locale === 'zh' ? '你的称呼 / 姓名' : 'Your name'}
-                        className="w-full rounded-lg border border-white/[0.1] bg-[#070B14] px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-400/60 focus:outline-none"
-                      />
-                      <input
-                        type="text"
-                        value={draftRole}
-                        onChange={(e) => setDraftRole(e.target.value)}
-                        maxLength={60}
-                        placeholder={
-                          locale === 'zh' ? '公司 / 职位（如 HR、CTO）' : 'Role / Company'
-                        }
-                        className="w-full rounded-lg border border-white/[0.1] bg-[#070B14] px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-400/60 focus:outline-none"
-                      />
-                    </div>
-                    <div className="mt-2 flex items-center justify-end gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setIdentityOpen(false)}
-                        className="cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-medium text-slate-400 transition hover:bg-white/[0.06] hover:text-slate-200"
-                      >
-                        {locale === 'zh' ? '取消' : 'Cancel'}
-                      </button>
-                      <button
-                        type="submit"
-                        disabled={savingIdentity || !session}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-indigo-400/40 bg-indigo-500/20 px-2.5 py-1 text-[11px] font-semibold text-indigo-100 transition hover:bg-indigo-500/30 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        {savingIdentity && <Loader2 className="h-3 w-3 animate-spin" />}
-                        {locale === 'zh' ? '保存' : 'Save'}
-                      </button>
-                    </div>
-                  </motion.form>
-                )}
-              </AnimatePresence>
+              {identityOpen && (
+                <form onSubmit={handleSaveIdentity} className="mt-2 pb-1">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <input
+                      type="text"
+                      value={draftName}
+                      onChange={(e) => setDraftName(e.target.value)}
+                      maxLength={40}
+                      placeholder={locale === 'zh' ? '你的称呼 / 姓名' : 'Your name'}
+                      className="focus-ring caption-5 w-full rounded-lg border border-white/[0.10] bg-[#181818] px-3 py-2 text-[#EDEDED] placeholder:text-[#85858B]"
+                    />
+                    <input
+                      type="text"
+                      value={draftRole}
+                      onChange={(e) => setDraftRole(e.target.value)}
+                      maxLength={60}
+                      placeholder={
+                        locale === 'zh' ? '公司 / 职位（如 HR、CTO）' : 'Role / Company'
+                      }
+                      className="focus-ring caption-5 w-full rounded-lg border border-white/[0.10] bg-[#181818] px-3 py-2 text-[#EDEDED] placeholder:text-[#85858B]"
+                    />
+                  </div>
+                  <div className="mt-2 flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setIdentityOpen(false)}
+                      className="focus-ring button-xsm cursor-pointer rounded-lg px-3 py-1.5 text-[#85858B] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#1F1F1F] hover:text-[#EDEDED]"
+                    >
+                      {locale === 'zh' ? '取消' : 'Cancel'}
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={savingIdentity || !session}
+                      className="focus-ring button-xsm inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#EDEDED] px-3 py-1.5 text-[#141415] transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {savingIdentity && <CircleNotch size={14} className="animate-spin" />}
+                      <span>{locale === 'zh' ? '保存' : 'Save'}</span>
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
 
-            {/* Scope & Safety Banner */}
-            <div className="shrink-0 border-b border-white/[0.06] bg-indigo-950/25 px-4 py-1.5">
-              <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-400">
-                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-300/80" />
+            <div className="h-px bg-white/[0.08]" />
+
+            {/* Scope & Safety Notice */}
+            <div className="shrink-0 bg-[#141415] px-4 py-2">
+              <p className="caption-5 flex items-start gap-2 text-[#85858B]">
+                <ShieldCheck size={16} weight="regular" className="mt-0.5 shrink-0 text-[#85858B]" />
                 <span>
                   {locale === 'zh'
                     ? '仅限交流吴骏的简历、项目、工作与 JD 岗位；默认仅可 @骏的助理，其他专属助理需吴骏授权后方可加入。'
-                    : "Chat scope: Jun Wu's resume, projects, roles & JDs only. Only @Jun's Assistant is enabled by default; other assistants require Jun's approval."}
+                    : "Scope: Jun Wu's resume, projects, roles, and JDs only. Only @Jun's Assistant is enabled by default; other assistants require Jun's approval."}
                 </span>
               </p>
             </div>
 
+            <div className="h-px bg-white/[0.08]" />
+
             {/* Error Banner */}
-            <AnimatePresence>
-              {errorMsg && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  className="shrink-0 overflow-hidden border-b border-rose-400/20 bg-rose-950/50 px-4 py-2"
-                >
-                  <div className="flex items-center justify-between gap-2 text-xs text-rose-200">
-                    <span className="flex items-center gap-1.5">
-                      <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-400" />
-                      <span>{errorMsg}</span>
-                    </span>
-                    <div className="flex shrink-0 items-center gap-1">
-                      {!sessionReady && (
-                        <button
-                          type="button"
-                          onClick={() => void ensureSession()}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded border border-rose-400/30 bg-rose-500/15 px-2 py-0.5 text-[11px] font-medium text-rose-100 hover:bg-rose-500/25"
-                        >
-                          <RefreshCw className="h-3 w-3" />
-                          {locale === 'zh' ? '重试' : 'Retry'}
-                        </button>
-                      )}
+            {errorMsg && (
+              <div className="shrink-0 bg-[#1F1F1F] px-4 py-2">
+                <div className="caption-4 flex items-center justify-between gap-2 text-[#E5484D]">
+                  <span className="flex items-center gap-2">
+                    <WarningCircle size={16} weight="regular" className="shrink-0" />
+                    <span>{errorMsg}</span>
+                  </span>
+                  <div className="flex shrink-0 items-center gap-1">
+                    {!sessionReady && (
                       <button
                         type="button"
-                        onClick={() => setErrorMsg(null)}
-                        aria-label="Dismiss error"
-                        className="cursor-pointer rounded p-0.5 text-rose-300 hover:bg-rose-500/20"
+                        onClick={() => void ensureSession()}
+                        className="focus-ring caption-4 inline-flex cursor-pointer items-center gap-1 rounded border border-white/[0.10] bg-[#181818] px-2 py-1 text-[#EDEDED] hover:bg-[#272727]"
                       >
-                        <X className="h-3.5 w-3.5" />
+                        <ArrowsClockwise size={14} weight="regular" />
+                        <span>{locale === 'zh' ? '重试' : 'Retry'}</span>
                       </button>
-                    </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setErrorMsg(null)}
+                      aria-label="Dismiss error"
+                      className="focus-ring cursor-pointer rounded p-1 text-[#A1A1A6] hover:bg-[#272727] hover:text-[#EDEDED]"
+                    >
+                      <X size={14} weight="regular" />
+                    </button>
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                </div>
+              </div>
+            )}
 
             {/* Message List */}
             <div
-              className="flex-1 space-y-3 overflow-y-auto px-4 py-3.5"
+              className="flex-1 space-y-3 overflow-y-auto bg-[#141415] p-4"
               data-testid="live-chat-messages"
             >
               {initializing && messages.length === 0 ? (
-                <div className="flex h-full flex-col items-center justify-center gap-2.5 text-slate-400">
-                  <Loader2 className="h-5 w-5 animate-spin text-indigo-400" />
-                  <span className="text-xs">
-                    {locale === 'zh'
-                      ? '正在连接在线群聊…'
-                      : 'Connecting to live chat…'}
-                  </span>
+                <div className="space-y-3 py-2" aria-label="Loading messages">
+                  <div className="h-12 w-3/4 rounded-xl bg-[#1F1F1F]" />
+                  <div className="ml-auto h-10 w-1/2 rounded-xl bg-[#272727]" />
+                  <p className="caption-5 text-center text-[#85858B]">
+                    {locale === 'zh' ? '正在连接在线群聊…' : 'Connecting to live chat…'}
+                  </p>
                 </div>
               ) : (
                 <>
@@ -950,8 +918,8 @@ export const LiveChatWidget: React.FC = () => {
 
                     if (msg.sender_type === 'system') {
                       return (
-                        <div key={msg.id} className="flex justify-center py-0.5">
-                          <span className="rounded-full border border-white/[0.08] bg-white/[0.05] px-3 py-1 text-center text-[11px] text-slate-300">
+                        <div key={msg.id} className="flex justify-center py-1">
+                          <span className="caption-5 rounded-lg border border-white/[0.08] bg-[#181818] px-3 py-1 text-center text-[#85858B]">
                             {renderHighlightedContent(msg.content, allowedBots, false)}
                           </span>
                         </div>
@@ -961,12 +929,12 @@ export const LiveChatWidget: React.FC = () => {
                     if (msg.sender_type === 'visitor') {
                       return (
                         <div key={msg.id} className="flex flex-col items-end">
-                          <div className="max-w-[85%] rounded-2xl rounded-br-sm border border-indigo-400/35 bg-gradient-to-br from-indigo-600 to-indigo-500/95 px-3.5 py-2.5 text-[13px] leading-relaxed text-white shadow-md">
+                          <div className="body-6 max-w-[85%] rounded-xl rounded-br bg-[#EDEDED] px-3 py-2 text-[#141415]">
                             <p className="whitespace-pre-wrap break-words">
                               {renderHighlightedContent(msg.content, allowedBots, true)}
                             </p>
                           </div>
-                          <span className="mt-1 px-1 text-[10px] text-slate-500">
+                          <span className="caption-5 mt-1 px-1 font-mono tabular-nums text-[#85858B]">
                             {senderName || (locale === 'zh' ? '你' : 'You')}
                             {timeStr ? ` · ${timeStr}` : ''}
                           </span>
@@ -977,18 +945,6 @@ export const LiveChatWidget: React.FC = () => {
                     const isOwner = msg.sender_type === 'owner';
                     const isAssistant = msg.sender_type === 'assistant';
 
-                    const cardClasses = isOwner
-                      ? 'border-emerald-400/30 bg-emerald-950/35'
-                      : isAssistant
-                        ? 'border-violet-400/25 bg-violet-950/30'
-                        : 'border-cyan-400/30 bg-cyan-950/30';
-
-                    const badgeClasses = isOwner
-                      ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-200'
-                      : isAssistant
-                        ? 'border-violet-400/35 bg-violet-500/15 text-violet-200'
-                        : 'border-cyan-400/35 bg-cyan-500/15 text-cyan-200';
-
                     const badgeLabel = isOwner
                       ? locale === 'zh'
                         ? '本人 · 已认证'
@@ -996,10 +952,10 @@ export const LiveChatWidget: React.FC = () => {
                       : isAssistant
                         ? locale === 'zh'
                           ? 'AI 助理'
-                          : 'AI Assistant'
+                          : 'AI assistant'
                         : locale === 'zh'
-                          ? '专属助理 · 只读授权'
-                          : 'Assistant · Read-Only';
+                          ? '专属助理 · 只读'
+                          : 'Assistant · Read only';
 
                     const displaySender =
                       senderName ||
@@ -1017,25 +973,27 @@ export const LiveChatWidget: React.FC = () => {
 
                     return (
                       <div key={msg.id} className="flex flex-col items-start">
-                        <div className="mb-1 flex flex-wrap items-center gap-1.5 px-0.5">
-                          <span className="text-[11px] font-semibold text-slate-200">
-                            {displaySender}
-                          </span>
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.25 text-[10px] font-medium ${badgeClasses}`}
-                          >
-                            {isOwner && <CheckCircle2 className="h-2.5 w-2.5" />}
-                            {isAssistant && <Sparkles className="h-2.5 w-2.5" />}
-                            {!isOwner && !isAssistant && <Bot className="h-2.5 w-2.5" />}
+                        <div className="mb-1 flex flex-wrap items-center gap-2 px-1">
+                          <span className="caption-3 text-[#EDEDED]">{displaySender}</span>
+                          <span className="caption-5 inline-flex items-center gap-1 rounded border border-white/[0.08] bg-[#1F1F1F] px-2 py-0.5 text-[#A1A1A6]">
+                            {isOwner ? (
+                              <CheckCircle size={12} weight="regular" className="text-[#4CC38A]" />
+                            ) : (
+                              <Robot
+                                size={12}
+                                weight="regular"
+                                className={isAssistant ? 'text-[#5B9BD5]' : 'text-[#85858B]'}
+                              />
+                            )}
                             <span>{badgeLabel}</span>
                           </span>
                           {timeStr && (
-                            <span className="text-[10px] text-slate-500">{timeStr}</span>
+                            <span className="caption-5 font-mono tabular-nums text-[#85858B]">
+                              {timeStr}
+                            </span>
                           )}
                         </div>
-                        <div
-                          className={`max-w-[90%] rounded-2xl rounded-tl-sm border px-3.5 py-2.5 text-[13px] leading-relaxed text-slate-100 shadow-sm ${cardClasses}`}
-                        >
+                        <div className="body-6 max-w-[90%] rounded-xl rounded-tl border border-white/[0.08] bg-[#1F1F1F] px-3 py-2 text-[#EDEDED]">
                           <p className="whitespace-pre-wrap break-words">
                             {renderHighlightedContent(msg.content, allowedBots, false)}
                           </p>
@@ -1044,19 +1002,19 @@ export const LiveChatWidget: React.FC = () => {
                     );
                   })}
 
-                  {/* Starter Prompt Chips (only before visitor sends first message) */}
+                  {/* Starter Prompt Chips */}
                   {!hasVisitorSentMessage && sessionReady && !sending && (
-                    <div className="pt-1" data-testid="live-chat-starters">
-                      <p className="mb-2 text-[11px] font-medium text-slate-400">
-                        {locale === 'zh' ? '试试这样开场：' : 'Quick starters:'}
+                    <div className="pt-2" data-testid="live-chat-starters">
+                      <p className="caption-5 mb-2 text-[#85858B]">
+                        {locale === 'zh' ? '试试这样开场' : 'Quick starters'}
                       </p>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap gap-2">
                         {STARTER_PROMPTS[locale].map((prompt) => (
                           <button
                             key={prompt}
                             type="button"
                             onClick={() => void handleSendText(prompt)}
-                            className="cursor-pointer rounded-xl border border-indigo-400/25 bg-indigo-500/10 px-3 py-1.5 text-left text-xs font-medium text-indigo-100 transition hover:border-indigo-400/55 hover:bg-indigo-500/20 hover:text-white"
+                            className="focus-ring caption-4 cursor-pointer rounded-lg border border-white/[0.10] bg-[#181818] px-3 py-2 text-left text-[#EDEDED] transition-[background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.16] hover:bg-[#272727] active:scale-[0.98]"
                           >
                             {prompt}
                           </button>
@@ -1065,23 +1023,19 @@ export const LiveChatWidget: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Typing / Sending Indicator */}
+                  {/* Sending / Replying Indicator */}
                   {sending && (
                     <div className="flex items-center gap-2 pt-1">
-                      <div className="inline-flex items-center gap-2 rounded-2xl rounded-tl-sm border border-violet-400/25 bg-violet-950/35 px-3 py-2 text-xs text-violet-200">
-                        <span className="flex items-center gap-1">
-                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-violet-300 [animation-delay:-0.25s]" />
-                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-violet-300 [animation-delay:-0.12s]" />
-                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-violet-300" />
-                        </span>
-                        <span className="text-[11px] text-violet-200/90">
+                      <div className="caption-5 inline-flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#1F1F1F] px-3 py-2 text-[#A1A1A6]">
+                        <CircleNotch size={14} weight="regular" className="animate-spin text-[#5B9BD5]" />
+                        <span>
                           {sendingExpectsAssistantReply
                             ? locale === 'zh'
                               ? '骏的助理正在回复…'
-                              : "Jun's Assistant is replying…"
+                              : "Jun's assistant is replying…"
                             : locale === 'zh'
                               ? '正在发送并同步给吴骏…'
-                              : 'Sending & syncing to Jun…'}
+                              : 'Sending and syncing to Jun…'}
                         </span>
                       </div>
                     </div>
@@ -1091,38 +1045,39 @@ export const LiveChatWidget: React.FC = () => {
               <div ref={messagesEndRef} />
             </div>
 
+            <div className="h-px bg-white/[0.08]" />
+
             {/* Composer Area + Floating @ Mention Popover */}
-            <div className="relative shrink-0 border-t border-white/[0.08] bg-[#090E1B] px-3 pt-2.5 pb-3">
+            <div className="relative shrink-0 bg-[#181818] p-3">
               {/* @ Mention Autocomplete Popover */}
               <AnimatePresence>
                 {mentionOpen && (
                   <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 6, scale: 0.98 }}
-                    transition={{ duration: 0.14 }}
+                    initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                    transition={{ duration: 0.2, ease: EASE_WEIGHTED }}
                     role="listbox"
                     aria-label={locale === 'zh' ? '可 @ 的助理与 Bot' : 'Mentionable bots'}
                     data-testid="live-chat-mention-popover"
-                    className="absolute inset-x-3 bottom-full mb-2 overflow-hidden rounded-xl border border-white/[0.14] bg-[#10182B]/98 shadow-2xl backdrop-blur-xl"
+                    className="absolute inset-x-3 bottom-full mb-2 overflow-hidden rounded-xl border border-white/[0.12] bg-[#1F1F1F]"
                   >
-                    <div className="flex items-center justify-between border-b border-white/[0.07] px-3 py-1.5 text-[11px] font-medium text-slate-400">
+                    <div className="caption-5 flex items-center justify-between px-3 py-2 text-[#85858B]">
                       <span>
-                        {locale === 'zh'
-                          ? '选择要 @ 的群内助理'
-                          : 'Mention an authorized bot'}
+                        {locale === 'zh' ? '选择要 @ 的群内助理' : 'Mention an authorized assistant'}
                       </span>
-                      <span className="font-mono text-[10px] text-slate-500">ESC</span>
+                      <span className="rounded border border-white/[0.10] bg-[#181818] px-1.5 py-0.5 font-mono text-[#A1A1A6]">
+                        Esc
+                      </span>
                     </div>
+                    <div className="h-px bg-white/[0.08]" />
 
                     {filteredBots.length === 0 ? (
-                      <div className="px-3 py-2.5 text-xs text-slate-400">
-                        {locale === 'zh'
-                          ? '没有匹配的已授权 Bot'
-                          : 'No matching authorized bots'}
+                      <div className="caption-5 px-3 py-3 text-[#85858B]">
+                        {locale === 'zh' ? '没有匹配的已授权助理' : 'No matching authorized assistants'}
                       </div>
                     ) : (
-                      <ul className="max-h-44 overflow-y-auto p-1.5">
+                      <ul className="max-h-44 overflow-y-auto p-1">
                         {filteredBots.map((bot, index) => {
                           const isDefault = isDefaultAssistantBot(bot);
                           const active = index === mentionIndex;
@@ -1137,54 +1092,41 @@ export const LiveChatWidget: React.FC = () => {
                               <button
                                 type="button"
                                 onMouseDown={(e) => {
-                                  // Keep textarea focus clean
                                   e.preventDefault();
                                   insertBotMention(bot);
                                 }}
                                 onMouseEnter={() => setMentionIndex(index)}
                                 data-testid={`mention-option-${bot.botId}`}
-                                className={`flex w-full cursor-pointer items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition ${
+                                className={`flex w-full cursor-pointer items-start gap-2 rounded-lg p-2 text-left transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                                   active
-                                    ? 'bg-indigo-500/20 text-white'
-                                    : 'text-slate-200 hover:bg-white/[0.06]'
+                                    ? 'bg-[#272727] text-[#EDEDED]'
+                                    : 'text-[#A1A1A6] hover:bg-[#272727]'
                                 }`}
                               >
-                                <span
-                                  className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border ${
-                                    isDefault
-                                      ? 'border-violet-400/35 bg-violet-500/15 text-violet-300'
-                                      : 'border-cyan-400/35 bg-cyan-500/15 text-cyan-300'
-                                  }`}
-                                >
-                                  {isDefault ? (
-                                    <Sparkles className="h-3.5 w-3.5" />
-                                  ) : (
-                                    <Bot className="h-3.5 w-3.5" />
-                                  )}
+                                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded border border-white/[0.10] bg-[#181818]">
+                                  <Robot
+                                    size={14}
+                                    weight="regular"
+                                    className={isDefault ? 'text-[#5B9BD5]' : 'text-[#85858B]'}
+                                  />
                                 </span>
                                 <span className="min-w-0 flex-1">
-                                  <span className="flex items-center gap-1.5">
-                                    <span className="truncate text-xs font-semibold text-white">
+                                  <span className="flex items-center gap-2">
+                                    <span className="caption-3 truncate text-[#EDEDED]">
                                       @{displayName}
                                     </span>
-                                    <span
-                                      className={`rounded-full px-1.5 py-0.25 text-[10px] font-medium ${
-                                        isDefault
-                                          ? 'bg-violet-500/20 text-violet-200'
-                                          : 'bg-cyan-500/20 text-cyan-200'
-                                      }`}
-                                    >
+                                    <span className="caption-5 rounded bg-[#181818] px-1.5 py-0.5 text-[#A1A1A6]">
                                       {isDefault
                                         ? locale === 'zh'
                                           ? 'AI 助理'
-                                          : 'AI Assistant'
+                                          : 'AI assistant'
                                         : locale === 'zh'
                                           ? '专属助理'
                                           : 'Assistant'}
                                     </span>
                                   </span>
                                   {desc && (
-                                    <span className="mt-0.5 block line-clamp-2 text-[11px] leading-snug text-slate-400">
+                                    <span className="caption-5 mt-0.5 block line-clamp-2 text-[#85858B]">
                                       {desc}
                                     </span>
                                   )}
@@ -1199,21 +1141,21 @@ export const LiveChatWidget: React.FC = () => {
                 )}
               </AnimatePresence>
 
-              {/* Input Row */}
-              <div className="flex items-end gap-1.5 rounded-xl border border-white/[0.1] bg-[#0D1322] px-2 py-1.5 focus-within:border-indigo-400/55 focus-within:ring-1 focus-within:ring-indigo-400/25">
+              {/* Input Row (12px outer radius - 4px padding = 8px inner radius) */}
+              <div className="flex items-end gap-2 rounded-xl border border-white/[0.10] bg-[#141415] p-1 focus-within:border-white/[0.22]">
                 <button
                   type="button"
                   onClick={handleToggleMentionButton}
                   title={locale === 'zh' ? '提及助理 (@)' : 'Mention assistant (@)'}
                   aria-label={locale === 'zh' ? '提及助理' : 'Mention assistant'}
                   data-testid="live-chat-at-button"
-                  className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition ${
+                  className={`focus-ring flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     mentionOpen
-                      ? 'bg-indigo-500/25 text-indigo-200'
-                      : 'text-slate-400 hover:bg-white/[0.06] hover:text-indigo-200'
+                      ? 'bg-[#272727] text-[#5B9BD5]'
+                      : 'text-[#85858B] hover:bg-[#1F1F1F] hover:text-[#EDEDED]'
                   }`}
                 >
-                  <AtSign className="h-4 w-4" />
+                  <At size={16} weight="regular" />
                 </button>
 
                 <textarea
@@ -1227,13 +1169,13 @@ export const LiveChatWidget: React.FC = () => {
                   placeholder={
                     hasPriorReply
                       ? locale === 'zh'
-                        ? '直接给吴骏留言，或输入 @骏的助理 提问…'
-                        : "Message Jun directly, or @Jun's Assistant for resume Q&A…"
+                        ? '给吴骏留言，或输入 @骏的助理 提问'
+                        : "Message Jun, or @Jun's Assistant for resume Q&A"
                       : locale === 'zh'
-                        ? '问简历、发 JD，或输入 @ 呼叫助理…'
-                        : 'Ask about resume, share a JD, or type @…'
+                        ? '问简历、发 JD，或输入 @ 呼叫助理'
+                        : 'Ask about resume, share a JD, or type @'
                   }
-                  className="max-h-[108px] min-h-[32px] flex-1 resize-none bg-transparent py-1.5 text-[13px] leading-snug text-slate-100 placeholder:text-slate-500 focus:outline-none disabled:opacity-50"
+                  className="body-6 max-h-[108px] min-h-[32px] flex-1 resize-none bg-transparent py-1.5 text-[#EDEDED] placeholder:text-[#85858B] focus:outline-none disabled:opacity-50"
                 />
 
                 <button
@@ -1242,12 +1184,12 @@ export const LiveChatWidget: React.FC = () => {
                   disabled={!sessionReady || sending || !input.trim()}
                   aria-label={locale === 'zh' ? '发送消息' : 'Send message'}
                   data-testid="live-chat-send"
-                  className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-indigo-500 text-white shadow-sm transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:bg-white/[0.06] disabled:text-slate-500"
+                  className="focus-ring flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#EDEDED] text-[#141415] transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#272727] disabled:text-[#85858B]"
                 >
                   {sending ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <CircleNotch size={16} weight="regular" className="animate-spin" />
                   ) : (
-                    <Send className="h-3.5 w-3.5" />
+                    <PaperPlaneTilt size={16} weight="regular" />
                   )}
                 </button>
               </div>

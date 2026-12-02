@@ -3,6 +3,7 @@ import { LanguageProvider, useI18n } from './i18n/context';
 import { LABS } from './data/resume';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { TaglineReveal } from './components/TaglineReveal';
 import { LabSection } from './components/LabSection';
 import { KStylerDemo } from './components/demos/KStylerDemo';
 import { PandaExpressDemo } from './components/demos/PandaExpressDemo';
@@ -26,7 +27,6 @@ const AppShell: React.FC = () => {
     try {
       await navigator.clipboard.writeText(value);
     } catch {
-      // fallback textarea copy
       const ta = document.createElement('textarea');
       ta.value = value;
       document.body.appendChild(ta);
@@ -42,11 +42,16 @@ const AppShell: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#070B14] bg-studio-grid text-slate-100">
+    <div className="min-h-screen bg-[#141415] text-[#EDEDED]">
       <Navbar onOpenClassicResume={() => setClassicOpen(true)} />
 
-      <main className="no-print">
-        <Hero onCopy={handleCopy} />
+      <main id="main-content" className="no-print">
+        <Hero
+          onCopy={handleCopy}
+          onOpenClassicResume={() => setClassicOpen(true)}
+        />
+
+        <TaglineReveal />
 
         <LabSection lab={LABS[0]}>
           <KStylerDemo />

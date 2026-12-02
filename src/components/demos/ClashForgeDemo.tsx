@@ -1,29 +1,30 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
-  Activity,
   ArrowRight,
-  CheckCircle2,
+  ArrowsClockwise,
+  Broadcast,
+  CheckCircle,
   Cloud,
-  Code2,
+  Code,
+  DeviceMobile,
   Globe,
+  HardDrives,
   Laptop,
+  Lightning,
   Play,
-  Radio,
-  RefreshCw,
-  Router,
-  Server,
+  Pulse,
   ShieldCheck,
-  Smartphone,
+  Television,
   Terminal,
-  Tv,
-  Wifi,
-  Zap,
-} from 'lucide-react';
+  WifiHigh,
+} from '@phosphor-icons/react';
 import { useI18n } from '../../i18n/context';
 import type { Localized } from '../../i18n/types';
 
 type PolicyId = 'rule' | 'vps-cf' | 'cf-workers' | 'direct';
+
+const EASE_WEIGHTED = [0.22, 1, 0.36, 1] as const;
 
 interface LanDevice {
   id: string;
@@ -71,30 +72,30 @@ const INITIAL_DEVICES: LanDevice[] = [
 
 const POLICY_META: Record<
   PolicyId,
-  { label: Localized<string>; group: string; badgeClass: string; rttBase: number }
+  { label: Localized<string>; group: string; activeClass: string; rttBase: number }
 > = {
   rule: {
-    label: { zh: '规则分流', en: 'Rule Split' },
+    label: { zh: '规则分流', en: 'Rule split' },
     group: 'AUTO-SELECT',
-    badgeClass: 'border-cyan-400/50 bg-cyan-500/15 text-cyan-200',
+    activeClass: 'border-[#5B9BD5]/60 bg-[#272727] text-[#EDEDED]',
     rttBase: 54,
   },
   'vps-cf': {
-    label: { zh: 'VPS+CF 稳定出口', en: 'VPS+CF Exit' },
+    label: { zh: 'VPS+CF 出口', en: 'VPS+CF exit' },
     group: 'VPS-CF-TOKYO',
-    badgeClass: 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200',
+    activeClass: 'border-[#4CC38A]/60 bg-[#272727] text-[#EDEDED]',
     rttBase: 42,
   },
   'cf-workers': {
-    label: { zh: 'CF Workers 边缘', en: 'CF Workers' },
+    label: { zh: 'CF Workers', en: 'CF Workers' },
     group: 'CF-WORKERS-EDGE',
-    badgeClass: 'border-amber-400/50 bg-amber-500/15 text-amber-200',
+    activeClass: 'border-[#D9A043]/60 bg-[#272727] text-[#EDEDED]',
     rttBase: 86,
   },
   direct: {
-    label: { zh: '本地直连', en: 'DIRECT' },
+    label: { zh: '本地直连', en: 'Direct' },
     group: 'DIRECT',
-    badgeClass: 'border-slate-400/40 bg-slate-500/15 text-slate-200',
+    activeClass: 'border-white/[0.24] bg-[#272727] text-[#EDEDED]',
     rttBase: 14,
   },
 };
@@ -130,7 +131,7 @@ const INITIAL_NODES: EgressNode[] = [
   {
     id: 'sub-sg',
     name: 'SUB-POOL-SG02',
-    source: { zh: 'Path C · 订阅节点池', en: 'Path C · Subscription Pool' },
+    source: { zh: 'Path C · 订阅节点池', en: 'Path C · Subscription pool' },
     protocol: 'Hysteria2 / Trojan',
     rttMs: 58,
     healthy: true,
@@ -149,7 +150,7 @@ const QUICKSTART_SPECS: Record<
 > = {
   'cf-workers': {
     title: { zh: 'Path A · Cloudflare Workers 零 VPS 快速节点', en: 'Path A · Cloudflare Workers (No VPS)' },
-    prereq: { zh: '所需凭据：Cloudflare API Token + 自定义域名', en: 'Requires: Cloudflare API Token + Domain' },
+    prereq: { zh: '所需凭据：Cloudflare API Token 与自定义域名', en: 'Requires: Cloudflare API Token & custom domain' },
     steps: {
       zh: [
         '校验 Cloudflare API Token 与 Account ID 权限',
@@ -158,16 +159,16 @@ const QUICKSTART_SPECS: Record<
         '热重载 OpenWrt mihomo 守护进程 · 探活 200 OK',
       ],
       en: [
-        'Verify Cloudflare API Token & Account ID scopes',
-        'Deploy edge Workers script & bind custom DNS record',
-        'Generate mihomo egress YAML & Fake-IP DNS rules',
-        'Hot-reload OpenWrt mihomo daemon · Probe 200 OK',
+        'Verify Cloudflare API Token and Account ID scopes',
+        'Deploy edge Workers script and bind custom DNS record',
+        'Generate mihomo egress YAML and Fake-IP DNS rules',
+        'Hot reload OpenWrt mihomo daemon · Probe 200 OK',
       ],
     },
   },
   'vps-cf': {
     title: { zh: 'Path B · VPS + Cloudflare 稳定出口（推荐）', en: 'Path B · VPS + Cloudflare (Recommended)' },
-    prereq: { zh: '所需凭据：Ubuntu 24.04 VPS SSH + Cloudflare Zone Token', en: 'Requires: Ubuntu 24.04 VPS SSH + CF Zone Token' },
+    prereq: { zh: '所需凭据：Ubuntu 24.04 VPS SSH 与 Cloudflare Zone Token', en: 'Requires: Ubuntu 24.04 VPS SSH & CF Zone Token' },
     steps: {
       zh: [
         'SSH 探测 VPS 环境并配置 Cloudflare DNS A/AAAA 记录',
@@ -176,16 +177,16 @@ const QUICKSTART_SPECS: Record<
         '运行端到端延迟探针（42ms）并同步至 Web UI (:7777)',
       ],
       en: [
-        'Probe VPS via SSH & provision Cloudflare DNS records',
+        'Probe VPS via SSH and provision Cloudflare DNS records',
         'Bootstrap TLS egress endpoint on Ubuntu 24.04 VPS',
-        'Apply OpenWrt nftables TPROXY & GeoIP2 split rules',
-        'Run E2E probe (42ms) & sync router Web UI (:7777)',
+        'Apply OpenWrt nftables TPROXY and GeoIP2 split rules',
+        'Run E2E probe (42ms) and sync router Web UI (:7777)',
       ],
     },
   },
   subscription: {
-    title: { zh: 'Path C · 第三方 Clash 订阅 URL 托管', en: 'Path C · Clash Subscription URL' },
-    prereq: { zh: '所需凭据：任意 Clash 兼容订阅链接', en: 'Requires: Any Clash-compatible subscription URL' },
+    title: { zh: 'Path C · 第三方 Clash 订阅 URL 托管', en: 'Path C · Clash subscription URL' },
+    prereq: { zh: '所需凭据：任意 Clash 兼容订阅链接', en: 'Requires: Any Clash compatible subscription URL' },
     steps: {
       zh: [
         '拉取并校验订阅 YAML 节点拓扑与定时刷新计划',
@@ -194,10 +195,10 @@ const QUICKSTART_SPECS: Record<
         '热切换 mihomo 运行态配置（零断流）',
       ],
       en: [
-        'Fetch, validate & schedule Clash subscription refresh',
-        'Merge per-device routing overrides & reserved CIDR bypass',
-        'Run concurrent node latency probes & auto-select best exit',
-        'Hot-swap running mihomo profile with zero connection drop',
+        'Fetch, validate, and schedule Clash subscription refresh',
+        'Merge per device routing overrides and reserved CIDR bypass',
+        'Run concurrent node latency probes and select lowest jitter exit',
+        'Hot swap running mihomo profile with zero connection drop',
       ],
     },
   },
@@ -225,28 +226,28 @@ const CLI_OUTPUTS: Record<CliAction, string[]> = {
     '$ clashforgectl export-mobile --encrypt aes-256-gcm',
     '[OK] Bundled active egress nodes + GeoIP split rules for ClashForge Mobile',
     '[OK] Encrypted profile payload generated for Flutter Android VPN Client',
-    '[OK] Android client ready for away-from-router roaming (TUN mode active)',
+    '[OK] Android client ready for away from router roaming (TUN mode active)',
   ],
 };
 
 function DeviceIcon({ kind }: { kind: LanDevice['kind'] }) {
   switch (kind) {
     case 'laptop':
-      return <Laptop className="h-4 w-4 text-cyan-300" />;
+      return <Laptop size={16} weight="regular" className="text-[#A1A1A6]" />;
     case 'tv':
-      return <Tv className="h-4 w-4 text-sky-300" />;
+      return <Television size={16} weight="regular" className="text-[#A1A1A6]" />;
     case 'mobile':
-      return <Smartphone className="h-4 w-4 text-emerald-300" />;
+      return <DeviceMobile size={16} weight="regular" className="text-[#A1A1A6]" />;
     default:
-      return <Wifi className="h-4 w-4 text-slate-400" />;
+      return <WifiHigh size={16} weight="regular" className="text-[#85858B]" />;
   }
 }
 
 export const ClashForgeDemo: React.FC = () => {
   const { t } = useI18n();
+  const shouldReduceMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState<'control-plane' | 'quickstart-ops'>('control-plane');
 
-  // Tab 1: Per-Device Routing + Packet Tracer + Nodes + YAML
   const [devices, setDevices] = useState<LanDevice[]>(INITIAL_DEVICES);
   const [nodes, setNodes] = useState<EgressNode[]>(INITIAL_NODES);
   const [probing, setProbing] = useState(false);
@@ -273,7 +274,6 @@ export const ClashForgeDemo: React.FC = () => {
     rttMs: 42,
   });
 
-  // Tab 2: QuickStart & clashforgectl Ops
   const [qsPath, setQsPath] = useState<QuickStartPath>('vps-cf');
   const [qsCompletedSteps, setQsCompletedSteps] = useState<number>(0);
   const [qsRunning, setQsRunning] = useState<boolean>(false);
@@ -374,95 +374,99 @@ export const ClashForgeDemo: React.FC = () => {
   ].join('\n');
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Workbench Tab Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
-        <div className="inline-flex rounded-xl border border-white/[0.08] bg-[#070B14] p-1">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex flex-wrap gap-1 rounded-xl border border-white/[0.08] bg-[#141415] p-1">
           <button
             type="button"
             onClick={() => setActiveTab('control-plane')}
-            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
+            className={`focus-ring button-xsm inline-flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 transition-[background-color,color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${
               activeTab === 'control-plane'
-                ? 'bg-cyan-500/20 text-cyan-200 shadow-inner ring-1 ring-cyan-400/40'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-[#272727] text-[#EDEDED]'
+                : 'text-[#85858B] hover:text-[#EDEDED]'
             }`}
           >
-            <Router className="h-3.5 w-3.5" />
-            {t({ zh: 'Tab 1 · 路由器分流控制面 (:7777)', en: 'Tab 1 · Router Control Plane (:7777)' })}
+            <HardDrives size={16} weight="regular" className={activeTab === 'control-plane' ? 'text-[#5B9BD5]' : 'text-[#85858B]'} />
+            <span>{t({ zh: '路由器分流控制面 (:7777)', en: 'Router control plane (:7777)' })}</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('quickstart-ops')}
-            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
+            className={`focus-ring button-xsm inline-flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 transition-[background-color,color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${
               activeTab === 'quickstart-ops'
-                ? 'bg-cyan-500/20 text-cyan-200 shadow-inner ring-1 ring-cyan-400/40'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-[#272727] text-[#EDEDED]'
+                : 'text-[#85858B] hover:text-[#EDEDED]'
             }`}
           >
-            <Terminal className="h-3.5 w-3.5" />
-            {t({ zh: 'Tab 2 · QuickStart 编排 & netdiag 诊断', en: 'Tab 2 · QuickStart & netdiag CLI' })}
+            <Terminal size={16} weight="regular" className={activeTab === 'quickstart-ops' ? 'text-[#5B9BD5]' : 'text-[#85858B]'} />
+            <span>{t({ zh: 'QuickStart 编排与 netdiag CLI', en: 'QuickStart & netdiag CLI' })}</span>
           </button>
         </div>
 
-        <div className="flex items-center gap-2 font-mono text-[11px] text-slate-400">
-          <span className="inline-flex items-center gap-1 rounded-md border border-cyan-400/25 bg-cyan-500/10 px-2 py-0.5 text-cyan-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
-            v0.1.0-beta.65 · OpenWrt + Android
-          </span>
-        </div>
+        <span className="caption-5 inline-flex items-center gap-2 rounded-md border border-white/[0.08] bg-[#141415] px-2 py-1 font-mono text-[#A1A1A6]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#4CC38A]" />
+          <span>v0.1.0-beta.65 · OpenWrt + Android</span>
+        </span>
       </div>
+
+      <div className="h-px bg-white/[0.08]" />
 
       <AnimatePresence mode="wait">
         {activeTab === 'control-plane' ? (
           <motion.div
             key="control-plane"
-            initial={{ opacity: 0, y: 8 }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.3, ease: EASE_WEIGHTED }}
             className="grid grid-cols-1 gap-6 lg:grid-cols-12"
           >
             {/* Left: Per-Device Routing Matrix */}
-            <div className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#090F1D] p-4 lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
+            <div className="surface-raised space-y-4 rounded-2xl p-4 lg:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
                 <div>
-                  <div className="flex items-center gap-2 text-xs font-bold text-white">
-                    <Router className="h-4 w-4 text-cyan-400" />
-                    {t({ zh: '局域网按设备分流矩阵 (Per-Device Routing)', en: 'LAN Per-Device Routing Matrix' })}
+                  <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
+                    <HardDrives size={16} weight="regular" className="text-[#85858B]" />
+                    <span>{t({ zh: '局域网按设备分流矩阵', en: 'LAN per device routing matrix' })}</span>
                   </div>
-                  <div className="mt-0.5 font-mono text-[10px] text-slate-400">
-                    internal/netfilter + internal/runtimecfg · Hot-Reload mihomo
+                  <div className="caption-5 mt-0.5 font-mono text-[#85858B]">
+                    internal/netfilter + internal/runtimecfg · Hot reload mihomo
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowYaml((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] font-semibold transition cursor-pointer ${
+                  className={`focus-ring caption-4 inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 font-mono transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     showYaml
-                      ? 'border-cyan-400/50 bg-cyan-500/20 text-cyan-100'
-                      : 'border-white/[0.1] bg-white/[0.04] text-slate-300 hover:border-cyan-400/40'
+                      ? 'border-[#5B9BD5]/60 bg-[#272727] text-[#EDEDED]'
+                      : 'border-white/[0.10] bg-[#181818] text-[#A1A1A6] hover:text-[#EDEDED]'
                   }`}
                 >
-                  <Code2 className="h-3.5 w-3.5" />
-                  {showYaml
-                    ? t({ zh: '隐藏 YAML', en: 'Hide YAML' })
-                    : t({ zh: '实时 mihomo YAML', en: 'Live mihomo YAML' })}
+                  <Code size={16} weight="regular" />
+                  <span>
+                    {showYaml
+                      ? t({ zh: '隐藏 YAML', en: 'Hide YAML' })
+                      : t({ zh: '实时 mihomo YAML', en: 'Live mihomo YAML' })}
+                  </span>
                 </button>
               </div>
 
-              <div className="space-y-2.5">
+              <div className="h-px bg-white/[0.08]" />
+
+              <div className="space-y-2">
                 {devices.map((dev) => (
                   <div
                     key={dev.id}
-                    className="flex flex-col gap-2.5 rounded-xl border border-white/[0.07] bg-[#070B14] p-3 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[#181818] p-3 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03]">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-[#141415]">
                         <DeviceIcon kind={dev.kind} />
                       </span>
                       <div>
-                        <div className="text-xs font-semibold text-white">{dev.name}</div>
-                        <div className="font-mono text-[10px] text-slate-400">
+                        <div className="caption-3 text-[#EDEDED]">{dev.name}</div>
+                        <div className="caption-5 font-mono tabular-nums text-[#85858B]">
                           {dev.ip} · {dev.mac}
                         </div>
                       </div>
@@ -476,10 +480,10 @@ export const ClashForgeDemo: React.FC = () => {
                             key={pid}
                             type="button"
                             onClick={() => handleSetPolicy(dev.id, pid)}
-                            className={`rounded-lg border px-2 py-1 text-[11px] font-medium transition cursor-pointer ${
+                            className={`focus-ring caption-5 cursor-pointer rounded-lg border px-2 py-1 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                               active
-                                ? POLICY_META[pid].badgeClass
-                                : 'border-white/[0.08] bg-white/[0.02] text-slate-400 hover:text-white'
+                                ? POLICY_META[pid].activeClass
+                                : 'border-white/[0.08] bg-[#141415] text-[#85858B] hover:text-[#EDEDED]'
                             }`}
                           >
                             {t(POLICY_META[pid].label)}
@@ -492,43 +496,43 @@ export const ClashForgeDemo: React.FC = () => {
               </div>
 
               {showYaml && (
-                <pre className="overflow-x-auto rounded-xl border border-cyan-400/25 bg-[#050A14] p-3 font-mono text-[11px] leading-relaxed text-cyan-200">
+                <pre className="surface-well caption-5 overflow-x-auto rounded-xl p-3 font-mono text-[#A1A1A6]">
                   {generatedYaml}
                 </pre>
               )}
 
               {/* Egress Nodes Health & Latency Probe */}
-              <div className="rounded-xl border border-white/[0.08] bg-[#070B14] p-3.5">
+              <div className="surface-well rounded-xl p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-1.5 text-xs font-semibold text-white">
-                    <Globe className="h-3.5 w-3.5 text-cyan-400" />
-                    {t({ zh: '出站节点池与延迟探活', en: 'Egress Nodes & Latency Probe' })}
+                  <span className="title-5 flex items-center gap-2 text-[#EDEDED]">
+                    <Globe size={16} weight="regular" className="text-[#85858B]" />
+                    <span>{t({ zh: '出站节点池与延迟探活', en: 'Egress nodes & latency probe' })}</span>
                   </span>
                   <button
                     type="button"
                     onClick={handleProbeNodes}
                     disabled={probing}
-                    className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/35 bg-cyan-500/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-cyan-200 transition hover:bg-cyan-500/20 disabled:opacity-50 cursor-pointer"
+                    className="focus-ring caption-4 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/[0.10] bg-[#1F1F1F] px-2.5 py-1.5 font-mono text-[#EDEDED] transition-colors duration-300 hover:bg-[#272727] disabled:opacity-50"
                   >
-                    <RefreshCw className={`h-3 w-3 ${probing ? 'animate-spin' : ''}`} />
-                    {t({ zh: '测速探活', en: 'Probe RTT' })}
+                    <ArrowsClockwise size={14} weight="regular" className={probing ? 'animate-spin' : ''} />
+                    <span>{t({ zh: '测速探活', en: 'Probe RTT' })}</span>
                   </button>
                 </div>
 
-                <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
                   {nodes.map((node) => (
                     <div
                       key={node.id}
-                      className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-2.5"
+                      className="rounded-lg border border-white/[0.08] bg-[#181818] p-3"
                     >
                       <div className="flex items-center justify-between gap-1">
-                        <span className="font-mono text-[11px] font-bold text-white">{node.name}</span>
-                        <span className="font-mono text-[11px] font-semibold text-emerald-300">
+                        <span className="caption-3 font-mono text-[#EDEDED]">{node.name}</span>
+                        <span className="caption-4 font-mono tabular-nums text-[#4CC38A]">
                           {node.rttMs}ms
                         </span>
                       </div>
-                      <div className="mt-1 text-[10px] text-slate-400">{t(node.source)}</div>
-                      <div className="mt-0.5 font-mono text-[10px] text-cyan-300/80">{node.protocol}</div>
+                      <div className="caption-5 mt-1 text-[#85858B]">{t(node.source)}</div>
+                      <div className="caption-5 mt-0.5 font-mono text-[#A1A1A6]">{node.protocol}</div>
                     </div>
                   ))}
                 </div>
@@ -536,14 +540,14 @@ export const ClashForgeDemo: React.FC = () => {
             </div>
 
             {/* Right: Live TPROXY & DNS Packet Route Tracer */}
-            <div className="flex flex-col justify-between space-y-4 rounded-2xl border border-white/[0.08] bg-[#090F1D] p-4 lg:col-span-5">
+            <div className="surface-raised flex flex-col justify-between space-y-4 rounded-2xl p-4 lg:col-span-5">
               <div className="space-y-4">
-                <div className="border-b border-white/[0.08] pb-3">
-                  <div className="flex items-center gap-2 text-xs font-bold text-white">
-                    <Activity className="h-4 w-4 text-cyan-400" />
-                    {t({ zh: '透明代理数据包路由追踪器', en: 'TPROXY Packet Route Tracer' })}
+                <div className="pb-3">
+                  <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
+                    <Pulse size={16} weight="regular" className="text-[#85858B]" />
+                    <span>{t({ zh: '透明代理数据包路由追踪器', en: 'TPROXY packet route tracer' })}</span>
                   </div>
-                  <div className="mt-0.5 text-[11px] text-slate-400">
+                  <div className="caption-5 mt-1 text-[#85858B]">
                     {t({
                       zh: '修改左侧任意设备分流策略，再点击追踪验证实际命中路径',
                       en: 'Change any device policy on the left, then trace how packets route through OpenWrt',
@@ -551,16 +555,18 @@ export const ClashForgeDemo: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="space-y-2.5">
+                <div className="h-px bg-white/[0.08]" />
+
+                <div className="space-y-3">
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-slate-400">
-                      {t({ zh: '源局域网设备', en: 'Source LAN Device' })}
+                    <label className="caption-4 mb-1 block text-[#A1A1A6]">
+                      {t({ zh: '源局域网设备', en: 'Source LAN device' })}
                     </label>
                     <select
                       value={traceDeviceId}
                       onChange={(e) => setTraceDeviceId(e.target.value)}
                       aria-label="Source LAN device"
-                      className="w-full rounded-xl border border-white/[0.1] bg-[#070B14] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400/50"
+                      className="focus-ring caption-4 w-full rounded-lg border border-white/[0.10] bg-[#141415] px-3 py-2 text-[#EDEDED]"
                     >
                       {devices.map((d) => (
                         <option key={d.id} value={d.id}>
@@ -571,22 +577,22 @@ export const ClashForgeDemo: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-slate-400">
-                      {t({ zh: '目标域名', en: 'Target Domain' })}
+                    <label className="caption-4 mb-1 block text-[#A1A1A6]">
+                      {t({ zh: '目标域名', en: 'Target domain' })}
                     </label>
                     <input
                       type="text"
                       value={traceDomain}
                       onChange={(e) => setTraceDomain(e.target.value)}
-                      className="w-full rounded-xl border border-white/[0.1] bg-[#070B14] px-3 py-2 font-mono text-xs text-white outline-none focus:border-cyan-400/50"
+                      className="focus-ring caption-4 w-full rounded-lg border border-white/[0.10] bg-[#141415] px-3 py-2 font-mono text-[#EDEDED]"
                     />
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    <div className="mt-2 flex flex-wrap gap-1.5">
                       {DOMAIN_PRESETS.map((dom) => (
                         <button
                           key={dom}
                           type="button"
                           onClick={() => setTraceDomain(dom)}
-                          className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-slate-300 hover:border-cyan-400/40 hover:text-cyan-200 cursor-pointer"
+                          className="focus-ring caption-5 cursor-pointer rounded border border-white/[0.08] bg-[#181818] px-2 py-0.5 font-mono text-[#A1A1A6] transition-colors duration-200 hover:bg-[#272727] hover:text-[#EDEDED]"
                         >
                           {dom}
                         </button>
@@ -597,15 +603,15 @@ export const ClashForgeDemo: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleTracePacket}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:brightness-110 cursor-pointer"
+                    className="focus-ring button-sm flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#EDEDED] px-3 py-2 text-[#141415] transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white active:scale-[0.98]"
                   >
-                    <Play className="h-3.5 w-3.5 fill-current" />
-                    {t({ zh: '追踪数据包路径 (Trace Packet)', en: 'Trace Packet Route' })}
+                    <Play size={16} weight="fill" />
+                    <span>{t({ zh: '追踪数据包路径', en: 'Trace packet route' })}</span>
                   </button>
                 </div>
 
                 {/* 4-Hop Visual Path */}
-                <div className="space-y-2 rounded-xl border border-white/[0.08] bg-[#070B14] p-3.5">
+                <div className="surface-well space-y-2 rounded-xl p-3">
                   {[
                     {
                       step: 1,
@@ -619,35 +625,35 @@ export const ClashForgeDemo: React.FC = () => {
                     },
                     {
                       step: 3,
-                      title: `mihomo DNS + GeoIP2`,
+                      title: 'mihomo DNS + GeoIP2',
                       sub: `Fake-IP ${traceResult.fakeIp} · ${traceResult.matchedRule}`,
                     },
                     {
                       step: 4,
                       title: `Egress: ${traceResult.egress}`,
-                      sub: `Tunnel Established · RTT ${traceResult.rttMs} ms`,
+                      sub: `Tunnel established · RTT ${traceResult.rttMs} ms`,
                     },
                   ].map((hop) => {
                     const active = traceStep >= hop.step;
                     return (
                       <div
                         key={hop.step}
-                        className={`flex items-start gap-2.5 rounded-lg border px-3 py-2 transition ${
+                        className={`flex items-start gap-3 rounded-lg border px-3 py-2 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                           active
-                            ? 'border-cyan-400/35 bg-cyan-500/10 text-white'
-                            : 'border-white/[0.05] bg-white/[0.02] text-slate-500'
+                            ? 'border-[#5B9BD5]/40 bg-[#181818] text-[#EDEDED]'
+                            : 'border-white/[0.06] bg-[#141415] text-[#85858B]'
                         }`}
                       >
                         <span
-                          className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full font-mono text-[10px] font-bold ${
-                            active ? 'bg-cyan-400 text-slate-950' : 'bg-white/[0.08] text-slate-400'
+                          className={`caption-5 mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded font-mono tabular-nums ${
+                            active ? 'bg-[#5B9BD5] text-[#141415]' : 'bg-[#272727] text-[#85858B]'
                           }`}
                         >
                           {hop.step}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-xs font-semibold">{hop.title}</div>
-                          <div className="truncate font-mono text-[10px] text-slate-300/80">
+                          <div className="caption-4 truncate">{hop.title}</div>
+                          <div className="caption-5 truncate font-mono text-[#85858B]">
                             {hop.sub}
                           </div>
                         </div>
@@ -657,12 +663,12 @@ export const ClashForgeDemo: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-emerald-400/25 bg-emerald-500/[0.06] px-3.5 py-2.5 text-[11px] text-emerald-100">
-                <span className="flex items-center gap-1.5 font-medium">
-                  <Smartphone className="h-3.5 w-3.5 text-emerald-400" />
+              <div className="caption-5 flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#181818] p-3 text-[#A1A1A6]">
+                <DeviceMobile size={16} weight="regular" className="shrink-0 text-[#4CC38A]" />
+                <span>
                   {t({
                     zh: '外出脱离路由器时，自动切换至 Flutter Android VPN 客户端',
-                    en: 'Away from router? Roam seamlessly with ClashForge Mobile (Flutter Android VPN)',
+                    en: 'Away from the router, switch over to ClashForge Mobile (Flutter Android VPN)',
                   })}
                 </span>
               </div>
@@ -671,33 +677,35 @@ export const ClashForgeDemo: React.FC = () => {
         ) : (
           <motion.div
             key="quickstart-ops"
-            initial={{ opacity: 0, y: 8 }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.3, ease: EASE_WEIGHTED }}
             className="grid grid-cols-1 gap-6 lg:grid-cols-12"
           >
             {/* Left: QuickStart 3-Path Deployment Wizard */}
-            <div className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#090F1D] p-4 lg:col-span-6">
-              <div className="border-b border-white/[0.08] pb-3">
-                <div className="flex items-center gap-2 text-xs font-bold text-white">
-                  <Cloud className="h-4 w-4 text-cyan-400" />
-                  {t({ zh: 'QuickStart 三路径一键自动化部署向导', en: 'QuickStart 3-Path Provisioning Wizard' })}
+            <div className="surface-raised space-y-4 rounded-2xl p-4 lg:col-span-6">
+              <div className="pb-3">
+                <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
+                  <Cloud size={16} weight="regular" className="text-[#85858B]" />
+                  <span>{t({ zh: 'QuickStart 三路径自动化部署向导', en: 'QuickStart three path provisioning wizard' })}</span>
                 </div>
-                <p className="mt-1 text-[11px] text-slate-400">
+                <p className="caption-5 mt-1 text-[#85858B]">
                   {t({
                     zh: 'ClashForge 不出售节点，完全由用户自带凭据并由 Go 后端端到端编排上线',
-                    en: 'BYO infrastructure: automate egress setup end-to-end from user credentials',
+                    en: 'Bring your own infrastructure: automate egress setup from user credentials',
                   })}
                 </p>
               </div>
 
+              <div className="h-px bg-white/[0.08]" />
+
               <div className="grid grid-cols-3 gap-2">
                 {(
                   [
-                    { id: 'cf-workers', label: 'Path A · CF Workers', icon: Zap },
-                    { id: 'vps-cf', label: 'Path B · VPS + CF', icon: Server },
-                    { id: 'subscription', label: 'Path C · Sub URL', icon: Radio },
+                    { id: 'cf-workers', label: 'Path A · CF Workers', icon: Lightning },
+                    { id: 'vps-cf', label: 'Path B · VPS + CF', icon: HardDrives },
+                    { id: 'subscription', label: 'Path C · Sub URL', icon: Broadcast },
                   ] as const
                 ).map((item) => {
                   const Icon = item.icon;
@@ -710,22 +718,22 @@ export const ClashForgeDemo: React.FC = () => {
                         setQsPath(item.id);
                         setQsCompletedSteps(0);
                       }}
-                      className={`flex flex-col items-center gap-1.5 rounded-xl border p-2.5 text-center text-[11px] font-semibold transition cursor-pointer ${
+                      className={`focus-ring caption-5 flex cursor-pointer flex-col items-center gap-2 rounded-lg border p-3 text-center transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         selected
-                          ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-100'
-                          : 'border-white/[0.08] bg-white/[0.02] text-slate-400 hover:text-white'
+                          ? 'border-[#5B9BD5]/60 bg-[#272727] text-[#EDEDED]'
+                          : 'border-white/[0.08] bg-[#181818] text-[#85858B] hover:text-[#EDEDED]'
                       }`}
                     >
-                      <Icon className="h-4 w-4 text-cyan-400" />
+                      <Icon size={16} weight="regular" className={selected ? 'text-[#5B9BD5]' : 'text-[#85858B]'} />
                       <span>{item.label}</span>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="rounded-xl border border-white/[0.08] bg-[#070B14] p-3.5">
-                <div className="text-xs font-bold text-white">{t(QUICKSTART_SPECS[qsPath].title)}</div>
-                <div className="mt-1 font-mono text-[10px] text-cyan-300">
+              <div className="surface-well rounded-xl p-4">
+                <div className="title-5 text-[#EDEDED]">{t(QUICKSTART_SPECS[qsPath].title)}</div>
+                <div className="caption-5 mt-1 font-mono text-[#85858B]">
                   {t(QUICKSTART_SPECS[qsPath].prereq)}
                 </div>
 
@@ -736,20 +744,20 @@ export const ClashForgeDemo: React.FC = () => {
                     return (
                       <div
                         key={idx}
-                        className={`flex items-center gap-2.5 rounded-lg border px-3 py-2 text-xs transition ${
+                        className={`caption-4 flex items-center gap-2 rounded-lg border px-3 py-2 transition-colors duration-300 ${
                           done
-                            ? 'border-emerald-400/40 bg-emerald-500/10 text-emerald-100'
+                            ? 'border-[#4CC38A]/40 bg-[#181818] text-[#EDEDED]'
                             : active
-                              ? 'border-cyan-400/50 bg-cyan-500/15 text-cyan-100'
-                              : 'border-white/[0.06] bg-white/[0.02] text-slate-400'
+                              ? 'border-[#5B9BD5]/50 bg-[#1F1F1F] text-[#EDEDED]'
+                              : 'border-white/[0.06] bg-[#141415] text-[#85858B]'
                         }`}
                       >
                         {done ? (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                          <CheckCircle size={16} weight="regular" className="shrink-0 text-[#4CC38A]" />
                         ) : active ? (
-                          <RefreshCw className="h-4 w-4 shrink-0 animate-spin text-cyan-400" />
+                          <ArrowsClockwise size={16} weight="regular" className="shrink-0 animate-spin text-[#5B9BD5]" />
                         ) : (
-                          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-600" />
+                          <ArrowRight size={16} weight="regular" className="shrink-0 text-[#85858B]" />
                         )}
                         <span>{stepText}</span>
                       </div>
@@ -762,42 +770,44 @@ export const ClashForgeDemo: React.FC = () => {
                 type="button"
                 onClick={handleRunQuickStart}
                 disabled={qsRunning}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
+                className="focus-ring button-sm flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#EDEDED] px-3 py-2 text-[#141415] transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white active:scale-[0.98] disabled:opacity-50"
               >
                 {qsRunning ? (
                   <>
-                    <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-                    {t({ zh: 'Go 引擎编排执行中...', en: 'Provisioning Pipeline Running...' })}
+                    <ArrowsClockwise size={16} weight="regular" className="animate-spin" />
+                    <span>{t({ zh: 'Go 引擎编排执行中…', en: 'Provisioning pipeline running…' })}</span>
                   </>
                 ) : (
                   <>
-                    <Play className="h-3.5 w-3.5 fill-current" />
-                    {t({ zh: '模拟运行 QuickStart 部署', en: 'Run QuickStart Provisioning' })}
+                    <Play size={16} weight="fill" />
+                    <span>{t({ zh: '模拟运行 QuickStart 部署', en: 'Run QuickStart provisioning' })}</span>
                   </>
                 )}
               </button>
             </div>
 
             {/* Right: clashforgectl Remote CLI & netdiag Diagnostics */}
-            <div className="flex flex-col justify-between space-y-4 rounded-2xl border border-white/[0.08] bg-[#090F1D] p-4 lg:col-span-6">
+            <div className="surface-raised flex flex-col justify-between space-y-4 rounded-2xl p-4 lg:col-span-6">
               <div>
-                <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
-                  <div className="flex items-center gap-2 text-xs font-bold text-white">
-                    <Terminal className="h-4 w-4 text-cyan-400" />
-                    {t({ zh: 'clashforgectl 远程运维与诊断终端', en: 'clashforgectl Remote Ops & netdiag' })}
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
+                  <div className="title-4 flex items-center gap-2 text-[#EDEDED]">
+                    <Terminal size={16} weight="regular" className="text-[#85858B]" />
+                    <span>{t({ zh: 'clashforgectl 远程运维与诊断终端', en: 'clashforgectl remote ops & netdiag' })}</span>
                   </div>
-                  <span className="inline-flex items-center gap-1 rounded-md border border-emerald-400/25 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
-                    <ShieldCheck className="h-3 w-3" />
-                    SSH / Self-Update
+                  <span className="caption-5 inline-flex items-center gap-1 rounded border border-white/[0.08] bg-[#181818] px-2 py-0.5 font-mono text-[#4CC38A]">
+                    <ShieldCheck size={14} weight="regular" />
+                    <span>SSH / Self update</span>
                   </span>
                 </div>
+
+                <div className="h-px bg-white/[0.08]" />
 
                 <div className="mt-3 flex flex-wrap gap-2">
                   {(
                     [
                       { id: 'netdiag', label: 'clashforgectl netdiag' },
                       { id: 'upgrade', label: 'clashforgectl upgrade' },
-                      { id: 'mobile-sync', label: 'Sync Android APK Profile' },
+                      { id: 'mobile-sync', label: 'Sync Android APK profile' },
                     ] as const
                   ).map((cmd) => (
                     <button
@@ -807,10 +817,10 @@ export const ClashForgeDemo: React.FC = () => {
                         setLastCli(cmd.id);
                         setCliOutput(CLI_OUTPUTS[cmd.id]);
                       }}
-                      className={`rounded-lg border px-2.5 py-1.5 font-mono text-[11px] font-semibold transition cursor-pointer ${
+                      className={`focus-ring caption-5 cursor-pointer rounded-lg border px-3 py-1.5 font-mono transition-colors duration-300 ${
                         lastCli === cmd.id
-                          ? 'border-cyan-400/60 bg-cyan-500/20 text-cyan-100'
-                          : 'border-white/[0.1] bg-[#070B14] text-slate-300 hover:border-cyan-400/40'
+                          ? 'border-[#5B9BD5]/60 bg-[#272727] text-[#EDEDED]'
+                          : 'border-white/[0.08] bg-[#181818] text-[#A1A1A6] hover:text-[#EDEDED]'
                       }`}
                     >
                       {cmd.label}
@@ -818,21 +828,22 @@ export const ClashForgeDemo: React.FC = () => {
                   ))}
                 </div>
 
-                <div className="mt-3 rounded-xl border border-cyan-500/25 bg-[#050C18] p-3.5 font-mono text-[11px] leading-relaxed">
-                  <div className="mb-2 flex items-center justify-between border-b border-cyan-400/15 pb-1.5 text-[10px] text-cyan-300/75">
+                <div className="surface-well caption-5 mt-3 rounded-xl p-4 font-mono">
+                  <div className="flex items-center justify-between pb-2 text-[#85858B]">
                     <span>clashforgectl · OpenWrt 192.168.20.1</span>
                     <span>Go 1.23 · ARM64</span>
                   </div>
+                  <div className="mb-3 h-px bg-white/[0.08]" />
                   <div className="space-y-1.5">
                     {cliOutput.map((line, i) => (
                       <div
                         key={i}
                         className={
                           line.startsWith('[PASS]') || line.startsWith('[OK]')
-                            ? 'text-emerald-300'
+                            ? 'text-[#4CC38A]'
                             : line.startsWith('$ ')
-                              ? 'text-amber-200'
-                              : 'text-cyan-100/90'
+                              ? 'text-[#D9A043]'
+                              : 'text-[#A1A1A6]'
                         }
                       >
                         {line}
@@ -842,23 +853,23 @@ export const ClashForgeDemo: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5 rounded-xl border border-white/[0.06] bg-[#070B14] p-3 text-center">
+              <div className="grid grid-cols-3 gap-2 rounded-xl border border-white/[0.08] bg-[#181818] p-3 text-center">
                 <div>
-                  <div className="font-mono text-xs font-bold text-cyan-300">Go 1.23</div>
-                  <div className="mt-0.5 text-[10px] text-slate-400">
-                    {t({ zh: '路由器控制面守护', en: 'Router Daemon' })}
+                  <div className="caption-3 font-mono text-[#EDEDED]">Go 1.23</div>
+                  <div className="caption-5 mt-0.5 text-[#85858B]">
+                    {t({ zh: '路由器控制面守护', en: 'Router daemon' })}
                   </div>
                 </div>
                 <div>
-                  <div className="font-mono text-xs font-bold text-sky-300">React 19</div>
-                  <div className="mt-0.5 text-[10px] text-slate-400">
+                  <div className="caption-3 font-mono text-[#EDEDED]">React 19</div>
+                  <div className="caption-5 mt-0.5 text-[#85858B]">
                     {t({ zh: 'Web 管理台 (:7777)', en: 'Web UI (:7777)' })}
                   </div>
                 </div>
                 <div>
-                  <div className="font-mono text-xs font-bold text-emerald-300">Flutter</div>
-                  <div className="mt-0.5 text-[10px] text-slate-400">
-                    {t({ zh: '独立 Android 客户端', en: 'Android VPN Client' })}
+                  <div className="caption-3 font-mono text-[#EDEDED]">Flutter</div>
+                  <div className="caption-5 mt-0.5 text-[#85858B]">
+                    {t({ zh: '独立 Android 客户端', en: 'Android VPN client' })}
                   </div>
                 </div>
               </div>

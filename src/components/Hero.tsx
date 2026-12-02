@@ -1,250 +1,288 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowDownRight,
+  ArrowUpRight,
+  ChatCircle,
   Copy,
-  ExternalLink,
-  Github,
-  Mail,
-  MessageSquare,
-  Sparkles,
-  Terminal,
-} from 'lucide-react';
+  EnvelopeSimple,
+  FileText,
+  GithubLogo,
+  GlobeSimple,
+} from '@phosphor-icons/react';
 import { useI18n } from '../i18n/context';
 import { CANDIDATE, LABS } from '../data/resume';
 
 interface HeroProps {
   onCopy: (label: string, value: string) => void;
+  onOpenClassicResume: () => void;
 }
 
-const ACCENT_RING: Record<
-  string,
-  { border: string; glow: string; dot: string; badge: string; text: string }
-> = {
-  fuchsia: {
-    border: 'hover:border-fuchsia-400/50',
-    glow: 'from-fuchsia-500/15 via-transparent to-transparent',
-    dot: 'bg-fuchsia-400',
-    badge: 'text-fuchsia-300 bg-fuchsia-500/10 border-fuchsia-400/25',
-    text: 'text-fuchsia-300',
-  },
-  emerald: {
-    border: 'hover:border-emerald-400/50',
-    glow: 'from-emerald-500/15 via-transparent to-transparent',
-    dot: 'bg-emerald-400',
-    badge: 'text-emerald-300 bg-emerald-500/10 border-emerald-400/25',
-    text: 'text-emerald-300',
-  },
-  cyan: {
-    border: 'hover:border-cyan-400/50',
-    glow: 'from-cyan-500/15 via-transparent to-transparent',
-    dot: 'bg-cyan-400',
-    badge: 'text-cyan-300 bg-cyan-500/10 border-cyan-400/25',
-    text: 'text-cyan-300',
-  },
-  sky: {
-    border: 'hover:border-sky-400/50',
-    glow: 'from-sky-500/15 via-transparent to-transparent',
-    dot: 'bg-sky-400',
-    badge: 'text-sky-300 bg-sky-500/10 border-sky-400/25',
-    text: 'text-sky-300',
-  },
-  amber: {
-    border: 'hover:border-amber-400/50',
-    glow: 'from-amber-500/15 via-transparent to-transparent',
-    dot: 'bg-amber-400',
-    badge: 'text-amber-300 bg-amber-500/10 border-amber-400/25',
-    text: 'text-amber-300',
-  },
-  violet: {
-    border: 'hover:border-violet-400/50',
-    glow: 'from-violet-500/15 via-transparent to-transparent',
-    dot: 'bg-violet-400',
-    badge: 'text-violet-300 bg-violet-500/10 border-violet-400/25',
-    text: 'text-violet-300',
-  },
-};
+const EASE_WEIGHTED = [0.22, 1, 0.36, 1] as const;
 
-export const Hero: React.FC<HeroProps> = ({ onCopy }) => {
+export const Hero: React.FC<HeroProps> = ({ onCopy, onOpenClassicResume }) => {
   const { t } = useI18n();
+  const shouldReduceMotion = useReducedMotion();
+
+  const headlineLines = t(CANDIDATE.heroHeadlineLines);
+  const flagshipLabs = LABS.slice(0, 2);
+  const indexLabs = LABS.slice(2);
 
   return (
-    <section id="top" className="relative overflow-hidden border-b border-white/[0.07]">
-      {/* Ambient studio radial glows */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[860px] -translate-x-1/2 rounded-full bg-gradient-to-r from-sky-500/15 via-indigo-500/12 to-fuchsia-500/15 blur-3xl"
-      />
-
-      <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:px-8 lg:pb-20">
-        {/* Top identity pills */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-200">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-            </span>
-            {t(CANDIDATE.remoteBadge)}
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-fuchsia-400/30 bg-fuchsia-500/10 px-3 py-1 text-xs font-medium text-fuchsia-200">
-            <Sparkles className="h-3.5 w-3.5 text-fuchsia-300" />
-            {t(CANDIDATE.aiNativeBadge)}
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 font-mono text-xs text-slate-300">
-            <Terminal className="h-3.5 w-3.5 text-sky-400" />
-            {t(CANDIDATE.fullName)}
-          </span>
-        </div>
-
-        {/* Main headline & subtitle */}
-        <div className="mt-6 max-w-5xl">
-          <p className="text-sm font-medium tracking-wide text-sky-300 sm:text-base">
-            {t(CANDIDATE.titles)}
-          </p>
-          <motion.h1
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="mt-3 text-balance bg-gradient-to-b from-white via-slate-100 to-slate-400 bg-clip-text font-display text-3xl font-bold tracking-tight text-transparent sm:text-4xl lg:text-[46px] lg:leading-[1.18]"
-          >
-            {t(CANDIDATE.heroHeadline)}
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.08 }}
-            className="mt-5 max-w-3xl text-base leading-relaxed text-slate-300/90 sm:text-lg"
-          >
-            {t(CANDIDATE.heroSubline)}
-          </motion.p>
-        </div>
-
-        {/* Contact & Live links bar */}
-        <div className="mt-7 flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => onCopy(t({ zh: '邮箱', en: 'Email' }), CANDIDATE.contact.email)}
-            className="group inline-flex items-center gap-2 rounded-xl border border-white/[0.1] bg-[#0F1624] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-sky-400/50 hover:bg-sky-500/10 cursor-pointer"
-          >
-            <Mail className="h-3.5 w-3.5 text-sky-400" />
-            <span className="font-mono">{CANDIDATE.contact.email}</span>
-            <Copy className="h-3 w-3 text-slate-500 transition group-hover:text-sky-300" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onCopy(t({ zh: '微信号', en: 'WeChat' }), CANDIDATE.contact.wechat)}
-            className="group inline-flex items-center gap-2 rounded-xl border border-white/[0.1] bg-[#0F1624] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-emerald-400/50 hover:bg-emerald-500/10 cursor-pointer"
-          >
-            <MessageSquare className="h-3.5 w-3.5 text-emerald-400" />
-            <span>
-              WeChat: <span className="font-mono">{CANDIDATE.contact.wechat}</span>
-            </span>
-            <Copy className="h-3 w-3 text-slate-500 transition group-hover:text-emerald-300" />
-          </button>
-
-          <a
-            href={CANDIDATE.contact.github}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-white/[0.1] bg-[#0F1624] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-white/30 hover:bg-white/[0.06]"
-          >
-            <Github className="h-3.5 w-3.5 text-slate-200" />
-            <span>GitHub</span>
-            <ExternalLink className="h-3 w-3 text-slate-400" />
-          </a>
-
-          <a
-            href={CANDIDATE.contact.product}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-fuchsia-400/35 bg-fuchsia-500/10 px-3.5 py-2 text-xs font-medium text-fuchsia-200 transition hover:border-fuchsia-400/70 hover:bg-fuchsia-500/20"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-fuchsia-300" />
-            <span>mykstyler.com</span>
-            <ExternalLink className="h-3 w-3 text-fuchsia-300" />
-          </a>
-        </div>
-
-        {/* 4 Key Metric Badges */}
-        <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-          {CANDIDATE.metrics.map((m) => (
-            <div
-              key={m.value}
-              className="rounded-2xl border border-white/[0.08] bg-[#0F1624]/85 p-4 backdrop-blur-sm"
+    <section id="top" className="relative pt-28 pb-16 sm:pt-32 sm:pb-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Asymmetric Hero Split: Calm Headline Column + Instrument Spec Column */}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+          {/* Left: Identity, Headline (max 680px, B5 gradient), Subhead (max 680px), 1 Primary + 1 Secondary CTA */}
+          <div className="lg:col-span-7">
+            <motion.p
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, ease: EASE_WEIGHTED }}
+              className="caption-1 text-[#A1A1A6]"
             >
-              <div className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
-                {m.value}
+              <span className="text-[#EDEDED]">{t(CANDIDATE.fullName)}</span>
+              <span className="mx-2 text-[#85858B]">·</span>
+              <span>{t(CANDIDATE.titles)}</span>
+            </motion.p>
+
+            <motion.h1
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.05, ease: EASE_WEIGHTED }}
+              className="heading-1 hero-headline-gradient mt-4 max-w-[680px]"
+            >
+              {headlineLines.map((line, i) => (
+                <React.Fragment key={line}>
+                  {i > 0 && <br />}
+                  {line}
+                </React.Fragment>
+              ))}
+            </motion.h1>
+
+            <motion.p
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1, ease: EASE_WEIGHTED }}
+              className="body-3 mt-6 max-w-[680px] text-[#A1A1A6]"
+            >
+              {t(CANDIDATE.heroSubline)}
+            </motion.p>
+
+            {/* Primary + Single Secondary CTA (B2: py-2 px-3, off-white primary on dark) */}
+            <motion.div
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.15, ease: EASE_WEIGHTED }}
+              className="mt-8 flex flex-wrap items-center gap-3"
+            >
+              <a
+                href="#lab-kstyler"
+                className="focus-ring button-md inline-flex items-center gap-2 rounded-lg bg-[#EDEDED] px-3 py-2 text-[#141415] transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white active:scale-[0.98]"
+              >
+                <span>{t({ zh: '运行六个交互沙盒', en: 'Inspect live workbenches' })}</span>
+                <ArrowDownRight size={16} weight="regular" className="shrink-0" />
+              </a>
+
+              <button
+                type="button"
+                onClick={onOpenClassicResume}
+                className="focus-ring btn-inset-highlight button-md inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/[0.10] bg-[#1F1F1F] px-3 py-2 text-[#EDEDED] transition-[background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.16] hover:bg-[#272727] active:scale-[0.98]"
+              >
+                <FileText size={16} weight="regular" className="shrink-0 text-[#A1A1A6]" />
+                <span>{t({ zh: '经典简历 / PDF', en: 'Classic resume / PDF' })}</span>
+              </button>
+            </motion.div>
+          </div>
+
+          {/* Right: Architectural Spec Card (24px outer radius - 16px padding = 8px inner radius) */}
+          <motion.aside
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.15, ease: EASE_WEIGHTED }}
+            aria-label={t({ zh: '个人档案与联系方式', en: 'Profile metrics and contact' })}
+            className="surface-card rounded-3xl p-4 lg:col-span-5"
+          >
+            {/* Availability & AI Workflow Notes */}
+            <div className="space-y-1 px-2 pb-3">
+              <div className="caption-4 flex items-center gap-2 text-[#EDEDED]">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-[#4CC38A]" />
+                <span>{t(CANDIDATE.remoteBadge)}</span>
               </div>
-              <div className="mt-1 text-xs font-semibold text-slate-200">{t(m.label)}</div>
-              <div className="mt-0.5 text-[11px] text-slate-400">{t(m.detail)}</div>
+              <div className="caption-5 pl-4 text-[#85858B]">
+                {t(CANDIDATE.aiNativeBadge)}
+              </div>
             </div>
-          ))}
+
+            <div className="h-px bg-white/[0.08]" />
+
+            {/* 4 Verified Engineering Figures (tabular-nums) */}
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              {CANDIDATE.metrics.map((m) => (
+                <div
+                  key={m.value}
+                  className="surface-raised rounded-lg p-3"
+                >
+                  <div className="heading-6 font-mono tabular-nums text-[#EDEDED]">
+                    {m.value}
+                  </div>
+                  <div className="title-5 mt-1 text-[#A1A1A6]">{t(m.label)}</div>
+                  <div className="caption-5 mt-1 text-[#85858B]">{t(m.detail)}</div>
+                </div>
+              ))}
+            </div>
+
+            <div className="my-4 h-px bg-white/[0.08]" />
+
+            {/* Quiet Organized Contact Controls */}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => onCopy(t({ zh: '邮箱', en: 'Email' }), CANDIDATE.contact.email)}
+                className="focus-ring caption-4 group flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#1F1F1F] px-3 py-2 text-left text-[#A1A1A6] transition-[background-color,color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.14] hover:bg-[#272727] hover:text-[#EDEDED] active:scale-[0.98]"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <EnvelopeSimple size={16} weight="regular" className="shrink-0 text-[#85858B]" />
+                  <span className="truncate font-mono">{CANDIDATE.contact.email}</span>
+                </span>
+                <Copy size={16} weight="regular" className="shrink-0 text-[#85858B] group-hover:text-[#EDEDED]" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onCopy(t({ zh: '微信号', en: 'WeChat' }), CANDIDATE.contact.wechat)}
+                className="focus-ring caption-4 group flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#1F1F1F] px-3 py-2 text-left text-[#A1A1A6] transition-[background-color,color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.14] hover:bg-[#272727] hover:text-[#EDEDED] active:scale-[0.98]"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <ChatCircle size={16} weight="regular" className="shrink-0 text-[#85858B]" />
+                  <span className="truncate font-mono">WeChat: {CANDIDATE.contact.wechat}</span>
+                </span>
+                <Copy size={16} weight="regular" className="shrink-0 text-[#85858B] group-hover:text-[#EDEDED]" />
+              </button>
+
+              <a
+                href={CANDIDATE.contact.github}
+                target="_blank"
+                rel="noreferrer"
+                className="focus-ring caption-4 group flex items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#1F1F1F] px-3 py-2 text-[#A1A1A6] transition-[background-color,color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.14] hover:bg-[#272727] hover:text-[#EDEDED] active:scale-[0.98]"
+              >
+                <span className="flex items-center gap-2">
+                  <GithubLogo size={16} weight="regular" className="shrink-0 text-[#85858B]" />
+                  <span>GitHub</span>
+                </span>
+                <ArrowUpRight size={16} weight="regular" className="shrink-0 text-[#85858B] group-hover:text-[#EDEDED]" />
+              </a>
+
+              <a
+                href={CANDIDATE.contact.product}
+                target="_blank"
+                rel="noreferrer"
+                className="focus-ring caption-4 group flex items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#1F1F1F] px-3 py-2 text-[#A1A1A6] transition-[background-color,color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.14] hover:bg-[#272727] hover:text-[#EDEDED] active:scale-[0.98]"
+              >
+                <span className="flex items-center gap-2">
+                  <GlobeSimple size={16} weight="regular" className="shrink-0 text-[#85858B]" />
+                  <span className="font-mono">mykstyler.com</span>
+                </span>
+                <ArrowUpRight size={16} weight="regular" className="shrink-0 text-[#85858B] group-hover:text-[#EDEDED]" />
+              </a>
+            </div>
+          </motion.aside>
         </div>
 
-        {/* Interactive Lab Dock */}
-        <div className="mt-12">
-          <div className="mb-3.5 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-              <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
+        {/* Interactive Lab Dock: Asymmetric Architectural Grid (2 Flagship + 4 Structured Index) */}
+        <div className="mt-16">
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="title-4 text-[#EDEDED]">
               {t({
-                zh: 'Interactive Lab Dock · 点击任一项目直达可运行架构沙盒',
-                en: 'Interactive Lab Dock · Click any project to jump straight into its live workbench',
+                zh: '可交互架构沙盒 · 点击直达对应运行台',
+                en: 'Interactive engineering workbenches',
               })}
-            </div>
-            <span className="hidden font-mono text-[11px] text-slate-500 sm:inline">
-              6 PLAYABLE WORKBENCHES + 2 EARLY MILESTONES
+            </h2>
+            <span className="caption-5 font-mono tabular-nums text-[#85858B]">
+              {t({
+                zh: '06 个可运行沙盒 · 02 个早期里程碑',
+                en: '06 runnable sandboxes · 02 early milestones',
+              })}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {LABS.map((lab) => {
-              const style = ACCENT_RING[lab.accent];
-              return (
-                <a
-                  key={lab.id}
-                  href={`#${lab.id}`}
-                  className={`group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0F1624]/90 p-4 transition duration-200 hover:-translate-y-0.5 ${style.border}`}
-                >
-                  <div
-                    className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${style.glow} opacity-60 transition group-hover:opacity-100`}
-                  />
-                  <div className="relative flex items-center justify-between">
-                    <span className="font-mono text-[11px] font-semibold text-slate-500">
-                      LAB {lab.index}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-black/30 px-2 py-0.5 text-[10px] font-medium text-slate-300">
-                      <span className="relative flex h-1.5 w-1.5">
-                        <span
-                          className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${style.dot}`}
-                        />
-                        <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${style.dot}`} />
+          {/* Row 1: Two Flagship Systems */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {flagshipLabs.map((lab) => (
+              <a
+                key={lab.id}
+                href={`#${lab.id}`}
+                className="focus-ring surface-card group flex flex-col justify-between rounded-2xl p-6 transition-[background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.16] hover:bg-[#1F1F1F] active:scale-[0.99]"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span className="caption-3 font-mono tabular-nums text-[#5B9BD5]">
+                        {lab.index}
                       </span>
-                      LIVE
+                      <span className="caption-5 font-mono tabular-nums text-[#85858B]">
+                        {t(lab.period)}
+                      </span>
+                    </div>
+                    <ArrowDownRight
+                      size={16}
+                      weight="regular"
+                      className="shrink-0 text-[#85858B] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-[#EDEDED]"
+                    />
+                  </div>
+
+                  <div className="mt-3 flex flex-wrap items-baseline gap-2">
+                    <h3 className="heading-6 text-[#EDEDED]">{t(lab.company)}</h3>
+                    <span className="body-5 text-[#A1A1A6]">{t(lab.projectName)}</span>
+                  </div>
+
+                  <p className="body-6 mt-2 text-[#85858B]">{t(lab.dockSubtitle)}</p>
+                </div>
+
+                <div className="mt-4 flex items-center justify-between gap-2 pt-3">
+                  <span className="caption-5 rounded-md border border-white/[0.08] bg-[#141415] px-2 py-1 font-mono text-[#A1A1A6]">
+                    {t(lab.shortTag)}
+                  </span>
+                  <span className="caption-5 text-[#85858B]">{t(lab.role)}</span>
+                </div>
+              </a>
+            ))}
+          </div>
+
+          {/* Row 2: Four Production Systems */}
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {indexLabs.map((lab) => (
+              <a
+                key={lab.id}
+                href={`#${lab.id}`}
+                className="focus-ring surface-card group flex flex-col justify-between rounded-2xl p-4 transition-[background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.16] hover:bg-[#1F1F1F] active:scale-[0.99]"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="caption-3 font-mono tabular-nums text-[#5B9BD5]">
+                      {lab.index}
                     </span>
+                    <ArrowDownRight
+                      size={16}
+                      weight="regular"
+                      className="shrink-0 text-[#85858B] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-[#EDEDED]"
+                    />
                   </div>
 
-                  <div className="relative mt-3 flex items-baseline justify-between gap-2">
-                    <h2 className="font-display text-base font-bold text-white">
-                      {t(lab.company)}
-                    </h2>
-                    <ArrowDownRight className="h-4 w-4 shrink-0 text-slate-500 transition group-hover:translate-x-0.5 group-hover:translate-y-0.5 group-hover:text-white" />
-                  </div>
+                  <h3 className="title-3 mt-3 text-[#EDEDED]">{t(lab.company)}</h3>
+                  <p className="body-6 mt-1 text-[#85858B]">{t(lab.dockSubtitle)}</p>
+                </div>
 
-                  <p className="relative mt-1 line-clamp-2 text-xs leading-relaxed text-slate-300">
-                    {t(lab.dockSubtitle)}
-                  </p>
-
-                  <div className="relative mt-3">
-                    <span
-                      className={`inline-block rounded-md border px-2 py-0.5 font-mono text-[10px] font-medium ${style.badge}`}
-                    >
-                      {t(lab.shortTag)}
-                    </span>
-                  </div>
-                </a>
-              );
-            })}
+                <div className="mt-4 flex items-center justify-between gap-2">
+                  <span className="caption-5 truncate font-mono text-[#A1A1A6]">
+                    {t(lab.shortTag)}
+                  </span>
+                  <span className="caption-5 shrink-0 font-mono tabular-nums text-[#85858B]">
+                    {t(lab.period).split('–')[0].trim()}
+                  </span>
+                </div>
+              </a>
+            ))}
           </div>
         </div>
       </div>
