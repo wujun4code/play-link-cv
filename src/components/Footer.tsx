@@ -21,7 +21,7 @@ export const Footer: React.FC<FooterProps> = ({ onCopy, onOpenClassicResume }) =
   const { t } = useI18n();
 
   return (
-    <footer className="no-print py-16">
+    <footer className="no-print pt-16 pb-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Skills Matrix + Education & Languages */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

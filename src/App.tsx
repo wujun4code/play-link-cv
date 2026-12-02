@@ -14,6 +14,7 @@ import { EarlyTimelineDemo } from './components/demos/EarlyTimelineDemo';
 import { ClassicResumeModal } from './components/ClassicResumeModal';
 import { Footer } from './components/Footer';
 import { Toast } from './components/Toast';
+import { LiveChatWidget } from './components/LiveChatWidget';
 
 const AppShell: React.FC = () => {
   const { locale } = useI18n();
@@ -80,6 +81,7 @@ const AppShell: React.FC = () => {
       />
 
       <ClassicResumeModal open={classicOpen} onClose={() => setClassicOpen(false)} />
+      <LiveChatWidget />
       <Toast message={toastMsg} />
     </div>
   );
