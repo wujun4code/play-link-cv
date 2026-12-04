@@ -4,7 +4,6 @@ import { LABS, type LabMeta } from '../data/resume';
 import { useI18n } from '../i18n/context';
 import { KStylerDemo } from './demos/KStylerDemo';
 import { PandaExpressDemo } from './demos/PandaExpressDemo';
-import { LinkCVDemo } from './demos/LinkCVDemo';
 import { ClashForgeDemo } from './demos/ClashForgeDemo';
 import { MaerskDemo } from './demos/MaerskDemo';
 import { IHerbDemo } from './demos/IHerbDemo';
@@ -21,8 +20,6 @@ function renderDemoById(labId: string): React.ReactNode {
       return <KStylerDemo />;
     case 'lab-panda':
       return <PandaExpressDemo />;
-    case 'lab-linkcv':
-      return <LinkCVDemo />;
     case 'lab-clashforge':
       return <ClashForgeDemo />;
     case 'lab-maersk':
@@ -153,7 +150,7 @@ export const WorkbenchStage: React.FC<WorkbenchStageProps> = ({ activeLabId, onS
         <div className="flex flex-col items-center justify-between gap-4 text-center md:flex-row md:text-left">
           <div>
             <div className="caption-4 font-mono text-[var(--accent)]">
-              {t({ zh: '07 个真实生产与独立项目交互台', en: '07 runnable production & independent sandboxes' })}
+              {t({ zh: '06 个真实生产与独立项目交互台', en: '06 runnable production & independent sandboxes' })}
             </div>
             <h2 className="heading-3 mt-1 text-[var(--text-primary)]">
               {t({ zh: '可交互架构沙盒舞台', en: 'Interactive engineering workbenches' })}
@@ -185,7 +182,7 @@ export const WorkbenchStage: React.FC<WorkbenchStageProps> = ({ activeLabId, onS
               }`}
             >
               <GridFour size={14} weight="regular" />
-              <span>{t({ zh: '展开全部 7 个', en: 'Show all 7' })}</span>
+              <span>{t({ zh: '展开全部 6 个', en: 'Show all 6' })}</span>
             </button>
           </div>
         </div>

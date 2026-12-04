@@ -36,7 +36,7 @@ export const Hero: React.FC<HeroProps> = ({ onCopy, onOpenClassicResume }) => {
     },
     {
       role: { zh: '自由职业 / 独立产品', en: 'Independent' },
-      items: 'LinkCV · ClashForge',
+      items: 'ClashForge',
     },
     {
       role: { zh: '企业全职经历', en: 'Full-time Enterprise' },
@@ -109,7 +109,7 @@ export const Hero: React.FC<HeroProps> = ({ onCopy, onOpenClassicResume }) => {
               href="#workbenches"
               className="focus-ring apple-btn-accent button-md inline-flex items-center gap-2 rounded-full px-5 py-2.5 transition-[background-color,transform] duration-200 active:scale-[0.98]"
             >
-              <span>{t({ zh: '体验 7 个交互沙盒', en: 'Explore 7 live workbenches' })}</span>
+              <span>{t({ zh: '体验 6 个交互沙盒', en: 'Explore 6 live sandboxes' })}</span>
               <ArrowDownRight size={16} weight="regular" className="shrink-0" />
             </a>
 

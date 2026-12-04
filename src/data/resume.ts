@@ -27,11 +27,11 @@ export const TAGLINE_REVEAL = {
   lines: {
     zh: [
       ['十五年', '企业级', '架构', '沉淀，', '把', '每一次', '复杂', '业务', '落成', '可验证的', '生产', '系统。'],
-      ['不必', '只看', '履历', '文字，', '直接', '运行', '下面', '七个', '真实', '工程', '沙盒。'],
+      ['不必', '只看', '履历', '文字，', '直接', '运行', '下面', '六个', '真实', '工程', '沙盒。'],
     ],
     en: [
       ['Fifteen', 'years', 'of', 'enterprise', 'architecture,', 'shaped', 'into', 'systems', 'that', 'hold', 'up', 'in', 'production.'],
-      ['Rather', 'than', 'reading', 'bullet', 'points,', 'inspect', 'and', 'run', 'seven', 'working', 'sandboxes', 'below.'],
+      ['Rather', 'than', 'reading', 'bullet', 'points,', 'inspect', 'and', 'run', 'six', 'working', 'sandboxes', 'below.'],
     ],
   },
 };
@@ -52,8 +52,8 @@ export const CANDIDATE = {
     en: 'Fifteen years of architecture, AI and full-stack delivery',
   },
   heroSubline: {
-    zh: '十五年软件研发与企业级后端架构功底，五年以上全英文跨中美欧时区远程协作。日常深度使用 Claude Code 与 Codex 覆盖开发、发布、运维与监控全流程，由本人负责需求判断、架构取舍与生产交付。下方七个真实项目沙盒均可在浏览器内直接交互验证。',
-    en: 'Fifteen years of enterprise backend architecture and five plus years of full-English remote delivery across US, EU, and CN time zones. Using Claude Code and Codex across development, release, ops, and monitoring with human architectural judgment and production accountability. Run all seven interactive sandboxes below.',
+    zh: '十五年软件研发与企业级后端架构功底，五年以上全英文跨中美欧时区远程协作。日常深度使用 Claude Code 与 Codex 覆盖开发、发布、运维与监控全流程，由本人负责需求判断、架构取舍与生产交付。下方六个真实项目沙盒均可在浏览器内直接交互验证。',
+    en: 'Fifteen years of enterprise backend architecture and five plus years of full-English remote delivery across US, EU, and CN time zones. Using Claude Code and Codex across development, release, ops, and monitoring with human architectural judgment and production accountability. Run all six interactive sandboxes below.',
   },
   contact: {
     email: 'wujun4code@gmail.com',
@@ -71,8 +71,8 @@ export const CANDIDATE = {
     en: 'Claude Code & Codex across dev, release, ops & monitoring',
   },
   aiNativeSummary: {
-    zh: 'AI Coding 与工程交付边界：全程深度使用 Claude Code 与 Codex 覆盖开发、发布、运维与监控，由本人做需求判断、架构取舍与生产交付负责（非自建大模型推理引擎）。合作性质清晰区隔：兼职技术合伙（KStyler）、合同项目（Panda Express）、自由职业/独立项目（LinkCV、ClashForge 等）及企业全职（Maersk、iHerb、LeanCloud、Wicresoft、Symbio）。',
-    en: 'AI Coding & engagement boundaries: Deep daily use of Claude Code and Codex across development, release, ops, and monitoring with human architectural judgment and production ownership (not claiming custom LLM inference engines). Clear engagement separation across part-time co-founder (KStyler), contractor (Panda Express), independent projects (LinkCV, ClashForge), and full-time enterprise roles (Maersk, iHerb, LeanCloud, Wicresoft, Symbio).',
+    zh: 'AI Coding 与工程交付边界：全程深度使用 Claude Code 与 Codex 覆盖开发、发布、运维与监控，由本人做需求判断、架构取舍与生产交付负责（非自建大模型推理引擎）。合作性质清晰区隔：兼职技术合伙（KStyler）、合同项目（Panda Express）、自由职业/独立项目（ClashForge）及企业全职（Maersk、iHerb、LeanCloud、Wicresoft、Symbio）。',
+    en: 'AI Coding & engagement boundaries: Deep daily use of Claude Code and Codex across development, release, ops, and monitoring with human architectural judgment and production ownership (not claiming custom LLM inference engines). Clear engagement separation across part-time co-founder (KStyler), contractor (Panda Express), independent project (ClashForge), and full-time enterprise roles (Maersk, iHerb, LeanCloud, Wicresoft, Symbio).',
   },
   metrics: [
     {
@@ -210,36 +210,8 @@ export const LABS: LabMeta[] = [
     stack: ['React 19', 'PWA', '.NET 10', 'EF Core', 'SQL Server', 'Okta OIDC', 'Azure Container Apps', 'Azure DevOps', 'Web Bluetooth'],
   },
   {
-    id: 'lab-linkcv',
-    index: '03',
-    company: { zh: 'LinkCV', en: 'LinkCV' },
-    projectName: { zh: 'AI 驱动的智能简历与求职管理平台', en: 'AI Resume & Job Application Platform' },
-    role: { zh: '独立开发者（自由职业）', en: 'Independent Developer (Freelance)' },
-    engagement: { zh: '自由职业 / 独立产品', en: 'Freelance / Independent' },
-    period: { zh: '2025.07 – 至今', en: '2025.07 – Present' },
-    shortTag: { zh: 'pgvector · 定向快照 · PII 脱敏', en: 'pgvector · Snapshots · PII' },
-    dockSubtitle: { zh: '简历库 / 定向快照双层模型、短链访客分析与 B 端语义检索脱敏', en: 'Master library / JD snapshot isolation, short-link analytics & B2B PII redaction' },
-    summary: {
-      zh: '作为独立开发者在 2–3 个月内从零完成 MVP 上线与多轮迭代的 AI 求职 SaaS（Next.js 15、TypeScript、PostgreSQL / pgvector、Prisma、BullMQ、Docker、Chrome Extension、Electron、Gemini / Claude）。核心设计“简历库 / 定向快照”双层数据模型按 JD 生成独立版本防止污染主简历，打通短链分享、IP 指纹哈希与 User-Agent 访问分析闭环，并扩展 B 端候选人语义搜索、JD 关键词分析、PII 脱敏与行业隐性知识库。',
-      en: 'Independent developer building an AI resume and job-search SaaS from scratch to MVP and iterations in 2–3 months (Next.js 15, TypeScript, PostgreSQL / pgvector, Prisma, BullMQ, Docker, Chrome Extension, Electron, Gemini / Claude). Features an immutable Master Library / Targeted JD Snapshot dual-layer model preventing master-resume drift, short-link visit analytics (IP fingerprint hash & User-Agent), plus B2B pgvector candidate semantic search, JD keyword analysis, and PII redaction.',
-    },
-    highlights: {
-      zh: [
-        '2–3 个月从零到 MVP 上线与迭代：覆盖 Markdown 编辑、AI 优化/翻译、PDF 导出、短链分享及 Web / Chrome 扩展 / Electron 投递追踪',
-        '“简历库 / 定向快照”双层数据模型：按目标 JD 生成独立定向快照，确保主简历库不可变、零污染',
-        '短链访问分析闭环（IP 指纹哈希 + User-Agent）与 B 端能力：pgvector 候选人语义搜索、JD 关键词分析与 PII 脱敏',
-      ],
-      en: [
-        '0→MVP and iterations in 2–3 months: Markdown editing, AI tailoring/translation, PDF export, short-link sharing & Web / Chrome Extension / Electron tracking',
-        'Master Library / Targeted JD Snapshot dual-layer model isolating per-JD tailored snapshots without mutating the master resume',
-        'Short-link visit funnel (IP fingerprint hash & User-Agent) plus B2B pgvector semantic candidate search, JD analysis & PII redaction',
-      ],
-    },
-    stack: ['Next.js 15', 'TypeScript', 'PostgreSQL / pgvector', 'Prisma', 'BullMQ', 'Docker', 'Chrome Extension', 'Electron', 'Gemini / Claude'],
-  },
-  {
     id: 'lab-clashforge',
-    index: '04',
+    index: '03',
     company: { zh: 'ClashForge', en: 'ClashForge' },
     projectName: {
       zh: 'OpenWrt 路由器控制面 & Android / iOS VPN 客户端',
@@ -274,7 +246,7 @@ export const LABS: LabMeta[] = [
   },
   {
     id: 'lab-maersk',
-    index: '05',
+    index: '04',
     company: { zh: 'Maersk 马士基', en: 'Maersk' },
     projectName: { zh: 'MEC 全球承运商跟踪集成平台', en: 'MEC Carrier Integration Platform' },
     role: { zh: 'Software Engineer（全职远程）', en: 'Software Engineer (Full-time Remote)' },
@@ -302,7 +274,7 @@ export const LABS: LabMeta[] = [
   },
   {
     id: 'lab-iherb',
-    index: '06',
+    index: '05',
     company: { zh: 'iHerb.com', en: 'iHerb.com' },
     projectName: { zh: '全球商品目录、多语言 CMS 与评论规则系统', en: 'Global Catalog, Localization CMS & Reviews Engine' },
     role: { zh: 'Senior Backend Engineer（全职远程，跨中美欧）', en: 'Senior Backend Engineer (Full-time Remote, US/EU/CN)' },
@@ -330,7 +302,7 @@ export const LABS: LabMeta[] = [
   },
   {
     id: 'lab-leancloud',
-    index: '07',
+    index: '06',
     company: { zh: 'LeanCloud', en: 'LeanCloud' },
     projectName: { zh: 'C# / Unity SDK 核心架构与开发者布道', en: 'C# / Unity SDK Core & DevRel' },
     role: { zh: '开发工程师 / C# SDK 核心开发者（全职）', en: 'C# SDK Core Developer & DevRel (Full-time)' },

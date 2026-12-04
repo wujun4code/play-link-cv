@@ -414,7 +414,7 @@ html.theme-dark {
 
 /* ==========================================================================
    Seamless Light-Mode Surface & Text Adaptation for Interactive Workbenches
-   Ensures all 7 workbenches, chat widget, and controls look native in Light!
+   Ensures all 6 workbenches, chat widget, and controls look native in Light!
    ========================================================================== */
 html.theme-light .theme-adapt-surface .bg-\[\#141415\],
 html.theme-light .bg-\[\#141415\] {

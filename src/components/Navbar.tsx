@@ -165,7 +165,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenClassicResume, onSelectLab
           >
             <nav className="flex flex-col gap-2 overflow-y-auto" aria-label="Mobile primary">
               <div className="caption-4 px-2 pb-1 font-mono text-[var(--text-muted)]">
-                {t({ zh: '可交互工程沙盒 (01–07)', en: 'Interactive workbenches (01–07)' })}
+                {t({ zh: '可交互工程沙盒 (01–06)', en: 'Interactive workbenches (01–06)' })}
               </div>
               {LABS.map((lab) => (
                 <a

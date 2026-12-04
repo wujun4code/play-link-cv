@@ -354,17 +354,13 @@ test("no visitor-facing messages disclose Orca or internal orchestration tooling
   }
 });
 
-test("dossier 2026-12-02 knowledge base: LinkCV, Thermapen/ThermoPro, iHerb CMS/DGraph/Oplog, ClashForge iOS/Android & docs.kuberguide.org", async () => {
+test("dossier 2026-12-02 knowledge base: Thermapen/ThermoPro, iHerb CMS/DGraph/Oplog, ClashForge iOS/Android & docs.kuberguide.org (LinkCV removed)", async () => {
   const env = createEnv();
   const session = await createSession(env, "zh");
   // Trigger initial reply first so subsequent explicit @mentions test targeted fallback matching
-  await sendVisitorMessage(env, session, "你好", "zh");
-
-  const linkcv = await sendVisitorMessage(env, session, "@骏的助理 介绍一下 LinkCV 和 pgvector 脱敏", "zh");
-  assert.equal(linkcv.data.messages.length, 2);
-  assert.match(linkcv.data.messages[1].content, /LinkCV/);
-  assert.match(linkcv.data.messages[1].content, /pgvector/);
-  assert.match(linkcv.data.messages[1].content, /PII/);
+  const initial = await sendVisitorMessage(env, session, "你好", "zh");
+  assert.equal(initial.data.messages.length, 2);
+  assert.doesNotMatch(initial.data.messages[1].content, /LinkCV/i);
 
   const panda = await sendVisitorMessage(env, session, "@骏的助理 Panda Express 适配了哪两款探针？", "zh");
   assert.equal(panda.data.messages.length, 2);
